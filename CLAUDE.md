@@ -1,0 +1,70 @@
+# Hammerwatch 2 Campaign Generator
+
+This project generates **full Hammerwatch 2 campaigns**:
+- a varied start (town, shipwreck beach, cave or prison escape, desert);
+- a town;
+- a chain of compact acts, each with an act boss;
+- a final boss that wins the game.
+
+The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER.exe`.
+
+**Status: discovery and design (M0).** There is no generator code yet. The probe scenarios in `probes/` verify the risky mechanics in game first.
+
+## Pillars (see [docs/DESIGN.md](docs/DESIGN.md))
+
+- Always tell the player where to go: tracked main quest, arrows, announcements, revealed minimap.
+- No backtracking: shortcuts unlock per act, and death returns you to town.
+- Nothing is gated by time of day.
+- Dense, compact levels of our own, not the official overworld maps.
+- Progression options: XP rate, start level/tier/gold, up to "start maxed".
+- 8 players by default.
+
+## Docs map
+
+| Path | Content |
+|---|---|
+| [docs/DESIGN.md](docs/DESIGN.md) | Campaign shape, hub models, guidance, quests, the option sheet |
+| [docs/discovery/](docs/discovery/README.md) | The HW2 fact base. Read the relevant page before emitting anything. |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E) and their results |
+| [docs/REFERENCE-CAMPAIGNS.md](docs/REFERENCE-CAMPAIGNS.md) | Official HW2, Tranquility Shores, example_scenario, HW1AE Shaftlocke and Sun Temple |
+| [docs/REUSE.md](docs/REUSE.md) | What to port from the sibling generators, and what not to |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M0–M6 |
+| [probes/README.md](probes/README.md) | The probe scenarios and how to install them |
+| [.claude/skills/hammerwatch2-modding/](.claude/skills/hammerwatch2-modding/SKILL.md) | Modding rules of thumb, plus the archived discovery log |
+
+## Fact tags
+
+Every HW2 fact in the docs is tagged:
+- **VERIFIED**: read in game files or produced by game tools;
+- **IN-GAME**: seen while playing, with a VERIFICATION row;
+- **ASSUMED**: not seen in play yet. **Don't build on an ASSUMED fact without a VERIFICATION row.**
+
+## Invariants (carried over from the archived generator)
+
+1. **Deterministic:** the same parameters and seed give byte-identical files. All randomness goes through one seeded RNG.
+2. **Bounded loops:** every retry loop has a cap.
+3. **Validate, don't crash:** bad parameters return `{ok:false, errors}`.
+4. **Every exit lands somewhere:** every exit's `Level` + `StartID` has a matching `LevelStart`, and every start level has a default LevelStart.
+5. **Every emitted asset path exists** in the scanned snapshot of the user's `unpacked_assets_<n>`.
+6. **One id counter per level**, shared by units and scripts.
+7. **Never write `info.sval`.** PACKAGER compiles it from `info.xml`.
+8. **Never copy game files into the repo.** Overrides (e.g. a patched `scripts/Data/Player.as`) are produced from the user's install at install time.
+9. **Namespace everything** by scenario id: `levels/<id>/…`, `tweak/quests/<id>.mas`, flags `<id>_…`. Scenario ids and paths are global.
+10. **Nothing depends on time of day,** and the town layout never grows with floor count.
+
+## Local paths
+
+- **Hammerwatch 2:** `D:\Program Files (x86)\Steam\steamapps\common\Hammerwatch 2\`. Base assets are in `unpacked_assets_137/`, official levels in `scenarios/hammerwatch2/levels/`.
+- **HW1 Anniversary Edition** (ideas only): `D:\Program Files (x86)\Steam\steamapps\common\Hammerwatch Anniversary Edition\scenarios\`.
+- **Sibling repos**, in `d:\Users\benng\Documents\GitHub\`:
+  - `Hammerwatch2RogueLikeDungeonGenerator`: archived; the code to port.
+  - `HammerwatchAERogueLikeDungeonGenerator`: world, map, lobby and boss algorithms, and HW2 biomes.
+
+## Commands
+
+- `node probes/install.mjs --check | --all | <id> | --remove <id>`: static checks, or install and pack the probes. Steam must be running for packing.
+
+## Git
+
+- Work on `main`, one commit per feature.
+- Commit only when asked.

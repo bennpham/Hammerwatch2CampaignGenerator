@@ -1,0 +1,104 @@
+# Quests, dialogue and NPCs
+
+## The pipeline [VERIFIED]
+
+Quests and dialogs are **generated at load time** from AngelScript-like `.mas` files. They are not hand-written data.
+
+1. A `.mas` file `%include`s `scripts/Quests/GenerationHelper.inc`, defines `void Execute()`, `%include`s `.inc` files full of API calls, and ends with `GenerateFiles(questPath, dialogPath)`.
+2. The generator (`A/scripts/Quests/QuestDialogGeneration.inc`, via `Resources::AddGeneratedFile`) writes the two `.sval` files. Their loaders are `Quests::Quest::LoadMultiple` and `Dialog::DialogDef::LoadMultiple`.
+3. NPC units and `StartDialog` nodes reference a dialog as `<dialogPath>:<dialogId>`.
+
+There are two ways for a scenario to hook in:
+
+| Way | Example | Notes |
+|---|---|---|
+| **Additive** (preferred) | EX `tweak/quests/k_world.mas`: `GenerateFiles("temp/k_quests.sval", "temp/k_dialog.sval")`; NPC `Dialog` → `temp/k_dialog.sval:npc_kelly` | Leaves the base `world.mas` alone, so it can't clash with the official content. ASSUMED that the game discovers every `.mas` → probe 2 and probe 3, row **G1**. |
+| **Override** | TS ships `tweak/quests/world.mas` (a copy of the base one, plus `%include "tweak/quests/quests_custom.inc"`) | Pulls in all official quests too. We avoid it; it would also mean shipping a modified base file. |
+
+Our `.mas`/`.inc` files live at `tweak/quests/<id>.mas` and `<id>.inc`, generating `temp/<id>_quests.sval` and `temp/<id>_dialog.sval`.
+
+## API (from the header of `A/tweak/quests/world.mas`, and `QuestDialogGeneration.inc`)
+
+**Dialogs and prompts.** A dialog is a list of prompts; the first one whose conditionals pass is shown.
+
+```
+Dialog@ CreateDialog(dialogId, nameKey)
+QuestPrompt@ AddQuestPrompt(questId, dialogId = "", btnAccept = "", btnDetails = "")
+QueryPrompt@ AddQueryPrompt(dialogId = "")   // yes/no
+TimedPrompt@ AddTimedPrompt(dialogId = "")   // a line of text
+AddShopPrompt(shopRef)   AddCraftPrompt(...)   AddTailorPrompt(...)   AddPuzzlePrompt(...)
+AddOptionsPrompt() + AddShopAsOption / AddCraftAsOption / AddTailorAsOption
+```
+
+- **Text:** `SetText`, `SetActiveText`, `SetFinishedText`, `SetAfterText`; `SetAcceptText(text, button?, sprite?)`, `SetDecline()`, `SetDeclineText`.
+  - Rewards placed after `SetDecline()` apply to the decline branch, as in EX `npc_matt`.
+- **Presentation:** `SetIcon("quest-get|quest-wait|quest-return|talk|shop|craft|important|tier")`, `SetIconDistLimit`, `SetStyle`, `SetSound`.
+- **Conditions:** `AddConditional("<s>flag</s><s>is</s><s>x</s>")`. Keywords (`A/scripts/Utils/Conditional.as`):
+  - `hp mana stamina players flag scalar state tag level buff affliction charging quest time item item-count summons-count dlc poi gold lvl tier true false`.
+  - Examples: `<s>quest</s><s>finished</s><s>id</s>`, `<s>lvl</s><s>ge</s><i>5</i>`, `<s>tier</s><s>eq</s><s>apprentice</s>`, `<s>time</s><f>20</f><f>03</f>`. **The generator never emits `time`.**
+
+**Quests:**
+
+```
+Quest@ CreateQuest(questId, nameKey, descKey)
+SetObjectiveDescription(key)
+```
+
+| Group | Calls |
+|---|---|
+| Missions | `AddMissionCollectItem(item, count, remove, hidden?)`, `AddMissionCollectGold`, `AddMissionFlag(flag, desc?)`, `AddMissionKillEnemyUnit(unitPath, count)` (also `…Units`, `…Tag`, `…Tags`), `AddMissionCheckQuestState(quest, state)` |
+| Rewards | `AddRewardItem`, `AddRewardGold` (negative = cost), `AddRewardExperience`, `AddRewardEquipment(slot, quality, tier)`, `AddRewardLoot`, `AddRewardFlag(flag, value, persistent=true)`, `AddRewardGlobalEvent(name)`, `AddRewardDelayedEvent`, `AddRewardQuest`, `AddRewardChangeQuestState`, `AddRewardTierUpgrade(tier)`, `AddRewardRefundPickedSkills/Stats` |
+| Start effects (run when the quest is accepted) | `AddStartItem`, `AddStartEquipment`, `AddStartGold`, `AddStartExperience`, `AddStartFlag`, `AddStartGlobalEvent`, `AddStartDelayedEvent`, `AddStartChangeQuestState`, `AddStartRemoveItem` |
+| Other | `SetSuppressNotification("Updated")`, hidden quests, turn-in |
+
+**Runtime** (`A/scripts/Quests/Quest.as`):
+- States are `Inactive, Active, Solved, Finished`.
+- Mission classes (`Quests/Missions/`): `CheckFlag`, `CheckQuestState`, `CollectGold`, `CollectItem`, `KillEnemy`.
+- Level nodes `SetQuest{QuestID, State, ForceSet}` and `CheckQuest`.
+- `GameEventTrigger` events 3 (QuestStarted), 7 (QuestMissionsCompleted) and 4 (QuestFinished) let levels react to quests.
+- `GlobalEventTrigger{EventName}` reacts to `AddRewardGlobalEvent` (TS: `open_portal`).
+
+## NPC units [VERIFIED]
+
+An NPC is a thin wrapper over `A/actors/npcs/_npc_base2.inc` (EX `npc_kelly.unit`, TS `actors/npcs/quest/*.unit`):
+
+```
+%include "actors/npcs/_npc_sounds.inc"
+<unit slot="actor" netsync="position">
+%replace NPCNAME "Kelly"
+%defblock Dialog
+	<f>0</f><s>temp/k_dialog.sval:npc_kelly</s>
+%endblock
+%defblock Schedule
+	<f>0</f><s>none</s>
+%endblock
+%replace TEXTUREIDLE _cult_woman_idle.png
+%replace TEXTUREMOVE _cult_woman_move.png
+%include "actors/npcs/_npc_base2.inc"
+</unit>
+```
+
+- **Textures** resolve under `actors/npcs/`. Body sheets: `_cult_*`, `_farmer_*`, `_coach_*`, `_hunter_*`, `_kid_*`, …
+- **`Dialog`** maps hour → dialog. **`Schedule`** maps hour → a place name (`none` = stay put).
+  - Stock NPCs use several hours. **We use a single `<f>0</f>` entry**: always talkable, never moves. ASSUMED → **G9**.
+- **Placing an NPC:** put the unit in the level's `units` dict like any doodad.
+- **Stock NPCs** (`A/actors/npcs/stores|trainers|pilots|quest/`) carry schedules and dialogs tied to the official quests. Use our own wrappers instead, with stock textures.
+
+## Patterns worth copying
+
+| Pattern | Source |
+|---|---|
+| Quest gates a shop | EX Kelly: `AddShopPrompt` behind `quest finished`, else `AddQuestPrompt` |
+| Yes/no drives a level object | EX Khosa: `AddQueryPrompt` → `AddRewardGlobalEvent("khosa_drawbridge_open")` → level `GlobalEventTrigger` → `SetUnitScene` |
+| Collect quest opens a portal | TS Mira: `AddMissionCollectItem("controlcube", 3)` → `AddRewardGlobalEvent("open_portal")` |
+| Flag chain set by level scripts | TS heists: `quest-heist_1/2/3` gated by flags set in levels |
+| Tier trainer | `quests_tiers.inc`, see [progression.md](progression.md) |
+| Start a quest when a new character is created | TS `GameEventTrigger{Event 10}` → `SetQuest{quest-talktomira, State 1}`. Good for "the main quest starts on its own". |
+
+## What the generator will do
+
+- **One additive `<id>.mas`** per campaign. It holds the main-quest chain (one quest per act: "reach X", "defeat Y") and the side quests.
+- **Missions** are flag-based for "reach" (`SetFlag` Run on arrival) and kill-based for bosses (`AddMissionKillEnemyUnit(bossPath, 1)`) and side quests.
+- **The first main quest** auto-starts on `GameEventTrigger{Event 10}` → `SetQuest{State 1}`, so the tracker always shows the next step. ASSUMED.
+- **NPCs** are our own wrappers with a single `<f>0</f>` dialog and schedule.
+- **Strings** go in one `<id>.lang` at the scenario root, with keys `<id>.npc.*` and `<id>.quest.*`.

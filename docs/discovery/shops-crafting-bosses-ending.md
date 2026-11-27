@@ -1,0 +1,98 @@
+# Shops, crafting, rest, bosses and the ending
+
+## Shops [VERIFIED]
+
+**Definitions:**
+- `A/tweak/shop/shops.sval` (`<loader>GenericShopProvider::LoadMultiple</loader>`) includes about 40 `shop_<npc>.inc` files with ids `<npc>_shop`.
+- **Fields:** `id`, `name`, `gold`, `restock-time`, `sell-price-modifier`, `buy-price-modifier`, `sell-whitelist`/`sell-blacklist`, `sell-equipment-to`, `sell-non-equipment-to`, `items` (e.g. `%block item tool_shovel 2`), `equipment`, `loot` (loot-table ids such as `shop_equipment_attack_adept`).
+- **Our own shops** go in an additive file such as EX `tweak/shop/k_shop.sval`, which has its own `<loader>` line.
+
+There are two ways to open a shop:
+
+| Route | How | Status |
+|---|---|---|
+| `ShopArea{Shop="tweak/shop/shops.sval:<id>", Title, Description, #Player:[use, User]}` behind a `UseTrigger{Icon 4}` | A stall, no NPC | **IN-GAME:** the archived generator's stalls opened and buying worked (2026-10-16). |
+| NPC dialog `AddShopPrompt("<file>:<id>")`, or `AddOptionsPrompt` + `AddShopAsOption` | How the official game does it | Stock store NPCs have time-gated `Dialog`/`Schedule` blocks, so use our own wrappers. |
+
+**Tiered stock** (the Shaftlocke pattern): gate prompts or `ShopArea` variants by Run flags (`<id>_act<N>_reached`) so the shop offers better tiers as acts are reached. The archived generator did this with `CheckFlag` chains.
+
+## Crafting, potions, rest [VERIFIED]
+
+**Crafting:**
+- `A/tweak/crafting/_crafting_ids.sval` defines `workbench`, `cook`, `apothecary`, `craft_weapons`, `craft_armor`, `craft_metal`, enchanting, ….
+- It is opened by `CraftingArea{Crafter}` or the dialog `AddCraftPrompt` / `AddCraftAsOption`.
+- Stock NPC roles:
+  - barbas: blacksmith (shop + `craft_metal`);
+  - peter: enchanter;
+  - robe and tucker: potions;
+  - joy: tailor;
+  - isak: leather;
+  - tyris: armour.
+
+**Potions:** `PotionRefill{State 1=All|2=Inventory|3=Equipped, #PlayerTarget:[use, User], OnRefilled}` behind a `UseTrigger`.
+- It is IN-GAME untested (archived checklist T3) → **L9**.
+- Respawn, sleep and travel also refill potions.
+
+**Sleep:** `PlayerSleep` / `AllPlayersSleep{SpawnPointID, GoldCostBase, GoldCostPerHour}`. It advances the clock, so we don't need it.
+
+**Doodads:**
+- `doodads/generic/well.unit`, `smith_anvil.unit`, `cauldron.unit`, `campfire.unit`, `tent_shaman.unit`, `counter_wood.unit`;
+- `doodads/furniture/workbench.unit`, `bed_*`;
+- `doodads/fallowfields/fountain.unit`.
+
+**Prefabs:** `prefabs/misc/cooksite.pfb`, `worksite.pfb`, `tellertable.pfb`, `prefabs/houses/tavern_1..4.pfb`.
+
+**Trainers:** see [progression.md](progression.md). For the generator: either a trainer NPC in town (level and gold gated, the official feel) or an automatic tier-up as an act reward (`AddRewardTierUpgrade` on the act-boss quest).
+
+## Bosses [VERIFIED assets; in-game behaviour ASSUMED]
+
+**Boss actors** live in `A/actors/bosses/<name>/`:
+
+Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reasonable first guess at a difficulty ladder for act bosses.
+
+| Folder | Unit(s) | XP | Notes |
+|---|---|---|---|
+| `commodore_sinkage` | `boss_sinkage.unit` | 1,000 | pirate captain |
+| `barrington` | `boss_barrington.unit` | 4,000 | thieves' tower |
+| `shock_widow` | `boss_shock_widow.unit` | 9,000 | giant spider |
+| `dace_arden` | `boss_dace_arden.unit` | 10,000 | crypt |
+| `malgar` | `boss_malgar.unit`, `boss_malgar_duplicate.unit` | 15,000 | ruins; the duplicate suggests a clone phase |
+| `judge_supreme` | `boss_judge.unit` | 20,000 | spire |
+| `doombringer` | `boss_doombringer.unit`, `boss_doombringer_blight.unit` | 25,000 | dragon |
+| `blight_the_horrible` | `boss_blight.unit` | 30,000 | Castle Superbia |
+| `archibald_steelwill` | `boss_brother.unit`, `boss_brother_yield.unit` | — | Castle Superbia; scripted yield |
+- **Official arenas:** `S/levels/**/_boss_*.lvl`. Clean replay copies are in `A/levels/boss_repeat/_boss_*_repeat.lvl`, which use `boss_challange.env`.
+- **Stock spawn shape** (`_boss_shock_widow.lvl`): `SpawnUnit{UnitType actors/bosses/shock_widow/boss_shock_widow.unit, JitterX/Y 20}` with comment `shock_widow`. Then `UnitDestroyedTrigger{#Units:[spawn, LastSpawned]…}` (triggerTimes 1).
+- **Boss bar** (from `_boss_judge.lvl`):
+
+```xml
+<string>CreateBossBar</string> …
+<dict>
+	<string name="Portrait">gui/bossbar/portraits.sval:judge</string>
+	<int name="SortOrder">-1</int>
+	<string name="Style">gui/bossbar/default_boss_bar.gui</string>
+	<array name="#Actors"><int>3134</int><string>LastSpawned</string></array>
+</dict>
+```
+
+  Only `sinkage`, `judge` and `judge_naked` portraits exist (`A/gui/bossbar/portraits.sval`). Leave `Portrait` out for other bosses. Related nodes: `RemoveBossBar`, `SetBossBarVisibility`, `SetBossBarPortrait`.
+- **Unknown:** some bosses rely on arena scripting (phases, pillars, adds). Probe 4 tests Shock Widow in a bare arena → **E1–E3**.
+  - Before using a boss in the generator, survey its official arena for the world scripts it needs.
+  - The AE generator's HW2 notes (`HammerwatchAERogueLikeDungeonGenerator/docs/plans/hammerwatch-2-bosses.md`) are a starting point.
+- **"Mini-boss" alternative** (the TS approach):
+  - strong regular units with large `experience-reward` (e.g. `wolf_worg_elder` 3000);
+  - wave scripting with `UnitDestroyedTrigger`, `SpawnUnit`, `ProjectileShooter`;
+  - then `GiveExperience` on completion.
+
+## Ending a campaign
+
+- **`EndOfCampaign` is unusable:** its `[WorldScript]` attribute is commented out [VERIFIED].
+- **The official ending:**
+  - the final dialog runs `AddRewardGlobalEvent("endwindow")`;
+  - in the throne room, `GlobalEventTrigger "endwindow"` → `OpenSlideShow{Filename gui/slideshow/slideshows.sval:outro}`;
+  - the `outro` slideshow ends with `end-popup gui/slideshow/popup_end.gui` (class `EndPopupWindow`), which offers **Continue** and **Exit game**.
+  - The outro text is the official story, so it's wrong for us.
+- **What we can use:**
+  - `OpenPopupWindow{Filename gui/slideshow/popup_end.gui, Class EndPopupWindow}` straight after the final boss dies. Stock usage: `_boss_barrington.lvl`. → **E4**
+  - Our own slideshow file (an additive `.sval` with an `end-popup`) for a custom victory screen. Later.
+  - Plus `AnnounceText` "Victory!", a reward chest, and a portal home.
