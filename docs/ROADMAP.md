@@ -29,6 +29,8 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 - N acts with tier progression, act flags, and floors per act.
 - Hub model A: a waystone with flag-gated destinations, and shop tiers by act.
+- Checkpoint spacing: a waystone checkpoint every N floors across the descent (default 3), never in a boss arena.
+- Fresh floors: downward exits and waystone destinations enter floors with `ResetLevel` / `reset-level`; upward exits don't (rows C1–C3).
 - Hub model B: act towns, each with its own Town respawn point.
 - Boss ladder per act and a final boss.
 

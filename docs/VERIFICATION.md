@@ -89,3 +89,13 @@ Play it once with **persistent characters** (the default: pick an existing ARPG 
 | M10 | Wipe and retry (E2 workaround) | Die in the arena: you revive in town (no respawn point in the arena). Go back down: the arena is fresh, the boss spawns again on step-in, **with its boss bar**. | |
 | M11 | Victory (E3, E4) | Killing the boss: "Victory!" shows, "Slay the Shock Widow" is finished (+2,000 gold), a hole with a ping marker appears in the arena's middle, and the end popup (Continue / Exit game) opens 4 s later. Continue closes it; the hole leads to town. | |
 | M12 | Save and continue | Quit in town, continue the save: quests, the waystone destination and the respawn point are all kept. | |
+
+## C: checkpoints and fresh floors (M2, planned)
+
+Checked on the first M2 campaign. See DESIGN.md, Checkpoint spacing.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| C1 | Clear a floor, go up, come back down through its deeper exit (`ResetLevel`) | Same room, **fresh enemies**, loot spots rolled again; the deeper exit is still the one the waypoint marks | |
+| C2 | Waystone destination with `reset-level` true | The checkpoint floor is fresh on arrival; its checkpoint stays listed at the waystone | |
+| C3 | Climb back up to a cleared floor (no reset) | It is as you left it: cleared, opened chests stay open | |

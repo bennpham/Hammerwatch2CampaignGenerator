@@ -85,5 +85,5 @@ The waystone design for hub model A is confirmed.
 2. **Every level reveals its minimap** on entry, because our levels are small.
 3. **Every level adds an arrow** to the way forward.
 4. **The main quest is always active and tracked.** The objective text names the next place, e.g. "Descend to the Ember Caverns (Act 2)".
-5. **Every act's first arrival unlocks a shortcut:** a waystone destination in model A, or that act's town in model B.
+5. **Checkpoints are spaced out:** a waystone destination every N floors (default 3) in model A, or the act town plus its checkpoints in model B. See DESIGN.md, Checkpoint spacing.
 6. **There is one way forward per level.** Optional side areas are clearly marked as optional (floating text "Side cave (optional)").

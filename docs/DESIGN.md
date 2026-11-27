@@ -16,7 +16,7 @@ The archived rogue-like generator treated HW2 like Hammerwatch 1. It chained cav
 ## Player-experience pillars
 
 1. **Always know where to go.** One active main quest, tracked. An arrow to the way forward. An announcement when entering an area. A revealed minimap.
-2. **No backtracking.** Every act's first arrival unlocks a shortcut. After death you go straight back to the front.
+2. **No backtracking, but no checkpoint rushing.** You never walk back through ground you've cleared to reach town or an earlier act. Checkpoints are spaced out, though (see [Checkpoint spacing](#checkpoint-spacing)): after a death you go back to the last checkpoint, which can be a few floors behind the front.
 3. **No day/night locks.** Nothing is gated by the hour. NPCs are always there.
 4. **Die → back to town.** You respawn at the latest town; the stock gold and time penalties stay.
 5. **Dense, compact levels.** Small outdoor zones and floors full of fights and loot, not vast empty maps.
@@ -47,7 +47,7 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
   - 2–4 dungeon floors;
   - an **act boss**.
 
-  Its first arrival sets `<id>_act<N>_reached` (a Run flag), which unlocks the shortcut and upgrades the town shops. Killing the boss finishes the act's main quest and opens the way to the next act.
+  Its first arrival sets `<id>_act<N>_reached` (a Run flag), which upgrades the town shops. Waystone checkpoints unlock by floor, not by act (see [Checkpoint spacing](#checkpoint-spacing)). Killing the boss finishes the act's main quest and opens the way to the next act.
 - **Boss arenas:**
   - the boss spawns by script when players step in;
   - the arena is entered with `ResetLevel`;
@@ -61,11 +61,26 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 |---|---|---|
 | Inspired by | HW1AE Shaftlocke (town elevators per act) and Sun Temple (desert hub) | Path of Exile acts |
 | Towns | One | One small town at the start of each act |
-| Shortcut | One **waystone** in town: a travel agency whose destinations are gated by `<id>_act<N>_reached` (→ G6, G7). Fallback: a bounded portal plaza, never more than the act count, laid out up front. | The act town *is* the shortcut. Each act town has a waystone back to earlier towns. |
-| Death | Respawn in the single town (Town respawn point) → waystone → front | Respawn in the latest act town (it replaced the Town point) |
+| Shortcut | One **waystone** in town: a travel agency whose destinations are the checkpoint floors, each gated by its own Run flag (→ G6, G7). Fallback: a bounded portal plaza, laid out up front. | The act town *is* the shortcut. Each act town has a waystone back to earlier towns and to its act's checkpoint floors. |
+| Death | Respawn in the single town (Town respawn point) → waystone → **last checkpoint**, then fight down to the front | Respawn in the latest act town (it replaced the Town point) → its checkpoints |
 | Shops | Stock tier rises with the acts reached | Each town stocks its act's tier |
 
 **Rule for both:** the town layout is fixed at generation time and never grows with the number of floors. This is the lesson of the archived generator's holes.
+
+### Checkpoint spacing
+
+User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 floors before you reach the next portal. A waystone on every floor or every act start makes it too easy to rush from checkpoint to checkpoint.
+
+- **A checkpoint every N floors**, counted along the whole descent rather than restarting each act. The option is `checkpointEvery`, default **3** (range 1–6; 1 = every floor). An act's first floor is not automatically a checkpoint.
+- **Checkpoint floor:** its first arrival sets `<id>_cp<K>_reached` (Run), which lists it at the waystone. Its arrival announcement says "Waystone checkpoint reached".
+- **Boss arenas are never checkpoints.** The checkpoint before a boss is the last one at or above the arena, so a wipe can cost a floor or two as well as the fight. An option can set "always a checkpoint on the floor before a boss" for players who want a gentler game.
+- **Fresh floors (decided 2026-11-26, built in M2):** a cleared HW2 floor stays cleared in the save, so walking back down through it would cost nothing. So floors are **entered fresh**, which brings back their enemies and loot and gives a small, natural way to farm:
+  - every **downward** exit (the deeper exit, the town's act entrance) sets `ResetLevel`;
+  - every **waystone** destination sets `reset-level` (a per-destination field in the travel `.sval`, `TravelWindow.as:221`);
+  - **upward** exits don't, so climbing back up lands on a floor as you left it;
+  - the room stays the same, because the generator picks it, but `PlaceEnemies` and the loot spots roll again. Run flags (act reached, checkpoints) are save-wide, so a reset doesn't undo them.
+- **Evidence:** the official campaign enters boss arenas, Thieves' Tower `floor_-2` and Spire `spire_5` with `ResetLevel`. Its own travel agency enters the random cave `fallowfields/cave_a.lvl` with `reset-level` true [VERIFIED, `A/tweak/travel.sval`]. `ChangeLevel` itself is native code, so "a reset re-runs the room and its enemies" stays ASSUMED until **C1**.
+- **M1:** one destination at the act's first floor, which is too generous. M2 brings in the spacing and fresh floors.
 
 ## Guidance (every level)
 
@@ -110,6 +125,9 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 | Hub model | A | A / B |
 | Acts | 4 | 1–8. Tier rises apprentice → adept → expert → master across the acts. |
 | Floors per act | 3 | 1–5 |
+| Checkpoint every | 3 floors | 1–6. Waystone checkpoints along the whole descent; see [Checkpoint spacing](#checkpoint-spacing) |
+| Checkpoint before bosses | off | on: the floor before each boss arena is always a checkpoint |
+| Fresh floors | on | Downward exits and waystone destinations reset the floor (see [Checkpoint spacing](#checkpoint-spacing)). Off: floors stay cleared. |
 | Outdoor zone per act | on | on / off |
 | Biomes and themes | all | Per act, drawn without immediate repeats |
 | Enemy races per tier | all | The same tier/race picker as the archived generator |
