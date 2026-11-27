@@ -134,6 +134,8 @@ export interface TravelDestination {
   time: number
   /** `flag is <flag>` gate; omitted = always listed */
   flag?: string
+  /** enter the level fresh (`reset-level`, TravelWindow.as:221), as the stock agency does for fallowfields/cave_a */
+  resetLevel?: boolean
 }
 
 export interface TravelAgency {
@@ -157,6 +159,8 @@ export function renderTravelSval(agencies: TravelAgency[]): string {
         `\t\t\t\t<int name="price">${Math.trunc(d.price)}</int>`,
         `\t\t\t\t<float name="time">${d.time}</float>`
       )
+      // the stock travel.sval writes this bool as `true`
+      if (d.resetLevel === true) out.push('\t\t\t\t<bool name="reset-level">true</bool>')
       if (d.flag !== undefined) {
         out.push('\t\t\t\t<array name="conditional">', `\t\t\t\t\t<s>flag</s><s>is</s><s>${escapeXml(d.flag)}</s>`, '\t\t\t\t</array>')
       }

@@ -1,6 +1,7 @@
 // Generate a campaign without the app:
-//   npm run gen -- [--seed N] [--floors N] [--theme random|cave_light|cave_dark|prison]
-//                  [--players N] [--no-persist] [--debug] [--out DIR] [--install [--hw2 DIR] [--keep-source]]
+//   npm run gen -- [--seed N] [--acts N] [--floors N] [--checkpoint-every N] [--checkpoint-before-boss]
+//                  [--no-fresh-floors] [--theme random|cave_light|cave_dark|prison] [--players N]
+//                  [--no-persist] [--debug] [--out DIR] [--install [--hw2 DIR] [--keep-source]]
 // Writes the unpacked scenario folder to DIR (default ./out-scenarios/<id>);
 // --install instead packs it into <HW2>/scenarios/<id>.hsc with PACKAGER (Steam must be running).
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -14,15 +15,20 @@ const opt = (name: string): string | undefined => {
   const i = args.indexOf(`--${name}`)
   return i >= 0 ? args[i + 1] : undefined
 }
+const num = (name: string): number | undefined => (opt(name) === undefined ? undefined : Number(opt(name)))
 
 const params: CampaignParameters = { ...DEFAULT_PARAMETERS }
-if (opt('floors') !== undefined) params.floorsPerAct = Number(opt('floors'))
+params.acts = num('acts') ?? params.acts
+params.floorsPerAct = num('floors') ?? params.floorsPerAct
+params.checkpointEvery = num('checkpoint-every') ?? params.checkpointEvery
+params.maxPlayers = num('players') ?? params.maxPlayers
 if (opt('theme') !== undefined) params.theme = opt('theme')!
-if (opt('players') !== undefined) params.maxPlayers = Number(opt('players'))
 if (opt('name') !== undefined) params.name = opt('name')!
+if (args.includes('--checkpoint-before-boss')) params.checkpointBeforeBoss = true
+if (args.includes('--no-fresh-floors')) params.freshFloors = false
 if (args.includes('--no-persist')) params.persistentCharacters = false
 if (args.includes('--debug')) params.debugTools = true
-const seed = opt('seed') === undefined ? undefined : Number(opt('seed'))
+const seed = num('seed')
 
 const result = generateCampaign(params, seed)
 if (!result.ok) {
@@ -31,8 +37,12 @@ if (!result.ok) {
 }
 const s = result.summary
 console.log(`${result.scenarioId} (seed ${result.seed}): ${s.town}, quest giver ${s.questGiver}`)
-console.log(`  act 1: ${s.act} (${s.theme}, ${s.race}), boss ${s.boss}`)
-for (const f of s.floors) console.log(`  floor ${f.index}: ${f.room.split('/').pop()} (${f.size}), deeper exit ${f.exit}`)
+for (const a of s.acts) {
+  console.log(`  act ${a.number}: ${a.name} (${a.theme}, ${a.tier}, ${a.race}), boss ${a.boss}`)
+  for (const f of a.floors) {
+    console.log(`    depth ${String(f.depth).padStart(2)}: ${f.room.split('/').pop()} (${f.size}), exit ${f.exit}${f.checkpoint ? '  [checkpoint]' : ''}`)
+  }
+}
 
 if (args.includes('--install')) {
   const hw2 = opt('hw2') ?? findHw2Install()

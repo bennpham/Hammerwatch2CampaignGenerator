@@ -1,5 +1,5 @@
-import { floorLinks, planCampaign, TOWN_SHOP } from './campaign'
-import type { CampaignPlan } from './campaign'
+import { allFloors, floorLinks, onwardFrom, planCampaign, TOWN_SHOP } from './campaign'
+import type { ActPlan, CampaignPlan } from './campaign'
 import { START_FROM_ABOVE } from './catalog/randomCave'
 import { shopRef } from './catalog/assets'
 import { checkScenario } from './check'
@@ -26,11 +26,15 @@ export { scenarioIdFor } from './campaign'
 export interface CampaignSummary {
   town: string
   questGiver: string
-  act: string
-  theme: string
-  race: string
-  boss: string
-  floors: Array<{ index: number; room: string; size: string; exit: string }>
+  acts: Array<{
+    number: number
+    name: string
+    theme: string
+    tier: string
+    race: string
+    boss: string
+    floors: Array<{ depth: number; room: string; size: string; exit: string; checkpoint: boolean }>
+  }>
 }
 
 export type GenerateResult =
@@ -69,11 +73,15 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
     summary: {
       town: plan.townName,
       questGiver: plan.giverName,
-      act: plan.act.name,
-      theme: plan.act.theme.id,
-      race: plan.act.race,
-      boss: plan.boss.name,
-      floors: plan.floors.map((f) => ({ index: f.index, room: f.room, size: f.size, exit: f.exit.dir }))
+      acts: plan.acts.map((a) => ({
+        number: a.number,
+        name: a.name,
+        theme: a.theme.id,
+        tier: a.tier,
+        race: a.race,
+        boss: a.boss.name,
+        floors: a.floors.map((f) => ({ depth: f.depth, room: f.room, size: f.size, exit: f.exit.dir, checkpoint: f.checkpoint !== null }))
+      }))
     }
   }
 }
@@ -85,73 +93,102 @@ interface BuiltFiles {
   travel: TravelAgency[]
 }
 
+const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
+const actLabel = (a: ActPlan): string => `Act ${a.number}: ${a.name}`
+
 function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles {
-  const { id, townName, giverName } = plan
-  const act = plan.act
-  const boss = plan.boss
+  const { id, townName, giverName, acts } = plan
+  const first = acts[0]
+  const last = acts[acts.length - 1]
   const L = new LangTable()
   const k = (key: string, text: string): string => L.add(`${id}.${key}`, text)
-
-  // --- strings ------------------------------------------------------------------------
   const townKey = k('location.town', townName)
-  const giverKey = k('npc.giver.name', giverName)
-  const actLabel = `Act 1: ${act.name}`
 
-  // --- quests and the quest giver's dialog -------------------------------------------------
+  // --- the quest giver: one prompt at a time (G1) ----------------------------------------
   const dialogFile = `temp/${id}_dialog.sval`
-  const dialogId = `${id}_giver`
+  const giverDialog = `${id}_giver`
+  const keeperDialog = `${id}_keeper`
   const q = new QuestScript()
   q.comment(`${giverName}: always there (one hour-0 Dialog entry). A dialog shows only its FIRST`)
   q.comment('showable prompt (G1), so the main quests are chained with "quest not finished".')
-  q.call('CreateDialog', dialogId, giverKey).blank()
+  q.call('CreateDialog', giverDialog, k('npc.giver.name', giverName)).blank()
   q.call('AddQuestPrompt', plan.quests.town)
   q.call('AddConditional', questConditional('not finished', plan.quests.town))
   q.call('SetText', k('giver.town.intro', `Welcome to ${townName}, traveller.`))
   q.call('SetActiveText', k('giver.town.active', `You found ${townName}. Come, talk to me.`))
   q.call('SetFinishedText', k('giver.town.complete', `Welcome to ${townName}. We need help: something stirs below the town.`))
   q.call('SetAfterText', k('giver.town.after', 'Talk to me again.')).blank()
-  q.call('AddQuestPrompt', plan.quests.descend)
-  q.call('AddConditional', questConditional('not finished', plan.quests.descend))
-  q.call('SetText', k('giver.act1.intro', `A beast lairs in ${act.name}, under ${townName}. The hole north of the plaza leads down. Find its lair.`))
+  q.call('AddQuestPrompt', first.quests.reach)
+  q.call('AddConditional', questConditional('not finished', first.quests.reach))
+  q.call(
+    'SetText',
+    k('giver.act1.intro', `Evil gathers beneath ${townName}, ${acts.length === 1 ? 'in' : 'starting with'} ${first.name}. The hole north of the plaza leads down.`)
+  )
   q.call('SetActiveText', k('giver.act1.active', 'The way down is the hole north of the plaza.'))
-  q.call('SetFinishedText', k('giver.act1.complete', `You found the way into ${act.name}.`))
-  q.call('SetAfterText', k('giver.act1.after', `The ${boss.name} waits at the bottom of ${act.name}.`)).blank()
+  q.call('SetFinishedText', k('giver.act1.complete', `You found the way into ${first.name}.`))
+  q.call('SetAfterText', k('giver.act1.after', `${capitalize(last.boss.called)} waits at the very bottom.`)).blank()
   q.call('AddTimedPrompt', '')
   q.call('SetIcon', 'talk')
-  q.call('SetText', k('giver.talk', `The ${boss.name} waits below. The waystone takes you back down.`)).blank()
+  q.call('SetText', k('giver.talk', 'Go on. The waystone takes you back to the checkpoints you have reached.')).blank()
 
-  q.comment(`${TOWN_SHOP.keeperName}: stands behind the stall and opens the same shop, with the shop icon overhead.`)
-  const keeperDialogId = `${id}_keeper`
-  q.call('CreateDialog', keeperDialogId, k('npc.keeper.name', TOWN_SHOP.keeperName))
-  q.call('AddShopPrompt', shopRef(TOWN_SHOP.id))
-  q.call('SetText', k('keeper.greet', `${TOWN_SHOP.description}, for anyone headed below.`))
-  q.call('SetShopDescription', k('keeper.shop', `${TOWN_SHOP.title}: ${TOWN_SHOP.description.toLowerCase()}`)).blank()
+  // --- the shopkeeper: the stall's stock, highest act reached first (G1: first showable prompt) ----
+  q.comment(`${TOWN_SHOP.keeperName}: stands behind the stall and opens its shop; better stock as acts are reached.`)
+  q.call('CreateDialog', keeperDialog, k('npc.keeper.name', TOWN_SHOP.keeperName))
+  const shopTiers = shopTierList(plan)
+  for (const tier of [...shopTiers].reverse()) {
+    q.call('AddShopPrompt', shopRef(tier.shopId))
+    if (tier.flag !== null) q.call('AddConditional', `<s>flag</s><s>is</s><s>${tier.flag}</s>`)
+    q.call('SetText', k(`keeper.greet.${tier.tier}`, `${TOWN_SHOP.description}, for anyone headed below.`))
+    q.call('SetShopDescription', k(`keeper.shop.${tier.tier}`, `${TOWN_SHOP.title}: ${tier.tier} stock`))
+  }
+  q.blank()
 
-  q.comment('1. Find the town: started on a new game, solved on entering the town, handed in here.')
+  // --- main quests -----------------------------------------------------------------------
+  q.comment('1. Find the town: started on a new game, solved on entering the town, handed in to the giver.')
   q.call('CreateQuest', plan.quests.town, k('quest.town.name', `Find ${townName}`), k('quest.town.detail', `Follow the road into ${townName} and talk to ${giverName}.`))
   q.call('SetObjectiveDescription', k('quest.town.objective', `Reach ${townName}, then talk to ${giverName}`))
   q.call('AddMissionFlag', plan.flags.townReached, k('quest.town.mission', `Reach ${townName}`))
   q.call('AddRewardExperience', 500).blank()
-  q.comment('2. Into the act: finished on arrival (no walk back), and its reward starts quest 3.')
-  q.call('CreateQuest', plan.quests.descend, k('quest.act1.name', actLabel), k('quest.act1.detail', `Descend into ${act.name} through the hole north of the plaza.`))
-  q.call('SetObjectiveDescription', k('quest.act1.objective', `Descend into ${act.name}`))
-  q.call('AddMissionFlag', plan.flags.actReached, k('quest.act1.mission', `Reach ${act.name}`))
-  q.call('SetTurnIn', false)
-  q.call('AddRewardExperience', 1000)
-  q.call('AddRewardQuest', plan.quests.boss).blank()
-  q.comment('3. The act boss: finished by the kill (the arena also sets it, to be sure).')
-  q.call('CreateQuest', plan.quests.boss, k('quest.act1boss.name', `Slay the ${boss.name}`), k('quest.act1boss.detail', `Find the ${boss.name}'s lair at the bottom of ${act.name} and slay it.`))
-  q.call('SetObjectiveDescription', k('quest.act1boss.objective', `Find and slay the ${boss.name}`))
-  q.call('AddMissionKillEnemyUnit', boss.unit, 1, k('quest.act1boss.mission', `Slay the ${boss.name}`))
-  q.call('SetTurnIn', false)
-  q.call('AddRewardGold', 2000)
+  for (const a of acts) {
+    const n = a.number
+    q.comment(`Act ${n}: reached (no hand-in, no walk back), then its boss; each reward starts the next quest.`)
+    q.call('CreateQuest', a.quests.reach, k(`quest.act${n}.name`, actLabel(a)), k(`quest.act${n}.detail`, `Descend into ${a.name}.`))
+    q.call('SetObjectiveDescription', k(`quest.act${n}.objective`, `Descend into ${a.name}`))
+    q.call('AddMissionFlag', a.reachedFlag, k(`quest.act${n}.mission`, `Reach ${a.name}`))
+    q.call('SetTurnIn', false)
+    q.call('AddRewardExperience', 1000 * n)
+    q.call('AddRewardQuest', a.quests.boss)
+    q.call(
+      'CreateQuest',
+      a.quests.boss,
+      k(`quest.act${n}boss.name`, `Slay ${a.boss.called}`),
+      k(`quest.act${n}boss.detail`, `Find the lair of ${a.boss.called} at the bottom of ${a.name} and slay it.`)
+    )
+    q.call('SetObjectiveDescription', k(`quest.act${n}boss.objective`, `Find and slay ${a.boss.called}`))
+    q.call('AddMissionKillEnemyUnit', a.boss.unit, 1, k(`quest.act${n}boss.mission`, `Slay ${a.boss.called}`))
+    q.call('SetTurnIn', false)
+    q.call('AddRewardGold', 2000 * n)
+    const next = acts[n]
+    if (next !== undefined) q.call('AddRewardQuest', next.quests.reach)
+    q.blank()
+  }
 
-  // --- the waystone ------------------------------------------------------------------------
+  // --- the waystone: one destination per checkpoint ----------------------------------------
   const travel: TravelAgency[] = [
     {
       id: plan.waystone,
       title: k('travel.title', `${townName} Waystone`),
-      destinations: [{ name: k('travel.act1', actLabel), level: plan.floors[0].path, spawnId: START_FROM_ABOVE, price: 0, time: 0, flag: plan.flags.actReached }]
+      destinations: allFloors(plan)
+        .filter((f) => f.checkpoint !== null)
+        .map((f) => ({
+          name: k(`travel.cp${f.depth}`, `${actLabel(acts[f.act - 1])}, depth ${f.index}`),
+          level: f.path,
+          spawnId: START_FROM_ABOVE,
+          price: 0,
+          time: 0,
+          flag: f.checkpoint!,
+          resetLevel: plan.freshFloors
+        }))
     }
   ]
 
@@ -176,50 +213,57 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       text: `Talk to ${giverName}. The way down is north.`,
       respawnName: townKey,
       reachedFlag: plan.flags.townReached,
-      questGiver: { unit: giverUnit, label: giverName, markWhileInactive: plan.quests.descend },
-      shop: { ...TOWN_SHOP, keeper: keeperUnit },
+      questGiver: { unit: giverUnit, label: giverName, markWhileInactive: first.quests.reach },
+      shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnit, tiers: shopTiers.map((t) => ({ shopId: t.shopId, flag: t.flag })) },
       waystoneAgency: plan.waystone,
-      entrance: { level: plan.floors[0].path, startId: START_FROM_ABOVE, label: actLabel }
+      entrance: { level: first.floors[0].path, startId: START_FROM_ABOVE, label: actLabel(first), resetLevel: plan.freshFloors }
     })
   })
-  plan.floors.forEach((f, i) => {
-    const links = floorLinks(plan, i)
-    const last = i === plan.floors.length - 1
-    levels.push({
-      path: f.path,
-      level: buildCaveFloor({
-        theme: act.theme,
-        room: f.room,
-        size: f.size,
-        exit: f.exit,
-        tier: act.tier,
-        race: act.race,
-        lootChance: last ? 1 : params.lootChance,
-        up: links.up,
-        down: links.down,
-        setFlags: i === 0 ? [plan.flags.actReached] : [],
-        announce: {
-          title: act.name,
-          text: last ? `Depth ${f.index} of ${plan.floors.length}. The lair lies below.` : `Depth ${f.index} of ${plan.floors.length}. Find the way down.`
-        }
+  for (const a of acts) {
+    a.floors.forEach((f, i) => {
+      const links = floorLinks(plan, a, i)
+      const lastOfAct = i === a.floors.length - 1
+      const flags = [...(i === 0 ? [a.reachedFlag] : []), ...(f.checkpoint !== null ? [f.checkpoint] : [])]
+      const where = `Act ${a.number}, depth ${f.index} of ${a.floors.length}.`
+      levels.push({
+        path: f.path,
+        level: buildCaveFloor({
+          theme: a.theme,
+          room: f.room,
+          size: f.size,
+          exit: f.exit,
+          tier: a.tier,
+          race: a.race,
+          lootChance: lastOfAct ? 1 : params.lootChance,
+          up: links.up,
+          down: links.down,
+          setFlags: flags,
+          announce: { title: a.name, text: f.checkpoint !== null ? `${where} Checkpoint!` : lastOfAct ? `${where} The lair is below.` : where }
+        })
       })
     })
-  })
-  levels.push({
-    path: plan.paths.boss,
-    level: buildBossArena({
-      theme: act.theme,
-      boss,
-      quest: plan.quests.boss,
-      victoryFlag: plan.flags.victory,
-      home: { level: plan.paths.town, startId: TOWN_RETURN_START },
-      final: true,
-      announce: { title: `Lair of the ${boss.name}`, text: `Step forward to face the ${boss.name}.` },
-      fight: { title: boss.name, text: `Slay the ${boss.name}!` },
-      victory: { title: 'Victory!', text: `The ${boss.name} is slain. You won!` },
-      debugKill: params.debugTools
+    const onward = onwardFrom(plan, a)
+    const final = onward === null
+    const nextAct = acts[a.number]
+    levels.push({
+      path: a.arena,
+      level: buildBossArena({
+        theme: a.theme,
+        boss: a.boss,
+        quest: a.quests.boss,
+        victoryFlag: final ? plan.flags.victory : `${id}_act${a.number}_cleared`,
+        home: { level: plan.paths.town, startId: TOWN_RETURN_START },
+        onward: onward ?? undefined,
+        final,
+        announce: { title: `${a.boss.name}'s Lair`, text: `Step forward to face ${a.boss.called}.` },
+        fight: { title: a.boss.name, text: `Slay ${a.boss.called}!` },
+        victory: final
+          ? { title: 'Victory!', text: `${capitalize(a.boss.called)} is slain. You won!` }
+          : { title: `Act ${a.number} cleared`, text: `Onward to ${nextAct!.name}.` },
+        debugKill: params.debugTools
+      })
     })
-  })
+  }
 
   // --- files -------------------------------------------------------------------------------
   const incPath = `tweak/quests/${id}.inc`
@@ -228,7 +272,9 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       path: 'info.xml',
       content: renderInfoXml({
         name: `${params.name} #${plan.seed}${params.debugTools ? ' (debug)' : ''}`,
-        description: `Start on the road to ${townName}, then ${act.name} (${plan.floors.length} floors) and the ${boss.name}. Seed ${plan.seed}.`,
+        description:
+          `Start on the road to ${townName}. ${acts.length} act${acts.length === 1 ? '' : 's'} of ${params.floorsPerAct} floor${params.floorsPerAct === 1 ? '' : 's'}, ` +
+          `${first.tier} to ${last.tier}, down to ${last.boss.called}. Seed ${plan.seed}.`,
         tags: ['Campaign'],
         starts: [{ name: `The road to ${townName}`, level: plan.paths.start }],
         persistentCharacters: params.persistentCharacters,
@@ -240,11 +286,21 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     { path: `tweak/quests/${id}.mas`, content: renderQuestMas(incPath, `temp/${id}_quests.sval`, dialogFile) },
     { path: incPath, content: q.render() },
     { path: `tweak/${id}_travel.sval`, content: renderTravelSval(travel) },
-    { path: giverUnit, content: renderNpcUnit({ displayName: giverName, dialog: `${dialogFile}:${dialogId}`, body: plan.giverBody }) },
-    { path: keeperUnit, content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialogId}`, body: plan.keeperBody }) },
+    { path: giverUnit, content: renderNpcUnit({ displayName: giverName, dialog: `${dialogFile}:${giverDialog}`, body: plan.giverBody }) },
+    { path: keeperUnit, content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialog}`, body: plan.keeperBody }) },
     ...levels.map((l) => ({ path: l.path, content: renderLevel(l.level) }))
   ]
   return { files, levels, lang: L, travel }
+}
+
+/** The stall's stock per tier the campaign reaches, lowest first; each unlocked by the first act of that tier. */
+function shopTierList(plan: CampaignPlan): Array<{ tier: string; shopId: string; flag: string | null }> {
+  const out: Array<{ tier: string; shopId: string; flag: string | null }> = []
+  for (const a of plan.acts) {
+    if (out.some((t) => t.tier === a.tier)) continue
+    out.push({ tier: a.tier, shopId: TOWN_SHOP.byTier[a.tier], flag: out.length === 0 ? null : a.reachedFlag })
+  }
+  return out
 }
 
 /** Every `.<id>.…` key a generated text file refers to must be in the `.lang` (else the game shows "?"). */
@@ -258,4 +314,3 @@ export function missingLangRefs(files: readonly GeneratedFile[], keys: readonly 
   }
   return out
 }
-

@@ -47,10 +47,13 @@ export interface TownSpec {
   /** Run flag set on entry (the "find the town" mission) */
   reachedFlag: string
   questGiver: { unit: string; label: string; markWhileInactive: string }
-  /** `keeper`: the shopkeeper NPC behind the counter, whose dialog opens the same shop (M5: a bare stall wasn't obvious) */
-  shop: { id: string; title: string; description: string; keeper: string }
+  /**
+   * `keeper`: the shopkeeper NPC behind the counter, whose dialog opens the same shop (M5: a bare stall wasn't obvious).
+   * `tiers`: stock shops lowest first, each unlocked by a Run flag (null = from the start); the stall opens the highest unlocked.
+   */
+  shop: { title: string; description: string; keeper: string; tiers: Array<{ shopId: string; flag: string | null }> }
   waystoneAgency: string
-  entrance: ExitTarget & { label: string }
+  entrance: ExitTarget & { label: string; resetLevel: boolean }
 }
 
 const W = 48
@@ -129,13 +132,27 @@ export function buildTown(spec: TownSpec): Hw2Level {
   lvl.addUnit(spec.shop.keeper, shop.x, shop.y - 20)
   addLight(lvl, shop.x, shop.y + 8, WARM)
   const shopUse = addUseSpot(lvl, shop.x, shop.y + 28, 20, ICON_SHOP, spec.shop.title)
-  const shopArea = lvl.addScript('ShopArea', shop.x + 64, shop.y + 28, [
-    P.str('Shop', shopRef(spec.shop.id)),
-    P.str('Title', spec.shop.title),
-    P.str('Description', spec.shop.description),
-    P.target('#Player', shopUse.id, 'User')
-  ])
-  lvl.link(shopUse, shopArea)
+  // built lowest tier first: each locked tier's CheckFlag falls back (OnFalse)
+  // to the chain below it, so the chain's head checks the highest tier
+  let head: Hw2Script | null = null
+  spec.shop.tiers.forEach((tier, i) => {
+    const area = lvl.addScript('ShopArea', shop.x + 64, shop.y + 28 + 48 * i, [
+      P.str('Shop', shopRef(tier.shopId)),
+      P.str('Title', spec.shop.title),
+      P.str('Description', spec.shop.description),
+      P.target('#Player', shopUse.id, 'User')
+    ])
+    if (tier.flag === null) {
+      head = area
+      return
+    }
+    head = lvl.addScript('CheckFlag', shop.x + 32, shop.y + 28 + 48 * i, [
+      P.str('Flag', tier.flag),
+      P.ids('OnTrue', [area.id]),
+      ...(head !== null ? [P.ids('OnFalse', [(head as Hw2Script).id])] : [])
+    ])
+  })
+  if (head !== null) lvl.link(shopUse, head)
 
   // --- the well: refill potions -------------------------------------------------------
   const well = at('well')
@@ -145,7 +162,7 @@ export function buildTown(spec: TownSpec): Hw2Level {
   const refill = lvl.addScript('PotionRefill', well.x + 64, well.y + 20, [P.int('State', 1), P.target('#PlayerTarget', wellUse.id, 'User')])
   lvl.link(wellUse, refill)
 
-  // --- the waystone: one object, one destination per act (unlocked by flags) ----------
+  // --- the waystone: one object, one destination per checkpoint (unlocked by flags) ----
   const stone = at('waystone')
   lvl.addUnit(OBELISK, stone.x, stone.y, { start: { kind: 'string', value: 'on' } })
   addLight(lvl, stone.x, stone.y, COOL)
@@ -162,7 +179,13 @@ export function buildTown(spec: TownSpec): Hw2Level {
     'AllPlayersLevelExit',
     entrance.x + 48,
     entrance.y + 48,
-    [P.ids('Areas', [holeSensor.id]), P.str('Level', spec.entrance.level), P.str('StartID', spec.entrance.startId), P.float('TimeTravelHours', 0)],
+    [
+      P.ids('Areas', [holeSensor.id]),
+      P.str('Level', spec.entrance.level),
+      P.str('StartID', spec.entrance.startId),
+      P.float('TimeTravelHours', 0),
+      ...(spec.entrance.resetLevel ? [P.bool('ResetLevel', true)] : [])
+    ],
     { label: spec.entrance.label }
   )
   const near = lvl.addCircleSensor(entrance.x, entrance.y, 56)

@@ -2,8 +2,8 @@ import { FLOOR_THEMES } from '../catalog/themes'
 import { DEFAULT_MAX_PLAYERS } from '../hw2/scenario'
 
 /**
- * What a user can set in M1. The full option sheet (DESIGN.md) arrives with
- * M2–M6; `validateParameters` is the single gate (CLAUDE.md invariant 3:
+ * What a user can set. The full option sheet (DESIGN.md) grows milestone by
+ * milestone; `validateParameters` is the single gate (CLAUDE.md invariant 3:
  * bad parameters return `{ok:false, errors}`, never a crash).
  */
 export interface CampaignParameters {
@@ -11,13 +11,21 @@ export interface CampaignParameters {
   name: string
   /** `<players max>`; 8 by default (L1) */
   maxPlayers: number
-  /** force PERSISTENT_CHARS: characters carry over between saves of this campaign (not from the official one: M1) */
+  /** force PERSISTENT_CHARS: characters carry over between saves of this build of the campaign only (M1, P8) */
   persistentCharacters: boolean
-  /** dungeon floors in the act before its boss arena */
+  /** acts; tiers rise apprentice → master across them, and the last act's boss is the final boss */
+  acts: number
+  /** dungeon floors in each act before its boss arena */
   floorsPerAct: number
-  /** act look: a FLOOR_THEMES id, or `random` */
+  /** a waystone checkpoint every N floors along the whole descent (DESIGN.md, Checkpoint spacing) */
+  checkpointEvery: number
+  /** also make the floor before each boss arena a checkpoint (gentler) */
+  checkpointBeforeBoss: boolean
+  /** going down enters a floor fresh (ResetLevel): enemies and loot come back (C1–C3) */
+  freshFloors: boolean
+  /** act look: a FLOOR_THEMES id for every act, or `random` (no act repeats the one before) */
   theme: string
-  /** chance a floor's reward and secret spots fire (stock 0.75); the act's last floor always fires */
+  /** chance a floor's reward and secret spots fire (stock 0.75); an act's last floor always fires */
   lootChance: number
   /** testing aids for playtests: a statue in each boss arena that kills the boss. Off for real campaigns. */
   debugTools: boolean
@@ -27,7 +35,11 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   name: 'Hammerwatch 2 Campaign',
   maxPlayers: DEFAULT_MAX_PLAYERS,
   persistentCharacters: true,
-  floorsPerAct: 2,
+  acts: 4,
+  floorsPerAct: 3,
+  checkpointEvery: 3,
+  checkpointBeforeBoss: false,
+  freshFloors: true,
   theme: 'random',
   lootChance: 0.75,
   debugTools: false
@@ -35,7 +47,9 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
 
 export const LIMITS = {
   maxPlayers: [1, 16],
-  floorsPerAct: [1, 5]
+  acts: [1, 8],
+  floorsPerAct: [1, 5],
+  checkpointEvery: [1, 6]
 } as const
 
 export type ValidationResult = { ok: true } | { ok: false; errors: string[] }
@@ -46,13 +60,18 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
     const [lo, hi] = LIMITS[name]
     if (!Number.isInteger(v) || v < lo || v > hi) errors.push(`${name} must be a whole number from ${lo} to ${hi} (got ${v})`)
   }
+  const bool = (name: keyof CampaignParameters): void => {
+    if (typeof p[name] !== 'boolean') errors.push(`${name} must be true or false`)
+  }
   if (typeof p.name !== 'string' || p.name.trim() === '') errors.push('name must not be empty')
   intIn('maxPlayers', p.maxPlayers)
+  intIn('acts', p.acts)
   intIn('floorsPerAct', p.floorsPerAct)
+  intIn('checkpointEvery', p.checkpointEvery)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools'] as const) bool(b)
   if (p.theme !== 'random' && !FLOOR_THEMES.some((t) => t.id === p.theme)) {
     errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
   }
   if (!(p.lootChance >= 0 && p.lootChance <= 1)) errors.push('lootChance must be between 0 and 1')
-  if (typeof p.debugTools !== 'boolean') errors.push('debugTools must be true or false')
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }

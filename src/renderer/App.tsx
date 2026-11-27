@@ -105,8 +105,16 @@ export function App(): React.JSX.Element {
             </select>
           </label>
           <label>
-            Floors before the boss
+            Acts
+            <input type="number" min={1} max={8} value={params.acts} onChange={(e) => set('acts', Number(e.target.value))} />
+          </label>
+          <label>
+            Floors per act
             <input type="number" min={1} max={5} value={params.floorsPerAct} onChange={(e) => set('floorsPerAct', Number(e.target.value))} />
+          </label>
+          <label>
+            Checkpoint every <span className="muted">(floors)</span>
+            <input type="number" min={1} max={6} value={params.checkpointEvery} onChange={(e) => set('checkpointEvery', Number(e.target.value))} />
           </label>
           <label>
             Max players
@@ -118,6 +126,14 @@ export function App(): React.JSX.Element {
           Persistent characters
         </label>
         <p className="muted small">On: characters carry over between saves of this campaign (not from the official campaign). Off: every save starts with a fresh character.</p>
+        <label className="check">
+          <input type="checkbox" checked={params.checkpointBeforeBoss} onChange={(e) => set('checkpointBeforeBoss', e.target.checked)} />
+          Checkpoint on the floor before each boss
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={params.freshFloors} onChange={(e) => set('freshFloors', e.target.checked)} />
+          Fresh floors: going down brings enemies and loot back
+        </label>
       </section>
 
       <section className="card actions">
@@ -143,25 +159,32 @@ export function App(): React.JSX.Element {
             {result.scenarioId} <span className="muted">· seed {result.seed} · {result.fileCount} files</span>
           </h2>
           <p>
-            Start on the road to <strong>{result.summary.town}</strong> ({result.summary.questGiver}), then <strong>{result.summary.act}</strong> (
-            {result.summary.theme.replace(/_/g, ' ')}, {result.summary.race.replace(/_/g, ' ')}) and the <strong>{result.summary.boss}</strong>.
+            Start on the road to <strong>{result.summary.town}</strong> ({result.summary.questGiver}).
           </p>
           <table>
             <thead>
               <tr>
-                <th>Floor</th>
-                <th>Room</th>
-                <th>Size</th>
-                <th>Deeper exit</th>
+                <th>Act</th>
+                <th>Tier</th>
+                <th>Enemies</th>
+                <th>Boss</th>
+                <th>Depths</th>
+                <th>Checkpoints</th>
               </tr>
             </thead>
             <tbody>
-              {result.summary.floors.map((f) => (
-                <tr key={f.index}>
-                  <td>{f.index}</td>
-                  <td>{f.room.split('/').pop()}</td>
-                  <td>{f.size}</td>
-                  <td>{f.exit}</td>
+              {result.summary.acts.map((a) => (
+                <tr key={a.number}>
+                  <td>
+                    {a.number}. {a.name} <span className="muted">({a.theme.replace(/_/g, ' ')})</span>
+                  </td>
+                  <td>{a.tier}</td>
+                  <td>{a.race.replace(/_/g, ' ')}</td>
+                  <td>{a.boss}</td>
+                  <td>
+                    {a.floors[0].depth}–{a.floors[a.floors.length - 1].depth}
+                  </td>
+                  <td>{a.floors.filter((f) => f.checkpoint).map((f) => f.depth).join(', ') || '—'}</td>
                 </tr>
               ))}
             </tbody>

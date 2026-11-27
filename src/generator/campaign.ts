@@ -1,8 +1,10 @@
 import { Rand } from './core/rand'
 import { hw2AssetExists } from './catalog/assets'
+import { BOSSES } from './catalog/bosses'
+import type { BossDef } from './catalog/bosses'
 import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomCave'
 import type { RoomSize, SecondExit } from './catalog/randomCave'
-import { FLOOR_THEMES, floorTheme, racesForTier, sizeForPosition, themeRooms, themeSizes } from './catalog/themes'
+import { FLOOR_THEMES, TIERS, floorTheme, racesForTier, sizeForPosition, themeRooms, themeSizes } from './catalog/themes'
 import type { FloorTheme, Tier } from './catalog/themes'
 import type { CampaignParameters } from './config/parameters'
 import { npcTextures } from './hw2/textFiles'
@@ -14,18 +16,25 @@ import { FROM_ACT } from './levels/town'
  * (parameters, seed); every random choice goes through one `Rand` (CLAUDE.md
  * invariant 1), in a fixed order.
  *
- * M1 shape:
+ *   start ──▶ town ──hole──▶ act 1: floor ⇄ floor ⇄ … ──▶ arena 1 ──onward──▶ act 2: … ──▶ final arena ──▶ victory
+ *              ▲  └─waystone: one destination per checkpoint floor─▶
+ *              └──── death (Town respawn point) / "To town" holes in arenas, and up from an act's first floor ──┘
  *
- *   start (road) ──▶ town ──hole──▶ floor 1 ⇄ … ⇄ floor N ──ResetLevel──▶ boss arena ──▶ victory
- *                     ▲  └─waystone (unlocks on reaching the act)─▶ floor 1
- *                     └──────────── death (Town respawn point) / portal home ──┘
+ * - **Tiers** rise across the acts (apprentice → master); each act draws a
+ *   theme (no immediate repeat), a name and an enemy race of its tier.
+ * - **Bosses**: one per act from the ladder (`catalog/bosses.ts`, weakest
+ *   first), spread so the first act gets the weakest and the last act, the
+ *   final boss, the strongest. Bosses marked `broken` are skipped.
+ * - **Checkpoints** (DESIGN.md, Checkpoint spacing): every `checkpointEvery`
+ *   floors along the whole descent, never the very first floor (the town's
+ *   hole leads there) and never an arena; optionally the floor before each
+ *   boss too. Each is a waystone destination, unlocked on first arrival.
+ * - **Fresh floors**: going down (deeper exits, the town's hole, onward holes,
+ *   waystone destinations) enters a floor with ResetLevel; going up never does.
  *
- * Main quest chain, one prompt at a time at the town's quest giver (G1):
- *   1. "Find <town>": started on a new game, solved by entering the town,
- *      handed in to the quest giver (the "hand in" icon, G8);
- *   2. "Into <act>": taken from the quest giver, finished on reaching the
- *      act (no walk back: no hand-in), and its reward starts quest 3;
- *   3. "Slay the <boss>": a kill mission, finished by the kill.
+ * Main quests: "Find <town>" (handed in at the quest giver), then per act
+ * "Act N: <name>" (taken from the giver for act 1; finished on arrival) and
+ * "Slay <boss>" (finished by the kill), each one's reward starting the next.
  */
 
 export const SCENARIO_PREFIX = 'hw2cg'
@@ -36,21 +45,47 @@ export function scenarioIdFor(seed: number): string {
 
 const TOWN_NAMES = ['Ashford', 'Brightwater', 'Thornbury', 'Millhaven', 'Oakrest', 'Stonebridge', 'Willowmere', 'Redcliff', 'Fairhollow', 'Greywick']
 const ELDER_NAMES = ['Maren', 'Tobin', 'Edda', 'Hollis', 'Brann', 'Ysolde', 'Corwin', 'Ilsa']
-/** body sheets for the quest giver; only those whose idle and move sheets exist are used */
-const GIVER_BODIES = ['_farmer_man_1', '_farmer_man_2', '_farmer_woman_1', '_farmer_woman_2', '_cult_man', '_cult_woman', '_hunter_man', '_hunter_woman']
+/** body sheets for the town NPCs; only those whose idle and move sheets exist are used */
+const NPC_BODIES = ['_farmer_man_1', '_farmer_man_2', '_farmer_woman_1', '_farmer_woman_2', '_cult_man', '_cult_woman', '_hunter_man', '_hunter_woman']
 
-/** The stock boss for the act (E1: fights normally in a bare arena). */
-export const ACT_BOSS = { unit: 'actors/bosses/shock_widow/boss_shock_widow.unit', name: 'Shock Widow' } as const
-/** The town stall's stock shop (apprentice armour and weapons; archived `townShops.ts`). */
-export const TOWN_SHOP = { id: 'donnie_shop', title: 'Armory', description: 'Armor and weapons', keeperName: 'Armorer' } as const
+/**
+ * The town stall: one stock shop per tier (the archived `townShops.ts` armory
+ * line), switched by the highest act reached, and a shopkeeper NPC behind it.
+ */
+export const TOWN_SHOP = {
+  title: 'Armory',
+  description: 'Armor and weapons',
+  keeperName: 'Armorer',
+  byTier: { apprentice: 'donnie_shop', adept: 'donnie_shop2', expert: 'lannern_shop', master: 'axiana_shop2' } as Record<Tier, string>
+} as const
 
 export interface FloorPlan {
-  /** 1-based within the act */
+  /** 1-based along the whole descent */
+  depth: number
+  /** 1-based within its act */
   index: number
+  act: number
   path: string
   room: string
   size: RoomSize
   exit: SecondExit
+  /** a waystone checkpoint: its Run flag, set on first arrival */
+  checkpoint: string | null
+}
+
+export interface ActPlan {
+  /** 1-based */
+  number: number
+  name: string
+  theme: FloorTheme
+  tier: Tier
+  race: string
+  boss: BossDef
+  floors: FloorPlan[]
+  arena: string
+  /** Run flag set on the act's first floor */
+  reachedFlag: string
+  quests: { reach: string; boss: string }
 }
 
 export interface CampaignPlan {
@@ -59,21 +94,35 @@ export interface CampaignPlan {
   townName: string
   giverName: string
   giverBody: string
-  /** the shopkeeper's body: the first available one that isn't the giver's (no RNG draw, so seeds keep their campaigns) */
+  /** the shopkeeper's body: the first available one that isn't the giver's (no RNG draw) */
   keeperBody: string
-  act: { number: 1; name: string; theme: FloorTheme; tier: Tier; race: string }
   roadRace: string
-  boss: { unit: string; name: string }
-  floors: FloorPlan[]
-  paths: { start: string; town: string; boss: string }
-  quests: { town: string; descend: string; boss: string }
-  flags: { townReached: string; actReached: string; victory: string }
+  acts: ActPlan[]
+  paths: { start: string; town: string }
+  quests: { town: string }
+  flags: { townReached: string; victory: string }
   waystone: string
+  freshFloors: boolean
 }
 
 function pick<T>(rand: Rand, xs: readonly T[]): T {
   if (xs.length === 0) throw new Error('pick from an empty list')
   return xs[rand.nextInt(xs.length)]
+}
+
+/** The act's tier: the acts spread over apprentice → master, the first act at `startTier`. */
+export function tierForAct(act: number, acts: number, startTier: Tier = 'apprentice'): Tier {
+  const from = TIERS.indexOf(startTier)
+  const span = TIERS.length - 1 - from
+  const t = acts <= 1 ? 0 : (act - 1) / (acts - 1)
+  return TIERS[from + Math.round(t * span)]
+}
+
+/** Bosses for N acts: spread over the usable ladder, weakest first, the strongest last. */
+export function bossLadder(acts: number): BossDef[] {
+  const usable = BOSSES.filter((b) => b.status !== 'broken')
+  if (acts === 1) return [usable[usable.length - 1]]
+  return Array.from({ length: acts }, (_, i) => usable[Math.round((i * (usable.length - 1)) / (acts - 1))])
 }
 
 export function planCampaign(params: CampaignParameters, seed: number): CampaignPlan {
@@ -83,27 +132,62 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
 
   const townName = pick(rand, TOWN_NAMES)
   const giverName = `Elder ${pick(rand, ELDER_NAMES)}`
-  const bodies = GIVER_BODIES.filter((b) => npcTextures(b).every(hw2AssetExists))
+  const bodies = NPC_BODIES.filter((b) => npcTextures(b).every(hw2AssetExists))
   const giverBody = pick(rand, bodies)
-  const theme = params.theme === 'random' ? pick(rand, FLOOR_THEMES) : floorTheme(params.theme)!
-  const tier: Tier = 'apprentice'
-  const races = racesForTier(tier)
-  const race = pick(rand, races)
-  const roadRace = pick(rand, races)
-  const actName = pick(rand, theme.actNames)
+  const roadRace = pick(rand, racesForTier('apprentice'))
+  const ladder = bossLadder(params.acts)
 
-  const sizes = themeSizes(theme)
-  const floors: FloorPlan[] = []
-  const used = new Set<string>()
-  for (let i = 0; i < params.floorsPerAct; i++) {
-    const size = sizeForPosition(i, params.floorsPerAct, sizes)
-    // no room twice in an act while there are others of the size
-    const rooms = themeRooms(theme, size)
-    const fresh = rooms.filter((r) => !used.has(r))
-    const room = pick(rand, fresh.length > 0 ? fresh : rooms)
-    used.add(room)
-    const exit = pick(rand, roomExits(room))
-    floors.push({ index: i + 1, path: `${dir}/act1_floor${i + 1}.lvl`, room, size, exit })
+  const acts: ActPlan[] = []
+  let lastTheme: string | null = null
+  const usedNames = new Set<string>()
+  let depth = 0
+  for (let a = 1; a <= params.acts; a++) {
+    const themes = params.theme === 'random' ? FLOOR_THEMES.filter((t) => t.id !== lastTheme || FLOOR_THEMES.length === 1) : [floorTheme(params.theme)!]
+    const theme = pick(rand, themes)
+    lastTheme = theme.id
+    const freeNames = theme.actNames.filter((n) => !usedNames.has(n))
+    const name = pick(rand, freeNames.length > 0 ? freeNames : theme.actNames)
+    usedNames.add(name)
+    const tier = tierForAct(a, params.acts)
+    const race = pick(rand, racesForTier(tier))
+
+    const sizes = themeSizes(theme)
+    const floors: FloorPlan[] = []
+    const used = new Set<string>()
+    for (let i = 0; i < params.floorsPerAct; i++) {
+      depth++
+      const size = sizeForPosition(i, params.floorsPerAct, sizes)
+      // no room twice in an act while there are others of the size
+      const rooms = themeRooms(theme, size)
+      const fresh = rooms.filter((r) => !used.has(r))
+      const room = pick(rand, fresh.length > 0 ? fresh : rooms)
+      used.add(room)
+      const exit = pick(rand, roomExits(room))
+      const lastOfAct = i === params.floorsPerAct - 1
+      const isCheckpoint = (depth > 1 && (depth - 1) % params.checkpointEvery === 0) || (params.checkpointBeforeBoss && lastOfAct && depth > 1)
+      floors.push({
+        depth,
+        index: i + 1,
+        act: a,
+        path: `${dir}/act${a}_floor${i + 1}.lvl`,
+        room,
+        size,
+        exit,
+        checkpoint: isCheckpoint ? `${id}_cp${depth}` : null
+      })
+    }
+    acts.push({
+      number: a,
+      name,
+      theme,
+      tier,
+      race,
+      boss: ladder[a - 1],
+      floors,
+      arena: `${dir}/act${a}_boss.lvl`,
+      reachedFlag: `${id}_act${a}_reached`,
+      quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss` }
+    })
   }
 
   return {
@@ -113,23 +197,38 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     giverName,
     giverBody,
     keeperBody: bodies.find((b) => b !== giverBody) ?? giverBody,
-    act: { number: 1, name: actName, theme, tier, race },
     roadRace,
-    boss: { ...ACT_BOSS },
-    floors,
-    paths: { start: `${dir}/start.lvl`, town: `${dir}/town.lvl`, boss: `${dir}/act1_boss.lvl` },
-    quests: { town: `${id}_mq_town`, descend: `${id}_mq_act1`, boss: `${id}_mq_act1_boss` },
-    flags: { townReached: `${id}_town_reached`, actReached: `${id}_act1_reached`, victory: `${id}_victory` },
-    waystone: `${id}_waystone`
+    acts,
+    paths: { start: `${dir}/start.lvl`, town: `${dir}/town.lvl` },
+    quests: { town: `${id}_mq_town` },
+    flags: { townReached: `${id}_town_reached`, victory: `${id}_victory` },
+    waystone: `${id}_waystone`,
+    freshFloors: params.freshFloors
   }
 }
 
-/** How a floor's exits connect, given the plan: up to the floor above (or town), down to the next (or the arena). */
-export function floorLinks(plan: CampaignPlan, i: number): { up: { level: string; startId: string }; down: { level: string; startId: string; resetLevel: boolean } } {
-  const up = i === 0 ? { level: plan.paths.town, startId: FROM_ACT } : { level: plan.floors[i - 1].path, startId: START_FROM_BELOW }
-  const last = i === plan.floors.length - 1
-  const down = last
-    ? { level: plan.paths.boss, startId: FROM_ACT_FLOOR, resetLevel: true }
-    : { level: plan.floors[i + 1].path, startId: START_FROM_ABOVE, resetLevel: false }
+export interface Link {
+  level: string
+  startId: string
+  resetLevel: boolean
+}
+
+/** A floor's exits: up to the floor above (or town from an act's first floor), down to the next floor (or the act's arena). */
+export function floorLinks(plan: CampaignPlan, act: ActPlan, i: number): { up: Link; down: Link } {
+  const up: Link = i === 0 ? { level: plan.paths.town, startId: FROM_ACT, resetLevel: false } : { level: act.floors[i - 1].path, startId: START_FROM_BELOW, resetLevel: false }
+  const down: Link =
+    i === act.floors.length - 1
+      ? { level: act.arena, startId: FROM_ACT_FLOOR, resetLevel: true }
+      : { level: act.floors[i + 1].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors }
   return { up, down }
+}
+
+/** Where an act's arena leads onward: the next act's first floor, or nowhere after the final boss. */
+export function onwardFrom(plan: CampaignPlan, act: ActPlan): Link | null {
+  const next = plan.acts[act.number]
+  return next === undefined ? null : { level: next.floors[0].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors }
+}
+
+export function allFloors(plan: CampaignPlan): FloorPlan[] {
+  return plan.acts.flatMap((a) => a.floors)
 }
