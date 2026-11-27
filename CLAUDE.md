@@ -8,7 +8,19 @@ This project generates **full Hammerwatch 2 campaigns**:
 
 The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER.exe`.
 
-**Status: discovery and design (M0).** There is no generator code yet. The probe scenarios in `probes/` verify the risky mechanics in game first.
+**Status: M1 built, in-game checks pending.** The generator makes the thinnest end-to-end campaign: a start road, the town, one act of random-cave floors, a boss arena and victory. The probe scenarios in `probes/` verified the risky mechanics first (M0).
+
+## Code map
+
+| Path | Content |
+|---|---|
+| `src/generator/index.ts` | `generateCampaign(params, seed)`: builds every file, runs the checks, refuses to ship a problem |
+| `src/generator/campaign.ts` | The plan: names, rooms, quest ids, flags, paths. All randomness, in one `Rand` |
+| `src/generator/levels/` | `startZone`, `town`, `caveFloor`, `bossArena`, and `common` (guidance, lights, walled areas) |
+| `src/generator/hw2/` | SVAL, level model/writer/reader, tiles, walls, logo, `info.xml`, the text files (`.lang`, quests, NPC, travel) |
+| `src/generator/check.ts` | The scenario checks behind the invariants below |
+| `src/generator/catalog/` | The asset snapshot (`npm run scan`), random-cave rooms, act themes |
+| `src/main/`, `src/renderer/` | The Electron app; `src/main/packer.ts` installs with PACKAGER |
 
 ## Pillars (see [docs/DESIGN.md](docs/DESIGN.md))
 
@@ -25,7 +37,7 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 |---|---|
 | [docs/DESIGN.md](docs/DESIGN.md) | Campaign shape, hub models, guidance, quests, the option sheet |
 | [docs/discovery/](docs/discovery/README.md) | The HW2 fact base. Read the relevant page before emitting anything. |
-| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E) and their results |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E/M) and their results |
 | [docs/REFERENCE-CAMPAIGNS.md](docs/REFERENCE-CAMPAIGNS.md) | Official HW2, Tranquility Shores, example_scenario, HW1AE Shaftlocke and Sun Temple |
 | [docs/REUSE.md](docs/REUSE.md) | What to port from the sibling generators, and what not to |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M0–M6 |
@@ -62,6 +74,10 @@ Every HW2 fact in the docs is tagged:
 
 ## Commands
 
+- `npm run typecheck && npm test`: the gate before every commit. Tests that need the game skip without it.
+- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--floors N`, `--theme`, `--players N`, `--no-persist`, `--keep-source`.
+- `npm run dev`: the app.
+- `npm run scan`: refresh the asset snapshot from `unpacked_assets_<n>` (a test fails when it is stale).
 - `node probes/install.mjs --check | --all | <id> | --remove <id>`: static checks, or install and pack the probes. Steam must be running for packing.
 
 ## Git

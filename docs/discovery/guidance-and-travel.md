@@ -71,6 +71,8 @@ Source: `A/scripts/WorldScript/Waypoints/WaypointAdd.as`.
 
 The waystone design for hub model A is confirmed.
 
+**Names are looked up as `.lang` keys** [VERIFIED by code]: `TravelWindow.as` shows `Resources::GetString(title)` for the agency and `GetString(name)` per destination. The generator writes both as keys from its `<id>.lang`.
+
 **Also available:**
 - `Teleport` (169 uses in the official campaign);
 - `UseTeleport` (TS, inside dungeons);

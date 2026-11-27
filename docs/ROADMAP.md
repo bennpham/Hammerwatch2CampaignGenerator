@@ -11,17 +11,19 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 ## M1: core port and the thinnest end-to-end campaign
 
-- Scaffold Electron + React + TS + Vitest, as in the archived repo.
-- Port the core modules ([REUSE.md](REUSE.md)): SVAL, model, writer/reader, tiles, walls, rand, check, catalog + scanner, packer.
-- Generate **start zone (town) → town → 1 act (2 random-cave floors) → boss arena → victory popup**:
-  - one main quest;
-  - arrows and announcements;
-  - a Town respawn point.
-- Headless CLI `npm run gen -- --seed 42 --install`.
-- **In-game checks carried over from M0:**
-  - G5: the minimap reveal on a real-size level;
-  - G8: the quest giver's icon switches to "hand in" once the mission is solved;
-  - L4: the revive button shows the town's `.lang` name.
+**Built 2026-11-26; in-game rows M1–M12 pending** ([VERIFICATION.md](VERIFICATION.md#m-the-m1-campaign-hw2cg_42)).
+
+- [x] Scaffold Electron + React + TS + Vitest, as in the archived repo.
+- [x] Port the core modules ([REUSE.md](REUSE.md)): SVAL, model, writer/reader, tiles, walls, rand, check, catalog + scanner, packer.
+- [x] Generate **start zone (town) → town → 1 act (2 random-cave floors) → boss arena → victory popup**:
+  - the main quest chain at one quest giver (find the town → reach the act → slay the boss);
+  - arrows and announcements on every level, and a full minimap reveal;
+  - a Town respawn point named by a `.lang` key, a well, a shop stall, a waystone.
+- [x] Headless CLI `npm run gen -- --seed 42 --install`; packed with PACKAGER.
+- [ ] **In-game checks** (rows M1–M12), including the ones carried over from M0:
+  - G5: the minimap reveal on a real-size level (M6);
+  - G8: the quest giver's icon switches to "hand in" once the mission is solved (M3);
+  - L4: the revive button shows the town's `.lang` name (M8).
 
 ## M2: acts and hub models
 

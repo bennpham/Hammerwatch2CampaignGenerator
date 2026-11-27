@@ -136,3 +136,13 @@ More in [../REFERENCE-CAMPAIGNS.md](../REFERENCE-CAMPAIGNS.md).
 - **Stock pairings:** `theme_cave_light` with cave_light rooms; `theme_cave_dark` with dark or light rooms; `theme_prison` with prison m rooms (region `prison2`). Env is always `grotto.env`.
 
 The archived generator rebuilt this as `randomCaveFloor.ts` (see [../REUSE.md](../REUSE.md)). It is a quick way to get dense dungeon floors. The rooms are the game's own, so they look and play like the official random caves.
+
+**Where a room's deeper exits are** [VERIFIED by the scanner]:
+- A room places each hidden deeper exit as `prefabs/__levels/__base/___randomcave_second_exit_<dir>.pfb` at a fixed spot. Of the stock rooms, 56 have one, 10 have two, 8 have three, and `cave_silt/small/a` has none.
+- That base prefab spawns the themed one (`theme_<x>/__randomcave_second_exit_<dir>.pfb`) on the theme event. Inside it, relative to its origin, the `show_secondary_exit` ScriptLink sits at (-32, -192), or (-32, -152) for `s`, and the door's `random_secondary-instance` LevelStart one tile off the origin. The offsets are the same in every theme.
+- `npm run scan` records both (`HW2_ROOM_EXITS`, `HW2_SECOND_EXIT_OFFSETS`).
+
+**What M1 does with it** (`levels/caveFloor.ts`):
+- It spawns one chosen room with `SpawnPrefab` instead of the stock `PrefabPicker` caller, and never the same room twice in an act.
+- It reveals one chosen exit with `ExecuteScriptsRanged{Type ScriptLink, ScriptComment show_secondary_exit, Radius 40}` placed on that exit's link. `OnExecutedNothing` falls back to the stock `RandomCount` reveal [ASSUMED → M6]. The waypoint goes on that exit's door.
+- The act's last floor also sets `ResetLevel` on its retargeted deeper exits with `SetScriptParamBool`, so the boss arena is always entered fresh [ASSUMED → M10]. `AllPlayersLevelExit.Use` calls `ChangeLevel(Level, ResetLevel)` [VERIFIED by code].

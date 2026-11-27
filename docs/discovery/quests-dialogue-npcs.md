@@ -111,10 +111,22 @@ An NPC is a thin wrapper over `A/actors/npcs/_npc_base2.inc` (EX `npc_kelly.unit
 | Tier trainer | `quests_tiers.inc`, see [progression.md](progression.md) |
 | Start a quest when a new character is created | TS `GameEventTrigger{Event 10}` → `SetQuest{quest-talktomira, State 1}`. Good for "the main quest starts on its own". |
 
-## What the generator will do
+## Quest-state tools the generator uses [VERIFIED by code]
 
-- **One additive `<id>.mas`** per campaign. It holds the main-quest chain (one quest per act: "reach X", "defeat Y") and the side quests.
-- **Missions** are flag-based for "reach" (`SetFlag` Run on arrival) and kill-based for bosses (`AddMissionKillEnemyUnit(bossPath, 1)`) and side quests.
-- **The first main quest** auto-starts on `GameEventTrigger{Event 10}` → `SetQuest{State 1}`, so the tracker always shows the next step. ASSUMED.
+- **`SetTurnIn(false)`** on a quest: once its missions are solved it goes straight to Finished and pays out, with no hand-in (`Quest.as` SwitchState: Solved → Finished when `!m_turnIn`). The default is `true`: hand in at an NPC.
+- **`AddRewardQuest(id)`** starts another quest when this one finishes (the `GiveQuest` effect calls `Quest.Start()`, which also checks its missions at once).
+- **`CheckQuest{QuestID, State, OnTrue, OnFalse}`** branches on one quest's state. `State 0` (Inactive) means "not started yet".
+- **`SetQuest{State}`** does nothing when the quest is already in that state, so firing it twice is harmless.
+- **Event 10 and persistent characters** [ASSUMED → M2]: `PlayerCreatedCharacter` fires only when a character is created, so an existing persistent character never fires it. The generator also starts the first quest on entering the start level.
+
+## What the generator does (M1)
+
+- **One additive `<id>.mas` + `.inc`** per campaign (`hw2/textFiles.ts`, `index.ts`).
+- **The main quest chain** sits at one quest giver in town, chained with `quest not finished`, one prompt at a time:
+  1. "Find <town>". `CheckQuest{Inactive}` → `SetQuest{Active}` starts it, on event 10 and on entering the start level. Its flag mission is set on entering town. It is handed in at the giver, so the giver's icon switches to "hand in" (→ M3).
+  2. "Act 1: <name>". Taken from the giver. Its flag mission is set on entering the act's first floor. `SetTurnIn(false)`, so there is no walk back; its reward starts quest 3.
+  3. "Slay the <boss>". A kill mission with `SetTurnIn(false)`. The arena also sets it Finished on the kill.
+  4. Then a plain talk line.
+- **A waypoint marker on the quest giver** (`WaypointAdd{AttachTo}`) while quest 2 is still Inactive, on top of the overhead icon (G8).
 - **NPCs** are our own wrappers with a single `<f>0</f>` dialog and schedule.
-- **Strings** go in one `<id>.lang` at the scenario root, with keys `<id>.npc.*` and `<id>.quest.*`.
+- **Strings** go in one `<id>.lang` at the scenario root. Every `.<id>.…` key a generated file uses is checked against it.
