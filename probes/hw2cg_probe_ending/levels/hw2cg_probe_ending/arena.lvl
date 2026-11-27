@@ -49,7 +49,7 @@
 		<array name=":Physics_Circle">
 			<array>
 				<vec2>128 640</vec2>
-				<int>13</int>
+				<int>113</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -61,7 +61,7 @@
 			</array>
 			<array>
 				<vec2>384 640</vec2>
-				<int>15</int>
+				<int>115</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -73,7 +73,7 @@
 			</array>
 			<array>
 				<vec2>640 640</vec2>
-				<int>17</int>
+				<int>117</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -86,15 +86,15 @@
 		</array>
 		<array name="doodads/generic/statue_armor.unit">
 			<vec2>128 640</vec2>
-			<int>12</int>
+			<int>112</int>
 		</array>
 		<array name="doodads/generic/statue_angel.unit">
 			<vec2>384 640</vec2>
-			<int>14</int>
+			<int>114</int>
 		</array>
 		<array name="doodads/signs/sign_generic.unit">
 			<vec2>640 640</vec2>
-			<int>16</int>
+			<int>116</int>
 		</array>
 	</dict>
 	<array name="scripts">
@@ -130,7 +130,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Probe 4: Boss and ending</string>
-				<string name="Text">Left statue: spawn the Shock Widow (a boss bar should appear). Middle statue: kill the boss instantly. Boss death: an end popup after 4 s. Right sign: play the stock outro slideshow.</string>
+				<string name="Text">Left: spawn boss. Middle: kill it. Right: outro.</string>
 			</dict>
 		</array>
 		<array>
@@ -143,7 +143,7 @@
 			<string>spawn boss</string>
 			<dict>
 				<array name="Areas">
-					<int>13</int>
+					<int>113</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
@@ -214,7 +214,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Boss defeated</string>
-				<string name="Text">The UnitDestroyedTrigger fired. The end popup opens in 4 seconds.</string>
+				<string name="Text">End popup in 4 seconds.</string>
 			</dict>
 		</array>
 		<array>
@@ -239,7 +239,7 @@
 			<string>debug kill boss</string>
 			<dict>
 				<array name="Areas">
-					<int>15</int>
+					<int>115</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
@@ -276,7 +276,7 @@
 			<string>outro slideshow</string>
 			<dict>
 				<array name="Areas">
-					<int>17</int>
+					<int>117</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>

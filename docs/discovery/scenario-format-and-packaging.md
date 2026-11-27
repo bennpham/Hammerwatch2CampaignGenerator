@@ -39,10 +39,10 @@ Official ARPG (`HW2/scenarios/hammerwatch2-arpg/info.xml`):
   - The co-op HUD (`HUDCoop.as`) sizes itself to the player count.
   - Enemy HP scales with players: `g_mpEnemyHealthScale = (n-1)·n^-0.35 + max(0,(n-2)·0.3)` (`BaseGameMode.as:1866`).
   - XP is **not** split between players: `g_mpExpScale = 1.0`, and the reduction formula is commented out (`BaseGameMode.as:1867`).
-  - Whether 8 players work in play is ASSUMED → probe 1, row **L1**.
+  - **IN-GAME 2026-11-26:** an 8-player lobby works (L1).
 - **`<saving>all</saving>`** compiles to `Saving 2`; when omitted it is 1.
 - **`<start>`** may list several `<level name lvl/>` entries. They compile to `StartLevels[]{Name, Level}`.
-  - Whether the game then offers a choice is ASSUMED → probe 1, row **L2**.
+  - **IN-GAME 2026-11-26:** the new-game screen offers a choice between them (L2).
   - A new game spawns at the level's `LevelStart` with an empty `StartID` (`BaseGameMode.as` ~1530). So every level that can be a start needs a default LevelStart.
   - A level's `game-mode` can name a `SlideShow` to play on a new game. The official start uses `gui/slideshow/slideshows.sval:intro`.
 - **`<modifiers>`**: entries take `name`, `tooltip`, `id`, optionally `forced="true"` (always on, cannot be unticked), and `locked-by`.

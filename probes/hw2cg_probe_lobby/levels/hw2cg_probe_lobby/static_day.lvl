@@ -115,7 +115,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Probe 1: Static sky (_day.env)</string>
-				<string name="Text">The sky here should stay at daytime. Wait 5+ minutes (2 game hours), then compare with the Town. The south hole goes back to town.</string>
+				<string name="Text">The sky here should never change.</string>
 			</dict>
 		</array>
 		<array>

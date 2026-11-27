@@ -27,7 +27,8 @@
 | 22 | `_night_twilight` |
 | 24 | `_night` |
 
-- Any other env is fixed, e.g. `_day.env` on an outdoor `WorldGameMode` level (TS's `Frozen_summit` uses `snow/_day_snow.env`). ASSUMED → probe 1, rows **L6** and **L7**.
+- Any other env is fixed, e.g. `_day.env` on an outdoor `WorldGameMode` level (TS's `Frozen_summit` uses `snow/_day_snow.env`).
+  - **IN-GAME 2026-11-26:** a `_day.env` outdoor level never changes (L6); `outside.env` cycles (L7); exits with `TimeTravelHours 0` don't jump the clock (L8).
 
 ## Everything that can be gated by time
 
@@ -44,7 +45,7 @@
 
 1. **Never gate anything by time.**
    - No `time` conditionals, no `CheckTimeOfDay`/`GameTimeTrigger` on progression.
-   - Every NPC's `Dialog` and `Schedule` blocks get a single `<f>0</f>` entry: always talkable, always in place. ASSUMED → **G9**.
+   - Every NPC's `Dialog` and `Schedule` blocks get a single `<f>0</f>` entry: always talkable, always in place. VERIFIED by code (G9).
 2. **Day/night option:**
    - **cosmetic** (default): outdoor levels use `outside.env`; nothing depends on the hour.
    - **off**: outdoor levels use a fixed env (`_day.env`, or a biome's fixed variant).

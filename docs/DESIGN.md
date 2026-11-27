@@ -70,7 +70,9 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
   - `ExploreMinimap{whole level}` (G5);
   - `WaypointAdd{Sprite waypoint-player-ping}` on the way forward (G3).
 - **Main quest:** one per act ("Reach the Ember Caverns", then "Defeat the Warden"). It is flag- or kill-based, auto-started (P1, G1, G2) and always tracked.
+- **Announcements stay short:** Title ≤ 30, Text ≤ ~50 characters, because longer text runs off screen (G10). Details go in quest or dialog text.
 - **NPCs** have one `<f>0</f>` Dialog and Schedule entry: always available (G9).
+- **An NPC offers one thing at a time,** since a dialog shows only its first showable prompt (G1). A quest giver's quests are chained with `quest not finished` conditionals. The overhead icon then tells the player what's next: `q` available, `qo` in progress, `e` ready to hand in.
 - **Optional content** (side cave, bonus room) is labelled "optional" and never blocks the main path.
 
 ## Quests

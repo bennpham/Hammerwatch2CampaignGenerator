@@ -12,14 +12,19 @@ There are two ways for a scenario to hook in:
 
 | Way | Example | Notes |
 |---|---|---|
-| **Additive** (preferred) | EX `tweak/quests/k_world.mas`: `GenerateFiles("temp/k_quests.sval", "temp/k_dialog.sval")`; NPC `Dialog` → `temp/k_dialog.sval:npc_kelly` | Leaves the base `world.mas` alone, so it can't clash with the official content. ASSUMED that the game discovers every `.mas` → probe 2 and probe 3, row **G1**. |
+| **Additive** (preferred) | EX `tweak/quests/k_world.mas`: `GenerateFiles("temp/k_quests.sval", "temp/k_dialog.sval")`; NPC `Dialog` → `temp/k_dialog.sval:npc_kelly` | Leaves the base `world.mas` alone, so it can't clash with the official content. **IN-GAME 2026-11-26** (G1, P3, P6, P7): the game discovers and runs a scenario's own `.mas`. |
 | **Override** | TS ships `tweak/quests/world.mas` (a copy of the base one, plus `%include "tweak/quests/quests_custom.inc"`) | Pulls in all official quests too. We avoid it; it would also mean shipping a modified base file. |
 
 Our `.mas`/`.inc` files live at `tweak/quests/<id>.mas` and `<id>.inc`, generating `temp/<id>_quests.sval` and `temp/<id>_dialog.sval`.
 
 ## API (from the header of `A/tweak/quests/world.mas`, and `QuestDialogGeneration.inc`)
 
-**Dialogs and prompts.** A dialog is a list of prompts; the first one whose conditionals pass is shown.
+**Dialogs and prompts.** A dialog is a list of prompts, but **only the first one whose conditionals pass is shown** [VERIFIED `A/scripts/Dialog/Dialog.as` ShowPrompt loop; IN-GAME 2026-11-26, G1]. A `QuestPrompt` has no state check of its own and stays "showable" in every quest state (offer, active, finished, after). So an NPC with two quest prompts only ever offers the first. To give one NPC several quests:
+- chain them with conditionals, e.g. prompt 1 `AddConditional("<s>quest</s><s>not finished</s><s>q1</s>")`, then prompt 2;
+- or use one NPC per quest;
+- or use an `AddOptionsPrompt` menu.
+
+Quest conditional operators: `has`, `hasnt`, `solved`, `not solved`, `finished`, `not finished`, `active`, `not active` (`Conditional.as:1074`).
 
 ```
 Dialog@ CreateDialog(dialogId, nameKey)
@@ -80,7 +85,18 @@ An NPC is a thin wrapper over `A/actors/npcs/_npc_base2.inc` (EX `npc_kelly.unit
 
 - **Textures** resolve under `actors/npcs/`. Body sheets: `_cult_*`, `_farmer_*`, `_coach_*`, `_hunter_*`, `_kid_*`, …
 - **`Dialog`** maps hour → dialog. **`Schedule`** maps hour → a place name (`none` = stay put).
-  - Stock NPCs use several hours. **We use a single `<f>0</f>` entry**: always talkable, never moves. ASSUMED → **G9**.
+  - Stock NPCs use several hours. **We use a single `<f>0</f>` entry**: always talkable, never moves.
+  - VERIFIED by code: `NPCBehavior.GetDialog` picks the last entry whose hour ≤ the time of day, so a lone hour-0 entry applies around the clock (G9).
+- **Overhead icon** (`NPCBehavior.as` ~100, `DialogDef.GetPromptIcon`): taken from the first showable prompt. For a quest prompt it follows the quest state:
+
+| Quest state | Icon scene |
+|---|---|
+| Not taken | `q` (quest available) |
+| Active | `qo` (in progress) |
+| Solved | `e` (ready to hand in) |
+| Finished | `s` (speech "…") |
+
+  Other prompts use `SetIcon` (`talk` = "…", `shop`, `craft`, `tier`, `important`…). A chained next quest after a finished one therefore shows `q` again. The user wants a clear "come back" marker (G8): the `e` icon on Solved is that marker. Make sure missions actually reach Solved.
 - **Placing an NPC:** put the unit in the level's `units` dict like any doodad.
 - **Stock NPCs** (`A/actors/npcs/stores|trainers|pilots|quest/`) carry schedules and dialogs tied to the official quests. Use our own wrappers instead, with stock textures.
 

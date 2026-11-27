@@ -134,7 +134,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Created-character event fired</string>
-				<string name="Text">1000 XP was granted, so you should be level 2. If you never see this message, event 10 does not fire for new characters.</string>
+				<string name="Text">1000 XP granted: you should be level 2.</string>
 			</dict>
 		</array>
 		<array>
@@ -161,7 +161,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Probe 2: Progression</string>
-				<string name="Text">1) Kill a beetle (east) and note the XP gained. 2) Talk to the Quartermaster. 3) Use the statue to get level 50. 4) Talk to the Trainer for master tier and gold.</string>
+				<string name="Text">Beetles east, then Quartermaster, statue, Trainer.</string>
 			</dict>
 		</array>
 		<array>
@@ -205,7 +205,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">2,401,000 XP granted</string>
-				<string name="Text">Expected: level 50, every player in the session, with unspent stat points. Your tier is still apprentice. The Trainer fixes that.</string>
+				<string name="Text">Level 50 for everyone. Trainer gives master tier.</string>
 			</dict>
 		</array>
 	</array>

@@ -1,7 +1,10 @@
-	// Guide: always available (one Dialog entry at hour 0), offers a main quest and a side quest.
+	// Guide: always available (one Dialog entry at hour 0).
+	// A dialog shows only the FIRST prompt whose conditionals pass, so the quests are chained:
+	// the cave quest until it is finished, then the beetle quest.
 	CreateDialog("hw2cg_pg_guide", ".hw2cg.pg.guide.name");
 
 	AddQuestPrompt("hw2cg_pg_find_cave");
+	AddConditional("<s>quest</s><s>not finished</s><s>hw2cg_pg_find_cave</s>");
 	SetText(".hw2cg.pg.guide.cave.intro");
 	SetActiveText(".hw2cg.pg.guide.cave.active");
 	SetFinishedText(".hw2cg.pg.guide.cave.complete");

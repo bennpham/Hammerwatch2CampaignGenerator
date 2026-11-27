@@ -165,7 +165,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Probe 1: Town (outside.env)</string>
-				<string name="Text">Left hole: dungeon with a death trap. Right hole: outdoor level with a fixed sky. Well: refill potions.</string>
+				<string name="Text">Left: death trap. Right: fixed sky. Well: potions.</string>
 			</dict>
 		</array>
 		<array>

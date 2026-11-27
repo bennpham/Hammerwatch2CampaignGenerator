@@ -186,7 +186,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Probe 3: Guidance</string>
-				<string name="Text">Talk to the Guide at any hour. Track the quest (quest log, then Tab map). Follow the arrow to the cave. The obelisk (south-west) is a waystone.</string>
+				<string name="Text">Talk to the Guide, then follow the marker.</string>
 			</dict>
 		</array>
 		<array>

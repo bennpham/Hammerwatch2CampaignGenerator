@@ -99,6 +99,16 @@ function checkProbe(id, assets) {
     for (const m of text.matchAll(/<string name="(tileset|environment|UnitType)">([^<]+)<\/string>/g)) {
       if (!exists(m[2])) problems.push(`${lvl}: ${m[1]} not found: ${m[2]}`)
     }
+    // Units and scripts share one id space (the game "replaces" a unit whose id a script reuses).
+    const ids = [
+      ...[...text.matchAll(/<vec2>[^<]*<\/vec2>\s*<int>(\d+)<\/int>/g)].map((m) => m[1]),
+      ...[...text.matchAll(/<array>\s*<string>[A-Za-z]+<\/string>\s*<int>(\d+)<\/int>/g)].map((m) => m[1]),
+    ]
+    const seen = new Set()
+    for (const id of ids) {
+      if (seen.has(id)) problems.push(`${lvl}: duplicate id ${id} (units and scripts share one id space)`)
+      seen.add(id)
+    }
     // Scripts: split on the top-level script arrays.
     const scripts = text.split(/<array>\s*<string>/).slice(1)
     for (const s of scripts) {

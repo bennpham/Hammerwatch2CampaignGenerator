@@ -26,7 +26,10 @@ Source: `A/scripts/WorldScript/Waypoints/WaypointAdd.as`.
 - **Off-screen targets** draw as an arrow at the screen edge (`A/scripts/GUI/HUD/Waypoints/Waypoint.as:60`, 40% of the screen from centre).
 - **`WaypointRemove{AddScripts}`** removes the waypoints a given `WaypointAdd` created.
 - **Waypoints are not saved,** so re-add them on `LevelEntered`. They are hidden with the `NO_HUD` modifier.
-- **In-game checks:** arrow at the node position and distance text → **G3**; `AttachTo` a unit → **G4**.
+- **IN-GAME 2026-11-26:**
+  - G3: `waypoint-player-ping` with `ShowDistance` shows as a **floating marker with "N m" distance** that slides along the screen edge toward the target. It is not a classic arrow, but it does the job.
+  - G4: `AttachTo` follows the unit.
+  - A dedicated arrow sprite would need our own HUD GUI. Not needed for now.
 
 **Generator use:** on every level's `LevelEntered`, add one arrow to "the way forward" (next exit or boss arena), and optionally one to "the way back to town". Remove it when the objective changes.
 
@@ -41,7 +44,7 @@ Source: `A/scripts/WorldScript/Waypoints/WaypointAdd.as`.
 
 | Node | Use |
 |---|---|
-| `AnnounceText{Title, Text, Style="hint_announce", TimeOverride, PlayerTarget, FinishTrigger}` | Big centred text. Good for "Act 2: The Sunken Halls" and "Defeat the Warden". |
+| `AnnounceText{Title, Text, Style="hint_announce", TimeOverride, PlayerTarget, FinishTrigger}` | Big centred text. Good for "Act 2: The Sunken Halls" and "Defeat the Warden". IN-GAME: long text (100+ characters) runs off the screen, so **keep Title ≤ 30 and Text ≤ ~50 characters on one line** (G10). Put longer explanations in quest or NPC dialog text. |
 | `ShowFloatingText` | Floating text over a spot. Stock cave entrances use FloatingType 10. |
 | `ShowDialog{Text, AsQuestion, OnYes/OnNo/OnOK}` | A modal box. |
 | `StartDialog{Dialog, Player, DisplayOnPlayer}` | Shows a dialog from the quest pipeline. Used for signs: `CreateDialog("crystal","") + AddTimedPrompt` (TS `dialogue_signs.inc`). |
@@ -61,9 +64,12 @@ Source: `A/scripts/WorldScript/Waypoints/WaypointAdd.as`.
 - Each entrance is gated by a Run flag `<id>_act<N>_reached`, set when the act is first reached.
 - **The town never grows:** one object, N destinations.
 
-Open questions:
-- Does an additive `tweak/<id>_travel.sval` load? ASSUMED → **G6**. If not, override `tweak/travel.sval` with our own content only.
-- Does a failed conditional hide the destination or grey it out? → **G7**.
+**IN-GAME 2026-11-26** (G6, G7):
+- An additive `tweak/<id>_travel.sval` with its own `<loader>` line **loads**.
+- Flag-gated destinations appear once their flag is set.
+- With none unlocked, using the waystone shows a "nowhere to travel" notice.
+
+The waystone design for hub model A is confirmed.
 
 **Also available:**
 - `Teleport` (169 uses in the official campaign);

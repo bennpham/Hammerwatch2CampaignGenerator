@@ -71,7 +71,7 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
 - The official ARPG keeps characters in `saves/persistent/1000000*.hps`.
   - TS uses its own pool (599335218) through custom scripts.
   - Without the modifier, characters live inside the scenario save: a fresh character per save.
-- A stock-script scenario with `PERSISTENT_CHARS` forced is ASSUMED to share the official ARPG pool 1000000 → probe 1, row **L3**.
+- A stock-script scenario with `PERSISTENT_CHARS` forced **shares the official ARPG character pool** (IN-GAME 2026-11-26, L3).
 - **Interaction with start bonuses:**
   - With persistence on, players arrive with their own level and tier, so start bonuses should be off or top-up only ("raise to at least level N").
   - With persistence off, every save starts at level 1 and the generator's start options apply.
@@ -80,10 +80,12 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
 
 ### "XP rate ×N" (ranked)
 
-1. **Override `scripts/Data/Player.as` with a patched `XPScale`.**
+1. **Override `scripts/Data/Player.as` with a patched `XPScale`.** ← **chosen lever.**
    - It scales all kill XP and leaves quest XP alone.
    - It must be patched at install time from the user's own file; never commit a copy.
-   - ASSUMED → probe 2, row **P5**: XPScale 10 should make a green beetle give 120 XP instead of 12.
+   - **IN-GAME 2026-11-26 (P5):** with XPScale 10, six green beetles took a level-2 character to 24% of the way to level 3, i.e. 720 of 3,000 XP, or 120 XP each.
+   - It works alongside custom-class Workshop mods.
+   - This also proves **scenario script overrides are honoured**, which opens the hook/module route below.
 2. **Override `actors/_actor_stats.inc` with every `XP_*` constant multiplied.**
    - It is data, not code, and TS already overrides this file.
    - It is install-time patched as well. Units with literal `experience-reward` values are missed.
@@ -96,10 +98,10 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
 
 | What | How | Status |
 |---|---|---|
-| Level | `GiveExperience{Amount = 1000·(N-1)²}` on `GameEventTrigger{Event 10}` (created character), or on a "start" use-trigger. It gives XP to every player record. | ASSUMED → **P1**, **P2** |
-| Tier | Dialog `AddRewardTierUpgrade("master")` from a start NPC or a forced first dialog. | ASSUMED (direct apprentice → master jump) → **P3** |
+| Level | `GiveExperience{Amount = 1000·(N-1)²}` on `GameEventTrigger{Event 10}` (created character), or on a "start" use-trigger. It gives XP to every player record. | **IN-GAME** (P1 event 10 fires; P2 2,401,000 XP → level 50) |
+| Tier | Dialog `AddRewardTierUpgrade("master")` from a start NPC or a forced first dialog. | **IN-GAME** (P3: apprentice → master in one step) |
 | Tier, alternative | An item with a `GiveTier` use-effect handed over with `GivePlayerItem`. Not probed. | ASSUMED |
-| Gold | Dialog `AddRewardGold(G)`, or quest start effect `AddStartGold(G)`. | ASSUMED → **P4**, **P6** |
+| Gold | Dialog `AddRewardGold(G)`, or quest start effect `AddStartGold(G)`. | **IN-GAME** (P4, P6) |
 | Items and gear | `AddRewardItem`, `AddRewardEquipment(slot, quality, tier)`, `GivePlayerItem`, `GivePlayerLoot`. | ASSUMED |
 
 **Multiplayer:**

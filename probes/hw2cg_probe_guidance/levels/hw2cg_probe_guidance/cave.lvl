@@ -155,7 +155,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Probe 3: Cave reached</string>
-				<string name="Text">Flag set. The main quest should now say ready to hand in. Beetles are to the east. The arrow points to the way back. The waystone in camp should now list this cave.</string>
+				<string name="Text">Quest ready to hand in. Beetles to the east.</string>
 			</dict>
 		</array>
 		<array>

@@ -3,7 +3,7 @@
 	<string name="hw2cg.pg.guide.cave.intro">Probe: follow the arrow to the cave. Entering it completes this quest.</string>
 	<string name="hw2cg.pg.guide.cave.active">The cave is north-east. Follow the arrow.</string>
 	<string name="hw2cg.pg.guide.cave.complete">You found it. 2000 XP.</string>
-	<string name="hw2cg.pg.guide.cave.after">The waystone should now list the cave.</string>
+	<string name="hw2cg.pg.guide.cave.after">Next: the beetles. Talk to me again.</string>
 	<string name="hw2cg.pg.guide.beetles.intro">Probe side quest: kill 4 green beetles in the cave.</string>
 	<string name="hw2cg.pg.guide.beetles.active">Beetles are in the cave.</string>
 	<string name="hw2cg.pg.guide.beetles.complete">Thanks. 500 gold.</string>

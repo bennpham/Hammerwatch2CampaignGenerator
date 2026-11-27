@@ -70,7 +70,7 @@
 					<bool name="sensor">t</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">64 64</vec2>
+					<vec2 name="size">128 128</vec2>
 				</dict>
 			</array>
 		</array>
@@ -84,7 +84,7 @@
 			</array>
 		</array>
 		<array name="doodads/signs/sign_generic.unit">
-			<vec2>192 64</vec2>
+			<vec2>128 64</vec2>
 			<int>13</int>
 		</array>
 	</dict>
@@ -133,7 +133,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Probe 1: Dungeon (prison.env)</string>
-				<string name="Text">Step on the square next to the sign (north-west) to die. Expected: you revive in Probe Town, about 8 hours later. The south hole goes back to town.</string>
+				<string name="Text">Walk into the sign (north-west) to die.</string>
 			</dict>
 		</array>
 		<array>
