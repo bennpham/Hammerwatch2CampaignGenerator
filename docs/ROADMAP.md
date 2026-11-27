@@ -32,7 +32,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - Checkpoint spacing: a waystone checkpoint every N floors across the descent (default 3), never in a boss arena.
 - Fresh floors: downward exits and waystone destinations enter floors with `ResetLevel` / `reset-level`; upward exits don't (rows C1–C3).
 - Hub model B: act towns, each with its own Town respawn point.
-- Boss ladder per act and a final boss.
+- Boss ladder per act and a final boss. The first act's boss must suit an apprentice party: in the M1 playtest (M11) the Shock Widow was too strong. Survey each boss's official arena before using it.
 
 ## M3: start zones and outdoor levels
 

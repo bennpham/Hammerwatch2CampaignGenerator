@@ -52,6 +52,7 @@ describe('generateCampaign', () => {
       'tweak/quests/hw2cg_42.inc',
       'tweak/hw2cg_42_travel.sval',
       'actors/npcs/hw2cg_42_giver.unit',
+      'actors/npcs/hw2cg_42_keeper.unit',
       'levels/hw2cg_42/start.lvl',
       'levels/hw2cg_42/town.lvl',
       'levels/hw2cg_42/act1_floor1.lvl',
@@ -187,6 +188,37 @@ describe('generateCampaign', () => {
     const npc = file(r.files, 'actors/npcs/hw2cg_42_giver.unit')
     expect(npc).toContain('<f>0</f><s>temp/hw2cg_42_dialog.sval:hw2cg_42_giver</s>')
     expect(npc.match(/<f>/g)).toHaveLength(2)
+  })
+
+  it('places the road enemies from an on-start link, not from _autostart (no level_setup.pfb there)', () => {
+    const start = lvl(gen().files, 'start')
+    const place = scripts(start, 'PlaceEnemies')[0]
+    const link = start.scripts.find((s) => s.connections.some(([id]) => id === place.id))!
+    expect(link.cls).toBe('ScriptLink')
+    expect(link.executeOnStart).toBe(true)
+    expect(scripts(start, 'EnemyPlacement')).toHaveLength(2)
+    expect(start.prefabs).toEqual([])
+  })
+
+  it('puts a shopkeeper behind the stall whose dialog opens the same shop', () => {
+    const r = gen()
+    const town = lvl(r.files, 'town')
+    expect(town.units.some((u) => u.path === 'actors/npcs/hw2cg_42_keeper.unit')).toBe(true)
+    const inc = file(r.files, 'tweak/quests/hw2cg_42.inc')
+    expect(inc).toContain('CreateDialog("hw2cg_42_keeper", ".hw2cg_42.npc.keeper.name");\n\tAddShopPrompt("tweak/shop/shops.sval:donnie_shop");')
+    expect(file(r.files, 'actors/npcs/hw2cg_42_keeper.unit')).toContain('temp/hw2cg_42_dialog.sval:hw2cg_42_keeper')
+    expect(scripts(town, 'ShopArea').map((s) => str(s, 'Shop'))).toEqual(['tweak/shop/shops.sval:donnie_shop'])
+  })
+
+  it('adds the debug kill statue only when asked, without changing the campaign', () => {
+    const plain = gen()
+    const debug = gen({ debugTools: true })
+    expect(scripts(lvl(plain.files, 'act1_boss'), 'DamageUnits')).toEqual([])
+    const kill = scripts(lvl(debug.files, 'act1_boss'), 'DamageUnits')
+    expect(kill).toHaveLength(1)
+    expect(file(debug.files, 'info.xml')).toContain('#42 (debug)')
+    expect(debug.summary).toEqual(plain.summary)
+    expect(file(debug.files, 'levels/hw2cg_42/act1_floor1.lvl')).toBe(file(plain.files, 'levels/hw2cg_42/act1_floor1.lvl'))
   })
 
   it('rejects bad parameters instead of crashing', () => {

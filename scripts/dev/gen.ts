@@ -1,6 +1,6 @@
 // Generate a campaign without the app:
 //   npm run gen -- [--seed N] [--floors N] [--theme random|cave_light|cave_dark|prison]
-//                  [--players N] [--no-persist] [--out DIR] [--install [--hw2 DIR] [--keep-source]]
+//                  [--players N] [--no-persist] [--debug] [--out DIR] [--install [--hw2 DIR] [--keep-source]]
 // Writes the unpacked scenario folder to DIR (default ./out-scenarios/<id>);
 // --install instead packs it into <HW2>/scenarios/<id>.hsc with PACKAGER (Steam must be running).
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -21,6 +21,7 @@ if (opt('theme') !== undefined) params.theme = opt('theme')!
 if (opt('players') !== undefined) params.maxPlayers = Number(opt('players'))
 if (opt('name') !== undefined) params.name = opt('name')!
 if (args.includes('--no-persist')) params.persistentCharacters = false
+if (args.includes('--debug')) params.debugTools = true
 const seed = opt('seed') === undefined ? undefined : Number(opt('seed'))
 
 const result = generateCampaign(params, seed)

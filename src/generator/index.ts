@@ -1,6 +1,7 @@
 import { floorLinks, planCampaign, TOWN_SHOP } from './campaign'
 import type { CampaignPlan } from './campaign'
 import { START_FROM_ABOVE } from './catalog/randomCave'
+import { shopRef } from './catalog/assets'
 import { checkScenario } from './check'
 import type { LevelFile } from './check'
 import { validateParameters } from './config/parameters'
@@ -119,6 +120,13 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('SetIcon', 'talk')
   q.call('SetText', k('giver.talk', `The ${boss.name} waits below. The waystone takes you back down.`)).blank()
 
+  q.comment(`${TOWN_SHOP.keeperName}: stands behind the stall and opens the same shop, with the shop icon overhead.`)
+  const keeperDialogId = `${id}_keeper`
+  q.call('CreateDialog', keeperDialogId, k('npc.keeper.name', TOWN_SHOP.keeperName))
+  q.call('AddShopPrompt', shopRef(TOWN_SHOP.id))
+  q.call('SetText', k('keeper.greet', `${TOWN_SHOP.description}, for anyone headed below.`))
+  q.call('SetShopDescription', k('keeper.shop', `${TOWN_SHOP.title}: ${TOWN_SHOP.description.toLowerCase()}`)).blank()
+
   q.comment('1. Find the town: started on a new game, solved on entering the town, handed in here.')
   q.call('CreateQuest', plan.quests.town, k('quest.town.name', `Find ${townName}`), k('quest.town.detail', `Follow the road into ${townName} and talk to ${giverName}.`))
   q.call('SetObjectiveDescription', k('quest.town.objective', `Reach ${townName}, then talk to ${giverName}`))
@@ -149,6 +157,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
 
   // --- levels ------------------------------------------------------------------------------
   const giverUnit = `actors/npcs/${id}_giver.unit`
+  const keeperUnit = `actors/npcs/${id}_keeper.unit`
   const levels: LevelFile[] = []
   levels.push({
     path: plan.paths.start,
@@ -168,7 +177,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       respawnName: townKey,
       reachedFlag: plan.flags.townReached,
       questGiver: { unit: giverUnit, label: giverName, markWhileInactive: plan.quests.descend },
-      shop: TOWN_SHOP,
+      shop: { ...TOWN_SHOP, keeper: keeperUnit },
       waystoneAgency: plan.waystone,
       entrance: { level: plan.floors[0].path, startId: START_FROM_ABOVE, label: actLabel }
     })
@@ -207,7 +216,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       final: true,
       announce: { title: `Lair of the ${boss.name}`, text: `Step forward to face the ${boss.name}.` },
       fight: { title: boss.name, text: `Slay the ${boss.name}!` },
-      victory: { title: 'Victory!', text: `The ${boss.name} is slain. You won!` }
+      victory: { title: 'Victory!', text: `The ${boss.name} is slain. You won!` },
+      debugKill: params.debugTools
     })
   })
 
@@ -217,7 +227,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     {
       path: 'info.xml',
       content: renderInfoXml({
-        name: `${params.name} #${plan.seed}`,
+        name: `${params.name} #${plan.seed}${params.debugTools ? ' (debug)' : ''}`,
         description: `Start on the road to ${townName}, then ${act.name} (${plan.floors.length} floors) and the ${boss.name}. Seed ${plan.seed}.`,
         tags: ['Campaign'],
         starts: [{ name: `The road to ${townName}`, level: plan.paths.start }],
@@ -231,6 +241,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     { path: incPath, content: q.render() },
     { path: `tweak/${id}_travel.sval`, content: renderTravelSval(travel) },
     { path: giverUnit, content: renderNpcUnit({ displayName: giverName, dialog: `${dialogFile}:${dialogId}`, body: plan.giverBody }) },
+    { path: keeperUnit, content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialogId}`, body: plan.keeperBody }) },
     ...levels.map((l) => ({ path: l.path, content: renderLevel(l.level) }))
   ]
   return { files, levels, lang: L, travel }

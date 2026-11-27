@@ -26,7 +26,8 @@ import {
  *   `.lang` key so the revive button shows it (L4);
  * - the quest giver (our own NPC wrapper), with a marker on it while it has
  *   something for the party (G8);
- * - a well (`PotionRefill`), one shop stall (`ShopArea` on a stock shop);
+ * - a well (`PotionRefill`), one shop stall (`ShopArea` on a stock shop) with
+ *   a shopkeeper NPC behind it whose dialog opens the same shop;
  * - a waystone (`AllPlayersTravel`) whose destinations unlock per act (G6, G7);
  * - the act entrance (`exit_hole`), the way forward.
  *
@@ -46,7 +47,8 @@ export interface TownSpec {
   /** Run flag set on entry (the "find the town" mission) */
   reachedFlag: string
   questGiver: { unit: string; label: string; markWhileInactive: string }
-  shop: { id: string; title: string; description: string }
+  /** `keeper`: the shopkeeper NPC behind the counter, whose dialog opens the same shop (M5: a bare stall wasn't obvious) */
+  shop: { id: string; title: string; description: string; keeper: string }
   waystoneAgency: string
   entrance: ExitTarget & { label: string }
 }
@@ -124,6 +126,7 @@ export function buildTown(spec: TownSpec): Hw2Level {
   // --- shop stall -------------------------------------------------------------------
   const shop = at('shop')
   lvl.addUnit(COUNTER, shop.x, shop.y, { start: { kind: 'string', value: 'h_open' } })
+  lvl.addUnit(spec.shop.keeper, shop.x, shop.y - 20)
   addLight(lvl, shop.x, shop.y + 8, WARM)
   const shopUse = addUseSpot(lvl, shop.x, shop.y + 28, 20, ICON_SHOP, spec.shop.title)
   const shopArea = lvl.addScript('ShopArea', shop.x + 64, shop.y + 28, [

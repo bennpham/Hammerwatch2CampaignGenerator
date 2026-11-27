@@ -81,9 +81,11 @@ export function buildStartZone(spec: StartZoneSpec): Hw2Level {
   ] as const) {
     lvl.addScript('EnemyPlacement', px(tx), px(ty), [P.int('Spread', 24), P.str('Type', 'few')], { label: 'few' })
   }
+  // `_autostart` comes from level_setup.pfb, which this level doesn't place (M2,
+  // IN-GAME 2026-11-26: the road stayed empty), so start it the way that prefab does
   const place = lvl.addScript('PlaceEnemies', px(cx), px(28), [P.int('Radius', 9999), P.str('Race', spec.race)])
-  const autostart = lvl.addScript('GlobalEventTrigger', px(cx) + 32, px(28), [P.str('EventName', '_autostart')], { triggerTimes: 1, label: '_autostart' })
-  lvl.link(autostart, place)
+  const onStart = lvl.addScript('ScriptLink', px(cx) + 32, px(28), [], { executeOnStart: true, triggerTimes: 1, label: 'place enemies' })
+  lvl.link(onStart, place, 500)
 
   for (const ty of [12, 24, 36, 48]) addLight(lvl, px(cx + (ty % 24 === 0 ? 4 : -4)), px(ty), [0.5, 0.45, 0.35, 0], 160)
   return lvl

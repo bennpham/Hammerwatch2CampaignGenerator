@@ -33,6 +33,8 @@ export interface BossArenaSpec {
   announce: { title: string; text: string }
   fight: { title: string; text: string }
   victory: { title: string; text: string }
+  /** testing aid: a statue by the arrival point that kills the boss outright (the E6 probe's DamageUnits) */
+  debugKill?: boolean
 }
 
 const W = 40
@@ -119,6 +121,21 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
       label: 'end popup'
     })
     lvl.link(dead, popup, END_POPUP_DELAY_MS)
+  }
+
+  if (spec.debugKill === true) {
+    const at = { x: ARRIVE_AT.x + px(8), y: ARRIVE_AT.y - px(2) }
+    lvl.addUnit('doodads/generic/statue_angel.unit', at.x, at.y)
+    const sensor = lvl.addCircleSensor(at.x, at.y + 16, 32)
+    const use = lvl.addScript('UseTrigger', at.x + 32, at.y + 48, [P.ids('Areas', [sensor.id]), P.int('Icon', 1)], { label: 'debug: kill the boss' })
+    const kill = lvl.addScript('DamageUnits', at.x + 64, at.y + 48, [
+      P.sources('#Units', [[spawn.id, 'AllSpawned']]),
+      P.int('Damage', 1000000),
+      P.int('PureDamage', 1000000),
+      P.bool('CanKill', true),
+      P.bool('TrueStrike', true)
+    ])
+    lvl.link(use, kill)
   }
 
   for (const [x, y] of [

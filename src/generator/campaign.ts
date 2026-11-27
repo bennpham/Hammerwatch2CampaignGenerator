@@ -42,7 +42,7 @@ const GIVER_BODIES = ['_farmer_man_1', '_farmer_man_2', '_farmer_woman_1', '_far
 /** The stock boss for the act (E1: fights normally in a bare arena). */
 export const ACT_BOSS = { unit: 'actors/bosses/shock_widow/boss_shock_widow.unit', name: 'Shock Widow' } as const
 /** The town stall's stock shop (apprentice armour and weapons; archived `townShops.ts`). */
-export const TOWN_SHOP = { id: 'donnie_shop', title: 'Armory', description: 'Armor and weapons' } as const
+export const TOWN_SHOP = { id: 'donnie_shop', title: 'Armory', description: 'Armor and weapons', keeperName: 'Armorer' } as const
 
 export interface FloorPlan {
   /** 1-based within the act */
@@ -59,6 +59,8 @@ export interface CampaignPlan {
   townName: string
   giverName: string
   giverBody: string
+  /** the shopkeeper's body: the first available one that isn't the giver's (no RNG draw, so seeds keep their campaigns) */
+  keeperBody: string
   act: { number: 1; name: string; theme: FloorTheme; tier: Tier; race: string }
   roadRace: string
   boss: { unit: string; name: string }
@@ -110,6 +112,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     townName,
     giverName,
     giverBody,
+    keeperBody: bodies.find((b) => b !== giverBody) ?? giverBody,
     act: { number: 1, name: actName, theme, tier, race },
     roadRace,
     boss: { ...ACT_BOSS },

@@ -19,6 +19,8 @@ export interface CampaignParameters {
   theme: string
   /** chance a floor's reward and secret spots fire (stock 0.75); the act's last floor always fires */
   lootChance: number
+  /** testing aids for playtests: a statue in each boss arena that kills the boss. Off for real campaigns. */
+  debugTools: boolean
 }
 
 export const DEFAULT_PARAMETERS: CampaignParameters = {
@@ -27,7 +29,8 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   persistentCharacters: true,
   floorsPerAct: 2,
   theme: 'random',
-  lootChance: 0.75
+  lootChance: 0.75,
+  debugTools: false
 }
 
 export const LIMITS = {
@@ -50,5 +53,6 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
     errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
   }
   if (!(p.lootChance >= 0 && p.lootChance <= 1)) errors.push('lootChance must be between 0 and 1')
+  if (typeof p.debugTools !== 'boolean') errors.push('debugTools must be true or false')
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }

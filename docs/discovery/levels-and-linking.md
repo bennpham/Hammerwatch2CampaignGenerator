@@ -84,7 +84,7 @@ A scenario can add regions by overriding `tweak/regions.sval`, as TS does.
 - **UnitFeed params come in two shapes:**
   - plain ids: `<array name="OnRefilled"><int>6276</int></array>`;
   - id + source, with a `#` prefix: `<array name="#PlayerTarget"><int>8</int><string>User</string></array>`. Sources: `User`, `LastSpawned`, `AllSpawned`, `LastEntered`, `AllInside`, `Query`.
-- The engine fires the global event **`_autostart`** at level start; prefabs listen for it.
+- The global event **`_autostart`** is **not** fired by the engine. `prefabs/system/level_setup.pfb` fires it, with a `GlobalEvent` 500 ms after start [VERIFIED; IN-GAME 2026-11-26, M2: a level without that prefab never got it]. Many stock prefabs listen for it. A level that doesn't place `level_setup.pfb` starts its own scripts with an `executeOnStart` `ScriptLink` instead.
 - Params are the node class's `[Editable]` fields in `A/scripts/WorldScript/**`. See [worldscript-catalogue.md](worldscript-catalogue.md).
 
 ## Linking levels [VERIFIED]
