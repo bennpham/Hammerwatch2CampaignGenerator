@@ -27,9 +27,9 @@ node probes/install.mjs --remove <id>      # uninstall
 
 ## Probe 1: `hw2cg_probe_lobby` (rows L1–L9)
 
-Persistent characters are forced, so you pick an official ARPG character.
+Persistent characters are forced. Note (M1, 2026-11-27): the picker offers only characters made in this scenario, not official ones.
 
-1. **Lobby:** check the player limit shows 8 (L1) and that three start levels are offered (L2). Check the character picker shows your ARPG characters (L3).
+1. **Lobby:** check the player limit shows 8 (L1) and that three start levels are offered (L2). Check the character picker (L3).
 2. **Town (`outside.env`):**
    - the left hole goes to the dungeon;
    - the right hole goes to the static-sky level;

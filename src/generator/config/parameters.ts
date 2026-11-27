@@ -11,7 +11,7 @@ export interface CampaignParameters {
   name: string
   /** `<players max>`; 8 by default (L1) */
   maxPlayers: number
-  /** force PERSISTENT_CHARS: play the official ARPG's characters (L3) */
+  /** force PERSISTENT_CHARS: characters carry over between saves of this campaign (not from the official one: M1) */
   persistentCharacters: boolean
   /** dungeon floors in the act before its boss arena */
   floorsPerAct: number

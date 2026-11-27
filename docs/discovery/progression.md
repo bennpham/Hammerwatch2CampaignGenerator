@@ -67,13 +67,21 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
 
 ## Persistent characters
 
-- `HW2GameMode.as:78`: `%if MOD_PERSISTENT_CHARS PersistentSaves::SetOverrideDataSource(1000000)`. `BaseGameMode.as:1737` loads players from that shared pool [VERIFIED].
+- `HW2GameMode.as:78`: `%if MOD_PERSISTENT_CHARS PersistentSaves::SetOverrideDataSource(1000000)`. `BaseGameMode.as:1737` loads players from that pool [VERIFIED by code]. The native `PersistentSaves` side is not readable.
 - The official ARPG keeps characters in `saves/persistent/1000000*.hps`.
   - TS uses its own pool (599335218) through custom scripts.
   - Without the modifier, characters live inside the scenario save: a fresh character per save.
-- A stock-script scenario with `PERSISTENT_CHARS` forced **shares the official ARPG character pool** (IN-GAME 2026-11-26, L3).
+- **A custom scenario with `PERSISTENT_CHARS` forced does NOT get the official characters** (IN-GAME 2026-11-27, M1). The picker offers only characters made in that same campaign, and the user calls it a game limit. So for us, persistence means a character carries over between saves and new games **of one campaign**, not from the official campaign. This corrects the earlier reading of L3.
+- **Two different scenarios never share characters** (user, tested earlier and confirmed by the developers). Each scenario's hash keeps its own characters.
+- **The same scenario id is not enough** [VERIFIED from the save files, 2026-11-27]:
+  - Each character is a file `saves/persistent/<unique-key>.hps` (with copies `_1`.. `_3`). Its header, `H2GS 01 01`, is followed by a 4-byte key that is identical in every copy, so it isn't a checksum: it binds the character to a scenario.
+  - The two characters made in `hw2cg_42` carry different keys: `4f95db28` on the first build (played 2026-11-26 23:37) and `43c45063` on the `--debug` build (2026-11-27 08:34). Same id and `NameID`, two builds, two keys.
+  - **It follows the build, not the name** [IN-GAME 2026-11-27, P8]. A new game on today's plain build of #42 offered no characters. Last night's character was made on a build with the **same name** ("Hammerwatch 2 Campaign #42") but older contents. So any rebuild that changes a file (a generator fix, an option, `--debug`) starts with fresh characters, and we accept that as a game limit.
+  - The key is not the `.hsc` header hash (the lobby probe build is `44e6bd13`, its character `ffa9a39b`), not a common hash (FNV-1a, CRC-32, djb2) of the id or name, and not stored in the packed scenario. The engine computes it natively.
+- **The `.hsc` header hash follows the contents** [VERIFIED]: identical rebuilds of seed 42 gave `a2f87310` twice, and the `--debug` build gave `227ba042`. Determinism (invariant 1) therefore makes an unchanged rebuild byte-identical.
+- **What this means for us:** players can't bring a levelled character in, so **leniency has to come from the generator** (user, 2026-11-27): the XP multiplier and the start options (level, tier, gold, "Endgame start") in DESIGN.md. Every character in a generated campaign is created in it, so the created-character event (P1) fires once per character. That is a natural place for start bonuses. Beware that `GiveExperience` gives to every player in the session (P2), so a late joiner's creation would also boost everyone else. Per-character grants need a quest start effect (`AddStartExperience`, P6) or a dialog.
 - **Interaction with start bonuses:**
-  - With persistence on, players arrive with their own level and tier, so start bonuses should be off or top-up only ("raise to at least level N").
+  - With persistence on, a character still starts in this campaign (no import is possible), so start bonuses apply once at creation and are kept across its saves.
   - With persistence off, every save starts at level 1 and the generator's start options apply.
 
 ## Levers for the generator options

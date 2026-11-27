@@ -117,7 +117,7 @@ export function App(): React.JSX.Element {
           <input type="checkbox" checked={params.persistentCharacters} onChange={(e) => set('persistentCharacters', e.target.checked)} />
           Persistent characters
         </label>
-        <p className="muted small">On: play the characters you use in the official campaign. Off: every save starts with a fresh character.</p>
+        <p className="muted small">On: characters carry over between saves of this campaign (not from the official campaign). Off: every save starts with a fresh character.</p>
       </section>
 
       <section className="card actions">

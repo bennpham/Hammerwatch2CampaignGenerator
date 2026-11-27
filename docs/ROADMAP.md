@@ -11,7 +11,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 ## M1: core port and the thinnest end-to-end campaign
 
-**Built 2026-11-26; in-game rows M1–M12 pending** ([VERIFICATION.md](VERIFICATION.md#m-the-m1-campaign-hw2cg_42)).
+**Done.** Built 2026-11-26, played through 2026-11-27: rows M1–M12 pass ([VERIFICATION.md](VERIFICATION.md#m-the-m1-campaign-hw2cg_42)).
 
 - [x] Scaffold Electron + React + TS + Vitest, as in the archived repo.
 - [x] Port the core modules ([REUSE.md](REUSE.md)): SVAL, model, writer/reader, tiles, walls, rand, check, catalog + scanner, packer.
@@ -20,7 +20,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
   - arrows and announcements on every level, and a full minimap reveal;
   - a Town respawn point named by a `.lang` key, a well, a shop stall, a waystone.
 - [x] Headless CLI `npm run gen -- --seed 42 --install`; packed with PACKAGER.
-- [ ] **In-game checks** (rows M1–M12), including the ones carried over from M0:
+- [x] **In-game checks** (rows M1–M12; M2, M5 and M11 after fixes), including the ones carried over from M0:
   - G5: the minimap reveal on a real-size level (M6);
   - G8: the quest giver's icon switches to "hand in" once the mission is solved (M3);
   - L4: the revive button shows the town's `.lang` name (M8).
@@ -33,6 +33,10 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - Fresh floors: downward exits and waystone destinations enter floors with `ResetLevel` / `reset-level`; upward exits don't (rows C1–C3).
 - Hub model B: act towns, each with its own Town respawn point.
 - Boss ladder per act and a final boss. The first act's boss must suit an apprentice party: in the M1 playtest (M11) the Shock Widow was too strong. Survey each boss's official arena before using it.
+- **Progression options (moved up from M5, 2026-11-27).** Characters never carry over from the official campaign, other campaigns or other builds (M1, P8), so every campaign starts from level 1. Leniency must come from the generator:
+  - XP multiplier: the install-time `Player.as` `XPScale` patch (P5), with quest and script XP scaled by the generator;
+  - start level, tier and gold, and the "Endgame start" preset (level 50, master, generous gold);
+  - given once per character, when it is created (event 10, P1). `GiveExperience` reaches every player in the session (P2), so per-character grants go through a quest's start effects (`AddStartExperience`/`AddStartGold`, P6) or a dialog, or a late joiner would boost everyone. Needs a VERIFICATION row.
 
 ## M3: start zones and outdoor levels
 
@@ -49,9 +53,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 ## M5: progression options
 
-- XP multiplier (the lever chosen in M0).
-- Start level, tier and gold; the "Endgame start" preset.
-- Persistence interplay ("raise to at least").
+Moved into M2 (2026-11-27). "Raise to at least" for persistent characters is no longer needed: every character is created in its own campaign, so start bonuses apply once at creation.
 
 ## M6: GUI and parameters
 

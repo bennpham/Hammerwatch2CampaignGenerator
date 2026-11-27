@@ -109,11 +109,11 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Option | Default | Range | Mechanism (see [discovery/progression.md](discovery/progression.md)) |
 |---|---|---|---|
 | XP multiplier | 1.0 | 0.5–20 | Install-time `Player.as` `XPScale` patch (P5); fallback `_actor_stats.inc` `XP_*` scaling. Quest and script XP are scaled by the generator. |
-| Start level | 1 | 1–50 | `GiveExperience` on created character (P1, P2) |
+| Start level | 1 | 1–50 | Once per character, at creation (event 10, P1), through a quest start effect (`AddStartExperience`, P6): `GiveExperience` reaches every player in the session (P2) |
 | Start tier | apprentice | apprentice … master | A start NPC or forced dialog with `AddRewardTierUpgrade` (P3) |
 | Start gold | 0 | 0–1,000,000 | Dialog `AddRewardGold` or `AddStartGold` (P4, P6) |
 | Preset "Endgame start" | off | — | Level 50 + master + generous gold. Go shopping, then go straight for the final boss. |
-| Persistent characters | on | on / off | Forced `PERSISTENT_CHARS` shares the official ARPG pool (L3). When on, start options become "raise to at least". |
+| Persistent characters | on | on / off | Forced `PERSISTENT_CHARS`: a character carries over between saves and new games of this campaign. It does **not** bring in official-campaign characters (M1), nor characters from another campaign or another build of the same one (P8). Both are game limits. Every character is created in its own campaign, so start options apply once, at creation. |
 | Tier-ups | trainer | trainer / act reward | Trainer NPC in town, or `AddRewardTierUpgrade` on act bosses |
 
 ## World options

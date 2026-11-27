@@ -8,7 +8,7 @@ This project generates **full Hammerwatch 2 campaigns**:
 
 The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER.exe`.
 
-**Status: M1 built, in-game checks pending.** The generator makes the thinnest end-to-end campaign: a start road, the town, one act of random-cave floors, a boss arena and victory. The probe scenarios in `probes/` verified the risky mechanics first (M0).
+**Status: M1 done (played through 2026-11-27); M2 next.** The generator makes the thinnest end-to-end campaign: a start road, the town, one act of random-cave floors, a boss arena and victory. The probe scenarios in `probes/` verified the risky mechanics first (M0).
 
 ## Code map
 
@@ -25,7 +25,7 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 ## Pillars (see [docs/DESIGN.md](docs/DESIGN.md))
 
 - Always tell the player where to go: tracked main quest, arrows, announcements, revealed minimap.
-- No backtracking: shortcuts unlock per act, and death returns you to town.
+- No backtracking, but no checkpoint rushing: waystone checkpoints every few floors, floors re-fill when entered going down, and death returns you to town.
 - Nothing is gated by time of day.
 - Dense, compact levels of our own, not the official overworld maps.
 - Progression options: XP rate, start level/tier/gold, up to "start maxed".
@@ -75,7 +75,7 @@ Every HW2 fact in the docs is tagged:
 ## Commands
 
 - `npm run typecheck && npm test`: the gate before every commit. Tests that need the game skip without it.
-- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--floors N`, `--theme`, `--players N`, `--no-persist`, `--keep-source`.
+- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--floors N`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue for playtests), `--keep-source`.
 - `npm run dev`: the app.
 - `npm run scan`: refresh the asset snapshot from `unpacked_assets_<n>` (a test fails when it is stale).
 - `node probes/install.mjs --check | --all | <id> | --remove <id>`: static checks, or install and pack the probes. Steam must be running for packing.

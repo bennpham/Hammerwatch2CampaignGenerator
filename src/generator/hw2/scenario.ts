@@ -7,8 +7,9 @@ import { escapeXml } from './sval'
  *
  * Modifiers ("switches" in the lobby):
  * - `PERSISTENT_CHARS`, forced, when persistence is on: the character store
- *   becomes the official ARPG's pool, so existing characters can be played
- *   (L3, IN-GAME). Off, characters live in this scenario's own save.
+ *   persists across saves and new games of this campaign. It does not bring
+ *   in official-campaign characters (M1, IN-GAME). Off, characters live in
+ *   one save.
  * - the four stock difficulty switches, exactly as Tranquility Shores ships
  *   them (their names are base-game language keys).
  */
