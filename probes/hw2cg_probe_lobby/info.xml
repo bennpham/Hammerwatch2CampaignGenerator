@@ -1,0 +1,18 @@
+<info>
+	<name>HW2CG Probe 1 - Lobby, respawn, day/night</name>
+	<tag>Probe</tag>
+	<description>Campaign generator probe. Checks: 8-player lobby, start-level choice, persistent characters, respawn to town, fixed vs cycling sky.</description>
+
+	<players min="1" max="8" />
+	<saving>all</saving>
+
+	<start>
+		<level name="Town (outside.env)" lvl="levels/hw2cg_probe_lobby/town.lvl" />
+		<level name="Dungeon (death trap)" lvl="levels/hw2cg_probe_lobby/dungeon.lvl" />
+		<level name="Static sky (_day.env)" lvl="levels/hw2cg_probe_lobby/static_day.lvl" />
+	</start>
+
+	<modifiers>
+		<modifier forced="true" id="PERSISTENT_CHARS" />
+	</modifiers>
+</info>

@@ -1,0 +1,19 @@
+<lang>
+	<string name="hw2cg.pg.guide.name">Probe Guide</string>
+	<string name="hw2cg.pg.guide.cave.intro">Probe: follow the arrow to the cave. Entering it completes this quest.</string>
+	<string name="hw2cg.pg.guide.cave.active">The cave is north-east. Follow the arrow.</string>
+	<string name="hw2cg.pg.guide.cave.complete">You found it. 2000 XP.</string>
+	<string name="hw2cg.pg.guide.cave.after">The waystone should now list the cave.</string>
+	<string name="hw2cg.pg.guide.beetles.intro">Probe side quest: kill 4 green beetles in the cave.</string>
+	<string name="hw2cg.pg.guide.beetles.active">Beetles are in the cave.</string>
+	<string name="hw2cg.pg.guide.beetles.complete">Thanks. 500 gold.</string>
+	<string name="hw2cg.pg.guide.beetles.after">All done.</string>
+
+	<string name="hw2cg.pg.quest.cave.name">Probe: find the cave</string>
+	<string name="hw2cg.pg.quest.cave.detail">Checks a flag mission, the quest tracker and waypoint arrows.</string>
+	<string name="hw2cg.pg.quest.cave.objective">Enter the cave (follow the arrow)</string>
+	<string name="hw2cg.pg.quest.cave.mission">Cave entered</string>
+	<string name="hw2cg.pg.quest.beetles.name">Probe: beetle trouble</string>
+	<string name="hw2cg.pg.quest.beetles.detail">Checks a kill mission from an additive quest file.</string>
+	<string name="hw2cg.pg.quest.beetles.objective">Kill 4 green beetles</string>
+</lang>

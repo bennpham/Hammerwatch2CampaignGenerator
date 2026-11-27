@@ -1,0 +1,15 @@
+<info>
+	<name>HW2CG Probe 2 - Progression</name>
+	<tag>Probe</tag>
+	<description>Campaign generator probe. Checks: created-character event, GiveExperience to level 50, dialog tier/gold grants, quest start effects, kill missions, XP-rate script override.</description>
+
+	<players min="1" max="8" />
+	<saving>all</saving>
+
+	<start>
+		<level name="Field" lvl="levels/hw2cg_probe_progression/field.lvl" />
+	</start>
+
+	<modifiers>
+	</modifiers>
+</info>

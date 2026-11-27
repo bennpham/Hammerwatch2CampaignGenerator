@@ -1,0 +1,191 @@
+<dict>
+	<dict name="game-mode">
+		<string name="Class">DungeonGameMode</string>
+		<string name="DefaultRegion">level_mysterious</string>
+	</dict>
+	<int name="version">1</int>
+	<dict name="lighting">
+		<string name="environment">effects/env/grotto.env</string>
+	</dict>
+	<array name="tiles">
+		<dict>
+			<vec2 name="pos">0 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">0 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+	</array>
+	<dict name="units">
+		<array name=":Physics_Circle">
+			<array>
+				<vec2>256 640</vec2>
+				<int>11</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">20</float>
+				</dict>
+			</array>
+		</array>
+		<array name="doodads/generic/exit_hole.unit">
+			<array>
+				<vec2>256 640</vec2>
+				<int>10</int>
+				<dict>
+					<string name="start">hole_rope</string>
+				</dict>
+			</array>
+		</array>
+		<array name="actors/beasts/beetles/beetle_green.unit">
+			<vec2>576 0</vec2>
+			<int>30</int>
+			<vec2>640 32</vec2>
+			<int>31</int>
+			<vec2>608 96</vec2>
+			<int>32</int>
+			<vec2>672 128</vec2>
+			<int>33</int>
+			<vec2>704 64</vec2>
+			<int>34</int>
+		</array>
+	</dict>
+	<array name="scripts">
+		<array>
+			<string>LevelStart</string>
+			<int>1</int>
+			<vec3>256 448 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+		</array>
+		<array>
+			<string>LevelStart</string>
+			<int>2</int>
+			<vec3>256 576 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>from_camp</string>
+			<dict>
+				<string name="StartID">from_camp</string>
+			</dict>
+		</array>
+		<array>
+			<string>LevelStart</string>
+			<int>3</int>
+			<vec3>384 448 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>from_waystone</string>
+			<dict>
+				<string name="StartID">from_waystone</string>
+			</dict>
+		</array>
+		<array>
+			<string>GameEventTrigger</string>
+			<int>4</int>
+			<vec3>320 480 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Event">9</int>
+			</dict>
+			<array>
+				<int>5</int>
+				<int>0</int>
+				<int>7</int>
+				<int>0</int>
+				<int>6</int>
+				<int>500</int>
+			</array>
+		</array>
+		<array>
+			<string>SetFlag</string>
+			<int>5</int>
+			<vec3>352 480 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Flag">hw2cg_pg_cave_reached</string>
+				<int name="State">2</int>
+			</dict>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>6</int>
+			<vec3>384 480 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Probe 3: Cave reached</string>
+				<string name="Text">Flag set. The main quest should now say ready to hand in. Beetles are to the east. The arrow points to the way back. The waystone in camp should now list this cave.</string>
+			</dict>
+		</array>
+		<array>
+			<string>WaypointAdd</string>
+			<int>7</int>
+			<vec3>256 640 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>arrow back to camp</string>
+			<dict>
+				<string name="Sprite">waypoint-player-ping</string>
+			</dict>
+		</array>
+		<array>
+			<string>AllPlayersLevelExit</string>
+			<int>8</int>
+			<vec3>256 672 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>to camp</string>
+			<dict>
+				<array name="Areas">
+					<int>11</int>
+				</array>
+				<string name="Level">levels/hw2cg_probe_guidance/camp.lvl</string>
+				<string name="StartID">from_cave</string>
+				<float name="TimeTravelHours">0</float>
+			</dict>
+		</array>
+	</array>
+</dict>

@@ -1,0 +1,139 @@
+<dict>
+	<dict name="game-mode">
+		<string name="Class">WorldGameMode</string>
+		<string name="DefaultRegion">his_town_haart</string>
+	</dict>
+	<int name="version">1</int>
+	<dict name="lighting">
+		<string name="environment">effects/env/_day.env</string>
+	</dict>
+	<array name="tiles">
+		<dict>
+			<vec2 name="pos">0 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/grass_1_default.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/grass_1_default.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">0 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/grass_1_default.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/grass_1_default.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+	</array>
+	<dict name="units">
+		<array name=":Physics_Circle">
+			<array>
+				<vec2>256 512</vec2>
+				<int>11</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">20</float>
+				</dict>
+			</array>
+		</array>
+		<array name="doodads/generic/exit_hole.unit">
+			<array>
+				<vec2>256 512</vec2>
+				<int>10</int>
+				<dict>
+					<string name="start">hole_rope</string>
+				</dict>
+			</array>
+		</array>
+	</dict>
+	<array name="scripts">
+		<array>
+			<string>LevelStart</string>
+			<int>1</int>
+			<vec3>256 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+		</array>
+		<array>
+			<string>LevelStart</string>
+			<int>2</int>
+			<vec3>256 448 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>from_town</string>
+			<dict>
+				<string name="StartID">from_town</string>
+			</dict>
+		</array>
+		<array>
+			<string>GameEventTrigger</string>
+			<int>3</int>
+			<vec3>320 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Event">9</int>
+			</dict>
+			<array>
+				<int>4</int>
+				<int>500</int>
+			</array>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>4</int>
+			<vec3>352 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Probe 1: Static sky (_day.env)</string>
+				<string name="Text">The sky here should stay at daytime. Wait 5+ minutes (2 game hours), then compare with the Town. The south hole goes back to town.</string>
+			</dict>
+		</array>
+		<array>
+			<string>AllPlayersLevelExit</string>
+			<int>5</int>
+			<vec3>256 480 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>to town</string>
+			<dict>
+				<array name="Areas">
+					<int>11</int>
+				</array>
+				<string name="Level">levels/hw2cg_probe_lobby/town.lvl</string>
+				<string name="StartID">town</string>
+				<float name="TimeTravelHours">0</float>
+			</dict>
+		</array>
+	</array>
+</dict>

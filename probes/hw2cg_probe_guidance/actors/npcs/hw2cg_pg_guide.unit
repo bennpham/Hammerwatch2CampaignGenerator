@@ -1,0 +1,20 @@
+%include "actors/npcs/_npc_sounds.inc"
+
+<unit slot="actor" netsync="position">
+
+%replace NPCNAME "Probe Guide"
+
+%defblock Dialog
+	<f>0</f><s>temp/hw2cg_pg_dialog.sval:hw2cg_pg_guide</s>
+%endblock
+
+%defblock Schedule
+	<f>0</f><s>none</s>
+%endblock
+
+%replace TEXTUREIDLE _farmer_man_1_idle.png
+%replace TEXTUREMOVE _farmer_man_1_move.png
+
+%include "actors/npcs/_npc_base2.inc"
+
+</unit>

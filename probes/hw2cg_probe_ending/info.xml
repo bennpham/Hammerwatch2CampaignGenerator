@@ -1,0 +1,15 @@
+<info>
+	<name>HW2CG Probe 4 - Boss and ending</name>
+	<tag>Probe</tag>
+	<description>Campaign generator probe. Checks: stock boss spawned in a custom arena, boss bar, boss-death trigger, end popup, stock outro slideshow.</description>
+
+	<players min="1" max="8" />
+	<saving>all</saving>
+
+	<start>
+		<level name="Arena" lvl="levels/hw2cg_probe_ending/arena.lvl" />
+	</start>
+
+	<modifiers>
+	</modifiers>
+</info>

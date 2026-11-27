@@ -1,0 +1,16 @@
+<lang>
+	<string name="hw2cg.pp.trainer.name">Probe Trainer</string>
+	<string name="hw2cg.pp.trainer.offer">Probe: become MASTER tier right now and take 100000 gold?</string>
+	<string name="hw2cg.pp.trainer.accept">Done. Check your tier in the character menu and your gold.</string>
+	<string name="hw2cg.pp.trainer.decline">Come back any time.</string>
+
+	<string name="hw2cg.pp.qm.name">Probe Quartermaster</string>
+	<string name="hw2cg.pp.qm.intro">Probe: taking this quest should give you 5000 gold and 1000 XP immediately. Then kill 3 green beetles.</string>
+	<string name="hw2cg.pp.qm.active">Kill 3 green beetles to the east.</string>
+	<string name="hw2cg.pp.qm.complete">Well done. 5000 XP reward.</string>
+	<string name="hw2cg.pp.qm.after">Nothing more to do here.</string>
+
+	<string name="hw2cg.pp.quest.name">Probe: starting kit</string>
+	<string name="hw2cg.pp.quest.detail">Checks quest start effects (gold, XP) and a kill mission.</string>
+	<string name="hw2cg.pp.quest.objective">Kill 3 green beetles</string>
+</lang>

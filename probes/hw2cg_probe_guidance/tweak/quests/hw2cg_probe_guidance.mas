@@ -1,0 +1,8 @@
+%include "scripts/Quests/GenerationHelper.inc"
+
+void Execute()
+{
+	%include "tweak/quests/hw2cg_probe_guidance.inc"
+
+	GenerateFiles("temp/hw2cg_pg_quests.sval", "temp/hw2cg_pg_dialog.sval");
+}

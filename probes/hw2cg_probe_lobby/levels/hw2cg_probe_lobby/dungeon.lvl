@@ -1,0 +1,195 @@
+<dict>
+	<dict name="game-mode">
+		<string name="Class">DungeonGameMode</string>
+		<string name="DefaultRegion">prison0</string>
+	</dict>
+	<int name="version">1</int>
+	<dict name="lighting">
+		<string name="environment">effects/env/prison.env</string>
+	</dict>
+	<array name="tiles">
+		<dict>
+			<vec2 name="pos">0 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/prison_tiles.tileset</string>
+					<bytes name="data-rle">7e7e7e7e7e7e7e7e10</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/prison_tiles.tileset</string>
+					<bytes name="data-rle">7e7e7e7e7e7e7e7e10</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">0 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/prison_tiles.tileset</string>
+					<bytes name="data-rle">7e7e7e7e7e7e7e7e10</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/prison_tiles.tileset</string>
+					<bytes name="data-rle">7e7e7e7e7e7e7e7e10</bytes>
+				</dict>
+			</array>
+		</dict>
+	</array>
+	<dict name="units">
+		<array name=":Physics_Circle">
+			<array>
+				<vec2>256 512</vec2>
+				<int>11</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">20</float>
+				</dict>
+			</array>
+		</array>
+		<array name=":Physics_Rectangle">
+			<array>
+				<vec2>128 64</vec2>
+				<int>12</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">64 64</vec2>
+				</dict>
+			</array>
+		</array>
+		<array name="doodads/generic/exit_hole.unit">
+			<array>
+				<vec2>256 512</vec2>
+				<int>10</int>
+				<dict>
+					<string name="start">hole_rope</string>
+				</dict>
+			</array>
+		</array>
+		<array name="doodads/signs/sign_generic.unit">
+			<vec2>192 64</vec2>
+			<int>13</int>
+		</array>
+	</dict>
+	<array name="scripts">
+		<array>
+			<string>LevelStart</string>
+			<int>1</int>
+			<vec3>256 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+		</array>
+		<array>
+			<string>LevelStart</string>
+			<int>2</int>
+			<vec3>256 448 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>from_town</string>
+			<dict>
+				<string name="StartID">from_town</string>
+			</dict>
+		</array>
+		<array>
+			<string>GameEventTrigger</string>
+			<int>3</int>
+			<vec3>320 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Event">9</int>
+			</dict>
+			<array>
+				<int>4</int>
+				<int>500</int>
+			</array>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>4</int>
+			<vec3>352 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Probe 1: Dungeon (prison.env)</string>
+				<string name="Text">Step on the square next to the sign (north-west) to die. Expected: you revive in Probe Town, about 8 hours later. The south hole goes back to town.</string>
+			</dict>
+		</array>
+		<array>
+			<string>AllPlayersLevelExit</string>
+			<int>5</int>
+			<vec3>256 480 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>to town</string>
+			<dict>
+				<array name="Areas">
+					<int>11</int>
+				</array>
+				<string name="Level">levels/hw2cg_probe_lobby/town.lvl</string>
+				<string name="StartID">town</string>
+				<float name="TimeTravelHours">0</float>
+			</dict>
+		</array>
+		<array>
+			<string>AreaTrigger</string>
+			<int>6</int>
+			<vec3>128 96 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>death trap</string>
+			<dict>
+				<int name="Event">1</int>
+				<array name="Areas">
+					<int>12</int>
+				</array>
+				<int name="Filter">2</int>
+			</dict>
+			<array>
+				<int>7</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>DamageUnits</string>
+			<int>7</int>
+			<vec3>160 96 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<array name="#Units">
+					<int>6</int>
+					<string>LastEntered</string>
+				</array>
+				<int name="Damage">1000000</int>
+				<int name="PureDamage">1000000</int>
+				<bool name="CanKill">t</bool>
+				<bool name="TrueStrike">t</bool>
+			</dict>
+		</array>
+	</array>
+</dict>

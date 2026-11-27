@@ -1,0 +1,29 @@
+<loader>TravelAgency::LoadMultiple</loader>
+<array>
+	<dict>
+		<string name="id">hw2cg_pg_waystone</string>
+		<string name="title">Probe Waystone</string>
+		<array name="destinations">
+			<dict>
+				<string name="name">Probe Cave (unlocks when entered)</string>
+				<string name="level">levels/hw2cg_probe_guidance/cave.lvl</string>
+				<string name="spawn_id">from_waystone</string>
+				<int name="price">0</int>
+				<float name="time">0</float>
+				<array name="conditional">
+					<s>flag</s><s>is</s><s>hw2cg_pg_cave_reached</s>
+				</array>
+			</dict>
+			<dict>
+				<string name="name">Never unlocked (should be hidden or greyed)</string>
+				<string name="level">levels/hw2cg_probe_guidance/cave.lvl</string>
+				<string name="spawn_id">from_waystone</string>
+				<int name="price">0</int>
+				<float name="time">0</float>
+				<array name="conditional">
+					<s>flag</s><s>is</s><s>hw2cg_pg_never_set</s>
+				</array>
+			</dict>
+		</array>
+	</dict>
+</array>

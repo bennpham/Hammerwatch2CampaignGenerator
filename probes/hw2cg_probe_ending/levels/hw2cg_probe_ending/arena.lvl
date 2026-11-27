@@ -1,0 +1,300 @@
+<dict>
+	<dict name="game-mode">
+		<string name="Class">DungeonGameMode</string>
+		<string name="DefaultRegion">level_mysterious</string>
+	</dict>
+	<int name="version">1</int>
+	<dict name="lighting">
+		<string name="environment">effects/env/boss_challange.env</string>
+	</dict>
+	<array name="tiles">
+		<dict>
+			<vec2 name="pos">0 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">0 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+	</array>
+	<dict name="units">
+		<array name=":Physics_Circle">
+			<array>
+				<vec2>128 640</vec2>
+				<int>13</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">32</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>384 640</vec2>
+				<int>15</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">32</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>640 640</vec2>
+				<int>17</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">32</float>
+				</dict>
+			</array>
+		</array>
+		<array name="doodads/generic/statue_armor.unit">
+			<vec2>128 640</vec2>
+			<int>12</int>
+		</array>
+		<array name="doodads/generic/statue_angel.unit">
+			<vec2>384 640</vec2>
+			<int>14</int>
+		</array>
+		<array name="doodads/signs/sign_generic.unit">
+			<vec2>640 640</vec2>
+			<int>16</int>
+		</array>
+	</dict>
+	<array name="scripts">
+		<array>
+			<string>LevelStart</string>
+			<int>1</int>
+			<vec3>384 512 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+		</array>
+		<array>
+			<string>GameEventTrigger</string>
+			<int>2</int>
+			<vec3>320 544 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Event">9</int>
+			</dict>
+			<array>
+				<int>3</int>
+				<int>500</int>
+			</array>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>3</int>
+			<vec3>352 544 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Probe 4: Boss and ending</string>
+				<string name="Text">Left statue: spawn the Shock Widow (a boss bar should appear). Middle statue: kill the boss instantly. Boss death: an end popup after 4 s. Right sign: play the stock outro slideshow.</string>
+			</dict>
+		</array>
+		<array>
+			<string>UseTrigger</string>
+			<int>4</int>
+			<vec3>128 688 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>spawn boss</string>
+			<dict>
+				<array name="Areas">
+					<int>13</int>
+				</array>
+				<int name="Icon">1</int>
+			</dict>
+			<array>
+				<int>5</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>5</int>
+			<vec3>384 128 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>shock_widow</string>
+			<dict>
+				<string name="UnitType">actors/bosses/shock_widow/boss_shock_widow.unit</string>
+			</dict>
+			<array>
+				<int>6</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>CreateBossBar</string>
+			<int>6</int>
+			<vec3>416 128 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Style">gui/bossbar/default_boss_bar.gui</string>
+				<int name="SortOrder">-1</int>
+				<array name="#Actors">
+					<int>5</int>
+					<string>LastSpawned</string>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>UnitDestroyedTrigger</string>
+			<int>7</int>
+			<vec3>448 128 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>boss dead</string>
+			<dict>
+				<array name="#Units">
+					<int>5</int>
+					<string>LastSpawned</string>
+				</array>
+			</dict>
+			<array>
+				<int>8</int>
+				<int>0</int>
+				<int>9</int>
+				<int>4000</int>
+			</array>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>8</int>
+			<vec3>480 128 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Boss defeated</string>
+				<string name="Text">The UnitDestroyedTrigger fired. The end popup opens in 4 seconds.</string>
+			</dict>
+		</array>
+		<array>
+			<string>OpenPopupWindow</string>
+			<int>9</int>
+			<vec3>512 128 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Filename">gui/slideshow/popup_end.gui</string>
+				<string name="Class">EndPopupWindow</string>
+			</dict>
+		</array>
+		<array>
+			<string>UseTrigger</string>
+			<int>10</int>
+			<vec3>384 688 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>debug kill boss</string>
+			<dict>
+				<array name="Areas">
+					<int>15</int>
+				</array>
+				<int name="Icon">1</int>
+			</dict>
+			<array>
+				<int>11</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>DamageUnits</string>
+			<int>11</int>
+			<vec3>416 688 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<array name="#Units">
+					<int>5</int>
+					<string>AllSpawned</string>
+				</array>
+				<int name="Damage">1000000</int>
+				<int name="PureDamage">1000000</int>
+				<bool name="CanKill">t</bool>
+				<bool name="TrueStrike">t</bool>
+			</dict>
+		</array>
+		<array>
+			<string>UseTrigger</string>
+			<int>12</int>
+			<vec3>640 688 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>outro slideshow</string>
+			<dict>
+				<array name="Areas">
+					<int>17</int>
+				</array>
+				<int name="Icon">1</int>
+			</dict>
+			<array>
+				<int>13</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>OpenSlideShow</string>
+			<int>13</int>
+			<vec3>672 688 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Filename">gui/slideshow/slideshows.sval:outro</string>
+			</dict>
+		</array>
+	</array>
+</dict>

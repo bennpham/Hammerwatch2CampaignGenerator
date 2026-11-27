@@ -1,0 +1,240 @@
+<dict>
+	<dict name="game-mode">
+		<string name="Class">WorldGameMode</string>
+		<string name="DefaultRegion">his_town_haart</string>
+	</dict>
+	<int name="version">1</int>
+	<dict name="lighting">
+		<string name="environment">effects/env/outside.env</string>
+	</dict>
+	<array name="tiles">
+		<dict>
+			<vec2 name="pos">0 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/grass_1_default.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/grass_1_default.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">0 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/grass_1_default.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/grass_1_default.tileset</string>
+					<bytes name="data-rle">7e7e04</bytes>
+				</dict>
+			</array>
+		</dict>
+	</array>
+	<dict name="units">
+		<array name=":Physics_Circle">
+			<array>
+				<vec2>128 0</vec2>
+				<int>11</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">20</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>384 0</vec2>
+				<int>16</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">20</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>64 256</vec2>
+				<int>13</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">28</float>
+				</dict>
+			</array>
+		</array>
+		<array name="doodads/generic/exit_hole.unit">
+			<array>
+				<vec2>128 0</vec2>
+				<int>10</int>
+				<dict>
+					<string name="start">hole_rope</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>384 0</vec2>
+				<int>15</int>
+				<dict>
+					<string name="start">hole_rope</string>
+				</dict>
+			</array>
+		</array>
+		<array name="doodads/generic/well.unit">
+			<vec2>64 256</vec2>
+			<int>12</int>
+		</array>
+	</dict>
+	<array name="scripts">
+		<array>
+			<string>LevelStart</string>
+			<int>1</int>
+			<vec3>256 320 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+		</array>
+		<array>
+			<string>LevelStart</string>
+			<int>2</int>
+			<vec3>256 288 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>town</string>
+			<dict>
+				<string name="StartID">town</string>
+			</dict>
+		</array>
+		<array>
+			<string>GameEventTrigger</string>
+			<int>3</int>
+			<vec3>192 352 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Event">9</int>
+			</dict>
+			<array>
+				<int>4</int>
+				<int>0</int>
+				<int>5</int>
+				<int>500</int>
+			</array>
+		</array>
+		<array>
+			<string>SetRespawnPoint</string>
+			<int>4</int>
+			<vec3>192 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="SpawnId">town</string>
+				<int name="SpawnpointType">1</int>
+				<string name="Name">Probe Town</string>
+			</dict>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>5</int>
+			<vec3>224 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Probe 1: Town (outside.env)</string>
+				<string name="Text">Left hole: dungeon with a death trap. Right hole: outdoor level with a fixed sky. Well: refill potions.</string>
+			</dict>
+		</array>
+		<array>
+			<string>AllPlayersLevelExit</string>
+			<int>6</int>
+			<vec3>128 32 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>to dungeon</string>
+			<dict>
+				<array name="Areas">
+					<int>11</int>
+				</array>
+				<string name="Level">levels/hw2cg_probe_lobby/dungeon.lvl</string>
+				<string name="StartID">from_town</string>
+				<float name="TimeTravelHours">0</float>
+			</dict>
+		</array>
+		<array>
+			<string>AllPlayersLevelExit</string>
+			<int>7</int>
+			<vec3>384 32 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>to static sky</string>
+			<dict>
+				<array name="Areas">
+					<int>16</int>
+				</array>
+				<string name="Level">levels/hw2cg_probe_lobby/static_day.lvl</string>
+				<string name="StartID">from_town</string>
+				<float name="TimeTravelHours">0</float>
+			</dict>
+		</array>
+		<array>
+			<string>UseTrigger</string>
+			<int>8</int>
+			<vec3>64 288 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>well</string>
+			<dict>
+				<array name="Areas">
+					<int>13</int>
+				</array>
+				<int name="Icon">1</int>
+			</dict>
+			<array>
+				<int>9</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>PotionRefill</string>
+			<int>9</int>
+			<vec3>96 288 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="State">1</int>
+				<array name="#PlayerTarget">
+					<int>8</int>
+					<string>User</string>
+				</array>
+			</dict>
+		</array>
+	</array>
+</dict>

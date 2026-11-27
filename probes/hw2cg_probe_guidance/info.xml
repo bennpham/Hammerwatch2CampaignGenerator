@@ -1,0 +1,15 @@
+<info>
+	<name>HW2CG Probe 3 - Guidance and quests</name>
+	<tag>Probe</tag>
+	<description>Campaign generator probe. Checks: additive quest file, quest tracker, waypoint arrows, minimap reveal, always-available NPC, flag-gated travel destination.</description>
+
+	<players min="1" max="8" />
+	<saving>all</saving>
+
+	<start>
+		<level name="Camp" lvl="levels/hw2cg_probe_guidance/camp.lvl" />
+	</start>
+
+	<modifiers>
+	</modifiers>
+</info>
