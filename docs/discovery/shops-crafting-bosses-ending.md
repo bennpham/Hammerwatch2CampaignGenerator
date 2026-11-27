@@ -76,7 +76,13 @@ Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reas
 ```
 
   Only `sinkage`, `judge` and `judge_naked` portraits exist (`A/gui/bossbar/portraits.sval`). Leave `Portrait` out for other bosses. Related nodes: `RemoveBossBar`, `SetBossBarVisibility`, `SetBossBarPortrait`.
-- **Unknown:** some bosses rely on arena scripting (phases, pillars, adds). Probe 4 tests Shock Widow in a bare arena → **E1–E3**.
+- **Built-in boss bars** [VERIFIED]: stock boss units carry their own `bossbar` dict (`id`, `style`, `start-hidden`, `sort-order`, `portrait`), e.g. `boss_shock_widow.unit` line 27. `CompositeActorBehavior.LoadParams` adds it when the unit loads, so **`CreateBossBar` is only needed for non-boss units** (mini-bosses).
+- **Engine bug: bar lost on reload** [IN-GAME 2026-11-26, E2]. The bar is added only if the HUD already exists. The devs' own comment says: *"If the actor loads before the HUD exists then we won't add the bar."* A boss that is still alive when its level reloads (after a death) comes back without a bar. **Rule for generated arenas:**
+  - spawn the boss by script when the fight starts (`AreaTrigger` on entering the arena → `SpawnUnit`);
+  - enter the arena through an exit with `ResetLevel = true`;
+  - set `AllowSave f` like the official boss levels;
+  - keep no respawn point inside the arena, so a wipe sends players to town and the next attempt is a fresh fight.
+- **Shock Widow in a bare arena** [IN-GAME 2026-11-26, E1, E3, E6]: it fights normally with no official arena scripts. `UnitDestroyedTrigger` on `[spawn, LastSpawned]` fires on death, and `DamageUnits` on `[spawn, AllSpawned]` makes a handy debug kill. Other bosses may still rely on arena scripting (phases, pillars, adds): survey each before use.
   - Before using a boss in the generator, survey its official arena for the world scripts it needs.
   - The AE generator's HW2 notes (`HammerwatchAERogueLikeDungeonGenerator/docs/plans/hammerwatch-2-bosses.md`) are a starting point.
 - **"Mini-boss" alternative** (the TS approach):
@@ -93,6 +99,7 @@ Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reas
   - the `outro` slideshow ends with `end-popup gui/slideshow/popup_end.gui` (class `EndPopupWindow`), which offers **Continue** and **Exit game**.
   - The outro text is the official story, so it's wrong for us.
 - **What we can use:**
-  - `OpenPopupWindow{Filename gui/slideshow/popup_end.gui, Class EndPopupWindow}` straight after the final boss dies. Stock usage: `_boss_barrington.lvl`. → **E4**
+  - `OpenPopupWindow{Filename gui/slideshow/popup_end.gui, Class EndPopupWindow}` straight after the final boss dies. Stock usage: `_boss_barrington.lvl`. **IN-GAME 2026-11-26 (E4):** it shows Continue / Exit game, and Continue closes it.
+  - **Don't use the stock outro:** it is about 4 minutes of HW2's own story credits, and the playtester got stuck in it (E5).
   - Our own slideshow file (an additive `.sval` with an `end-popup`) for a custom victory screen. Later.
   - Plus `AnnounceText` "Victory!", a reward chest, and a portal home.

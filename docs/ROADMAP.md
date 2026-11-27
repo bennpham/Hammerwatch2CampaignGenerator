@@ -6,8 +6,8 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 - [x] Discovery docs ([discovery/](discovery/README.md)), design ([DESIGN.md](DESIGN.md)), references, reuse plan
 - [x] Four probe scenarios + `probes/install.mjs`; packed (K1)
-- [ ] **Play the probes and fill in VERIFICATION** (L, P, G, E rows)
-- [ ] Update the discovery tags and DESIGN where probes disagree. Pick the XP-rate lever (P5) and the shortcut device (G6/G7).
+- [x] **Play the probes and fill in VERIFICATION** (L, P, G, E rows), 2026-11-26
+- [x] Update the discovery tags and DESIGN where probes disagree. XP-rate lever: the `Player.as` `XPScale` patch (P5 ✅). Shortcut device: the waystone travel agency (G6/G7 ✅).
 
 ## M1: core port and the thinnest end-to-end campaign
 
@@ -18,6 +18,10 @@ Each milestone ends with something that boots in game and with its rows ticked i
   - arrows and announcements;
   - a Town respawn point.
 - Headless CLI `npm run gen -- --seed 42 --install`.
+- **In-game checks carried over from M0:**
+  - G5: the minimap reveal on a real-size level;
+  - G8: the quest giver's icon switches to "hand in" once the mission is solved;
+  - L4: the revive button shows the town's `.lang` name.
 
 ## M2: acts and hub models
 

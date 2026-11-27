@@ -41,7 +41,9 @@ It also queues an autosave.
 
 ## What this means for the generator
 
-- **"Die → back to town"** is the native behaviour if the town sets a **Town** point on entry (`GameEventTrigger{Event 9}` → `SetRespawnPoint{SpawnpointType 1}`) and dungeons set **no** Safe or Unsafe points. ASSUMED → probe 1, row **L4**.
+- **"Die → back to town"** is the native behaviour if the town sets a **Town** point on entry (`GameEventTrigger{Event 9}` → `SetRespawnPoint{SpawnpointType 1}`) and dungeons set **no** Safe or Unsafe points.
+  - **IN-GAME 2026-11-26 (L4):** the dead menu shows "You died! Where would you like to revive?" with one button per saved point, and reviving lands at the town's `LevelStart`.
+  - **The button label is `Resources::GetString(Name)` + gold cost + time** (`DeadMenu.as:56`). A plain-text `Name` ("Probe Town") showed as **"?"**, so `Name` must be a `.lang` key, as in the official `.location.haarts`.
 - **Hub model B (a town per act):** each act town sets its own Town point, which replaces the previous one. The latest town wins.
 - **Optional mid-dungeon checkpoints:** a `SetRespawnPoint{SpawnpointType 2}` at a floor's arrival. Off by default; the user wants "die → town".
 - **The time jump on respawn (+6–8 h) cannot be switched off from level data.** It only matters if something is gated by time, so the generator never gates anything by time (see [day-night.md](day-night.md)). Measuring the jump in play → **L5**.

@@ -48,6 +48,10 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
   - an **act boss**.
 
   Its first arrival sets `<id>_act<N>_reached` (a Run flag), which unlocks the shortcut and upgrades the town shops. Killing the boss finishes the act's main quest and opens the way to the next act.
+- **Boss arenas:**
+  - the boss spawns by script when players step in;
+  - the arena is entered with `ResetLevel`;
+  - there is no respawn point inside, so a wipe means back to town and a fresh fight. This works around the engine's lost-boss-bar-on-reload bug (E2).
 - **Final descent:** the last act's floors lead to the final boss arena.
 - **Victory:** the final boss dies → "Victory" announcement → the end popup (Continue / Exit game) → E4. Continue leaves players in a reward room with a portal home.
 
