@@ -1,0 +1,123 @@
+import { P, TILE } from '../hw2/model'
+import type { Hw2Level, Hw2Script, Hw2Unit, StateValue } from '../hw2/model'
+import { TileLayers } from '../hw2/tiles'
+import { placeWalls } from '../hw2/walls'
+import { HW2_UNIT_SET, tilesetSize } from '../catalog/assets'
+
+/**
+ * Pieces every generated level shares. Enum values are from the node sources
+ * (worldscript-catalogue.md, VERIFIED).
+ */
+
+export const EVENT_QUEST_STARTED = 3
+export const EVENT_LEVEL_ENTERED = 9
+export const EVENT_CREATED_CHARACTER = 10
+/** `SetFlag.State`: Run = kept for the whole save */
+export const FLAG_RUN = 2
+/** `SetRespawnPoint.SpawnpointType` */
+export const RESPAWN_TOWN = 1
+/** `UseTrigger.Icon` */
+export const ICON_GENERIC = 1
+export const ICON_SHOP = 4
+/** `SetQuest.State` / `CheckQuest.State` (`Quests::QuestState`) */
+export const QUEST_INACTIVE = 0
+export const QUEST_ACTIVE = 1
+export const QUEST_FINISHED = 3
+/** `ToggleScripts.State` */
+export const TOGGLE_ENABLE = 1
+/** `ShowFloatingText.FloatingType` used by the stock cave entrances */
+export const FLOAT_HINT = 10
+
+export const WAYPOINT_FORWARD = 'waypoint-player-ping'
+export const WAYPOINT_NPC = 'waypoint-player-icon'
+
+export const LIGHT = 'effects/lights/light_L.png'
+
+export const px = (tiles: number): number => tiles * TILE
+
+export interface Point {
+  x: number
+  y: number
+}
+
+/**
+ * The guidance every level gets on entry (DESIGN.md "Guidance"): an
+ * announcement, a full minimap reveal, and a waypoint on the way forward.
+ * Waypoints are not saved, so all of it runs on every `LevelEntered`.
+ */
+export interface Guidance {
+  /** ≤ 30 characters */
+  title: string
+  /** ≤ 50 characters */
+  text: string
+  /** centre and radius of the minimap reveal; big enough to cover the level */
+  reveal: Point & { radius: number }
+  /** where the waypoint goes, or null for none */
+  forward: Point | null
+}
+
+export interface GuidanceScripts {
+  entered: Hw2Script
+  waypoint: Hw2Script | null
+}
+
+export function addGuidance(lvl: Hw2Level, g: Guidance, at: Point): GuidanceScripts {
+  const entered = lvl.addScript('GameEventTrigger', at.x, at.y, [P.int('Event', EVENT_LEVEL_ENTERED)], { label: 'guidance' })
+  const announce = lvl.addScript('AnnounceText', at.x + 32, at.y, [P.str('Title', g.title), P.str('Text', g.text)])
+  lvl.link(entered, announce, 500)
+  const reveal = lvl.addScript('ExploreMinimap', g.reveal.x, g.reveal.y, [P.int('Radius', g.reveal.radius), P.bool('Explore', true)])
+  lvl.link(entered, reveal)
+  let waypoint: Hw2Script | null = null
+  if (g.forward !== null) {
+    waypoint = lvl.addScript('WaypointAdd', g.forward.x, g.forward.y, [P.str('Sprite', WAYPOINT_FORWARD), P.bool('ShowDistance', true)], {
+      label: 'way forward'
+    })
+    lvl.link(entered, waypoint)
+  }
+  return { entered, waypoint }
+}
+
+export function addLight(lvl: Hw2Level, x: number, y: number, color: [number, number, number, number], size = 200): Hw2Unit {
+  const state: Record<string, StateValue> = {
+    'cast-shadows': { kind: 'int', value: 0 },
+    size: { kind: 'float', value: size },
+    color: { kind: 'vec4', value: color },
+    overlay: { kind: 'bool', value: false },
+    overbright: { kind: 'float', value: 1 }
+  }
+  return lvl.addUnit(LIGHT, x, y, state)
+}
+
+/** A use spot: a circle sensor and a `UseTrigger` on it. */
+export function addUseSpot(lvl: Hw2Level, x: number, y: number, radius: number, icon: number, label: string): Hw2Script {
+  const sensor = lvl.addCircleSensor(x, y, radius)
+  return lvl.addScript('UseTrigger', x + 32, y, [P.ids('Areas', [sensor.id]), P.int('Icon', icon)], { label })
+}
+
+/**
+ * A walled rectangle of `w`×`h` 16-px tiles: `floor` painted everywhere (grown
+ * under the wall ring), optional `inner` tiles over it, and a wall ring from
+ * `walls`. `solid` marks extra wall cells inside the rectangle.
+ */
+export function paintWalledArea(
+  lvl: Hw2Level,
+  w: number,
+  h: number,
+  opts: { floor: string; walls: string; inner?: { tileset: string; tiles: Array<[number, number]> }; solid?: (x: number, y: number) => boolean }
+): void {
+  const tiles = new TileLayers(tilesetSize)
+  const all: Array<[number, number]> = []
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (opts.solid?.(x, y) !== true) all.push([x, y])
+  tiles.paint16(opts.floor, all, [2, 3, 2, 2])
+  if (opts.inner !== undefined) tiles.paint16(opts.inner.tileset, opts.inner.tiles)
+  lvl.tileCells = tiles.cells()
+  const grid = { width: w, height: h, solid: (x: number, y: number) => opts.solid?.(x, y) === true, reserved: () => false }
+  for (const piece of placeWalls(grid, opts.walls, (p) => HW2_UNIT_SET.has(p))) lvl.addUnit(piece.path, piece.x, piece.y)
+}
+
+/** Tiles of a filled rectangle, inclusive. */
+export function rect(x0: number, y0: number, x1: number, y1: number): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.push([x, y])
+  return out
+}

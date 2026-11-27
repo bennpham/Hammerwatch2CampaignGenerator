@@ -1,0 +1,205 @@
+import { Hw2Level, P } from '../hw2/model'
+import type { Hw2Script } from '../hw2/model'
+import { RANDOM_CAVE_EXIT_SETUP, secondExitSpots } from '../catalog/randomCave'
+import type { RoomSize, SecondExit } from '../catalog/randomCave'
+import type { FloorTheme, Tier } from '../catalog/themes'
+import { FLAG_RUN, addGuidance } from './common'
+import type { Guidance } from './common'
+
+/**
+ * One act floor on the game's own random-cave system, ported from the
+ * archived `floors/randomCaveFloor.ts` (a parameterised copy of the stock
+ * chained caves `blackbarrow/cave_a → cave_a_2 → cave_a_3`). The level holds
+ * no tiles or walls of its own:
+ *
+ * - `SpawnPrefab` of ONE room (`levels/_random/<set>/<size>/…pfb`), chosen by
+ *   the generator rather than by the stock `PrefabPicker`, so it knows where
+ *   the room's deeper exits are;
+ * - `GlobalEvent theme_*` and `tier_*`, `PlaceEnemies{Race}`, loot and secrets;
+ * - the main exits (at the arrival point, from `randomcave_exit_setup.pfb`)
+ *   retargeted to `up`;
+ * - the deeper exit: the chosen one is revealed with an `ExecuteScriptsRanged`
+ *   on its `show_secondary_exit` link (falling back to the stock random
+ *   reveal if that finds nothing) and every `secondary_entrance_exit` is
+ *   retargeted to `down`, with `ResetLevel` when `down` is a boss arena;
+ * - guidance: announcement, minimap reveal, and the waypoint on that exit's
+ *   door.
+ */
+
+export interface ExitTarget {
+  level: string
+  startId: string
+}
+
+export interface CaveFloorSpec {
+  theme: FloorTheme
+  /** room prefab path */
+  room: string
+  size: RoomSize
+  /** the deeper exit to reveal (one of the room's) */
+  exit: SecondExit
+  tier: Tier
+  race: string
+  /** chance the room's reward and secret spots fire at all (stock: 0.75) */
+  lootChance: number
+  up: ExitTarget
+  down: ExitTarget & { resetLevel?: boolean }
+  /** Run flags set on every entry (act reached) */
+  setFlags: string[]
+  announce: { title: string; text: string }
+}
+
+/** Stock caps per size on how many reward / secret spots fire (`MinMaxRandomCount`). */
+const LOOT_CAPS: Record<RoomSize, { rewards: number; secrets: number }> = {
+  small: { rewards: 1, secrets: 1 },
+  medium: { rewards: 3, secrets: 2 },
+  large: { rewards: 5, secrets: 3 }
+}
+
+/** How far from a `show_secondary_exit` link the ranged reveal reaches; rooms keep their exits far apart. */
+const REVEAL_RADIUS = 40
+/** Minimap reveal around the room origin: the biggest stock rooms stay within ~1500 px. */
+const REVEAL_MINIMAP = 3000
+
+export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
+  const lvl = new Hw2Level(spec.theme.environment)
+  lvl.gameMode = { cls: 'DungeonGameMode', defaultRegion: spec.theme.region }
+  const on = (event: string, x: number, y: number): Hw2Script =>
+    lvl.addScript('GlobalEventTrigger', x, y, [P.str('EventName', event)], { label: event })
+
+  // --- startup chain (level_setup.pfb fires these events in order) ---------
+  // the room ships wall torches; stock random caves remove them (lit by the env)
+  const autostart = on('_autostart', 0, -48)
+  const noTorches = lvl.addScript('DestroyUnitsRange', 0, 16, [P.str('UnitType', 'doodads/lamps/torch_default.unit'), P.int('Radius', 4000)], {
+    label: 'notorches'
+  })
+  lvl.link(autostart, noTorches)
+
+  const theme = lvl.addScript('GlobalEvent', 384, -512, [P.str('EventName', spec.theme.themeEvent)], { label: spec.theme.themeEvent })
+  lvl.link(on('start_theme', 384, -608), theme)
+  const tier = lvl.addScript('GlobalEvent', -128, -512, [P.str('EventName', `tier_${spec.tier}`)], { label: `tier_${spec.tier}` })
+  lvl.link(on('start_variation', -128, -608), tier)
+  const place = lvl.addScript('PlaceEnemies', -384, -512, [P.int('Radius', 9999), P.str('Race', spec.race)])
+  lvl.link(on('start_enemies', -384, -608), place)
+
+  // --- the room ---------------------------------------------------------------
+  const sizeLink = lvl.addScript('ScriptLink', 0, 176, [], { executeOnStart: true, label: spec.size })
+  const spawnRoom = lvl.addScript('SpawnPrefab', 0, 0, [P.str('Prefab', spec.room)], { label: spec.size })
+  lvl.link(sizeLink, spawnRoom)
+
+  // --- loot & secrets: enabled once the room exists, fired on start_items / start_option
+  const caps = LOOT_CAPS[spec.size]
+  const rewardSpots = lvl.addScript(
+    'QueryWorldScriptsRange',
+    -544,
+    -512,
+    [P.int('Radius', 9999), P.str('ScriptComment', 'spawn_level_random_reward'), P.bool('RequireComment', true), P.str('Type', 'ScriptLink')],
+    { label: 'spawn_level_random_reward' }
+  )
+  const secretSpots = lvl.addScript(
+    'QueryWorldScriptsRange',
+    224,
+    -512,
+    [P.int('Radius', 9999), P.str('ScriptComment', 'prefab_secret'), P.bool('RequireComment', true), P.str('Type', 'GlobalEventTrigger')],
+    { label: 'prefab_secret' }
+  )
+  const rewardCount = lvl.addScript('MinMaxRandomCount', -512, -576, [
+    P.int('MinNumToExecute', 0),
+    P.int('MaxNumToExecute', caps.rewards),
+    P.target('#ToExecute', rewardSpots.id, 'Query')
+  ])
+  const secretCount = lvl.addScript('MinMaxRandomCount', 256, -576, [
+    P.int('MinNumToExecute', 0),
+    P.int('MaxNumToExecute', caps.secrets),
+    P.target('#ToExecute', secretSpots.id, 'Query')
+  ])
+  const rewardChance = lvl.addScript('RandomChance', -512, -608, [P.float('ChanceToExecute', spec.lootChance), P.ids('OnTrue', [rewardCount.id])], {
+    enabled: false
+  })
+  const secretChance = lvl.addScript('RandomChance', 256, -608, [P.float('ChanceToExecute', spec.lootChance), P.ids('OnTrue', [secretCount.id])], {
+    enabled: false
+  })
+  const enableLoot = lvl.addScript('ToggleScripts', 176, 0, [P.ids('Scripts', [rewardChance.id, secretChance.id])], { label: spec.size[0] })
+  lvl.link(spawnRoom, enableLoot)
+  lvl.link(on('start_items', -640, -608), rewardChance)
+  lvl.link(on('start_option', 128, -608), secretChance)
+
+  // --- main exits (arrival point): enable all four, point them back up -------
+  const enableAll = on('_autostart', 896, -608)
+  for (const [dir, x, y] of [
+    ['s', 960, -544],
+    ['e', 832, -544],
+    ['w', 832, -480],
+    ['n', 960, -480]
+  ] as const) {
+    const ex = lvl.addScript('ExecuteScriptsGlobal', x, y, [P.str('ScriptComment', `level_exit_${dir}_enable`), P.str('Type', 'GlobalEventRanged')], {
+      label: `level_exit_${dir}_enable`
+    })
+    lvl.link(enableAll, ex)
+  }
+  const mainExits = lvl.addScript('QueryWorldScriptsRange', -80, 0, [P.int('Radius', 9999), P.str('Type', 'AllPlayersLevelExit'), P.bool('IncludeDisabled', true)])
+  const upLevel = lvl.addScript('SetScriptParamString', -208, -16, [P.str('Param', 'Level'), P.str('Value', spec.up.level), P.target('#Scripts', mainExits.id, 'Query')], {
+    label: 'exit out to level'
+  })
+  const upStart = lvl.addScript('SetScriptParamString', -208, 32, [P.str('Param', 'StartID'), P.str('Value', spec.up.startId), P.target('#Scripts', mainExits.id, 'Query')], {
+    label: 'exit out id'
+  })
+  const retarget = lvl.addScript('GameEventTrigger', -304, 16, [P.int('Event', 9)], { triggerTimes: 1 })
+  lvl.link(retarget, upLevel)
+  lvl.link(retarget, upStart)
+
+  // --- the deeper exit: reveal the chosen one, point every one down ------------
+  const spots = secondExitSpots(spec.exit)
+  const showable = lvl.addScript('QueryWorldScriptsRange', 272, -128, [P.str('ScriptComment', 'show_secondary_exit'), P.bool('RequireComment', true), P.int('Radius', 9999)])
+  const randomReveal = lvl.addScript('RandomCount', 272, -224, [P.target('#ToExecute', showable.id, 'Query')], { label: 'fallback: stock random reveal' })
+  const reveal = lvl.addScript(
+    'ExecuteScriptsRanged',
+    spots.reveal[0],
+    spots.reveal[1],
+    [P.str('Type', 'ScriptLink'), P.str('ScriptComment', 'show_secondary_exit'), P.int('Radius', REVEAL_RADIUS), P.ids('OnExecutedNothing', [randomReveal.id])],
+    { label: `reveal exit ${spec.exit.dir}` }
+  )
+  const downExits = lvl.addScript('QueryWorldScriptsRange', 352, -128, [P.str('ScriptComment', 'secondary_entrance_exit'), P.bool('RequireComment', true), P.int('Radius', 9999)])
+  const downLevel = lvl.addScript('SetScriptParamString', 352, -272, [P.str('Value', spec.down.level), P.str('Param', 'Level'), P.target('#Scripts', downExits.id, 'Query')], {
+    label: 'second level'
+  })
+  const downStart = lvl.addScript('SetScriptParamString', 352, -224, [P.str('Param', 'StartID'), P.str('Value', spec.down.startId), P.target('#Scripts', downExits.id, 'Query')], {
+    label: 'start id of second level'
+  })
+  const randomContent = lvl.addScript('ScriptLink', 272, -272, [], { label: 'autoscript_random_content' })
+  lvl.link(randomContent, reveal)
+  lvl.link(randomContent, downLevel)
+  lvl.link(randomContent, downStart)
+  if (spec.down.resetLevel === true) {
+    // a boss arena is always entered fresh: the boss never survives a reload (E2)
+    const reset = lvl.addScript('SetScriptParamBool', 352, -176, [P.str('Param', 'ResetLevel'), P.bool('Value', true), P.target('#Scripts', downExits.id, 'Query')], {
+      label: 'reset the arena'
+    })
+    lvl.link(randomContent, reset)
+  }
+  // fires every `autoscript_random_content` script: ours above and the room's own
+  const runRandomContent = lvl.addScript('ExecuteScriptsGlobal', 400, -384, [P.str('ScriptComment', 'autoscript_random_content')])
+  const kick = lvl.addScript('ScriptLink', 512, -384, [], { executeOnStart: true })
+  lvl.link(kick, runRandomContent, 150)
+
+  // --- guidance and progress flags ---------------------------------------------
+  const { entered } = addGuidance(
+    lvl,
+    {
+      title: spec.announce.title,
+      text: spec.announce.text,
+      reveal: { x: 0, y: 0, radius: REVEAL_MINIMAP },
+      forward: { x: spots.door[0], y: spots.door[1] }
+    },
+    { x: -304, y: 96 }
+  )
+  let y = 144
+  for (const flag of spec.setFlags) {
+    const set = lvl.addScript('SetFlag', -272, y, [P.str('Flag', flag), P.int('State', FLAG_RUN)], { label: flag })
+    lvl.link(entered, set)
+    y += 48
+  }
+
+  lvl.prefabs.push({ path: 'prefabs/system/level_setup.pfb', x: 0, y: -544 }, { path: RANDOM_CAVE_EXIT_SETUP, x: 0, y: 0 })
+  return lvl
+}
