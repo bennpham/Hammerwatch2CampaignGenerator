@@ -1,0 +1,671 @@
+<dict>
+	<dict name="game-mode">
+		<bool name="AllowSave">f</bool>
+		<string name="Class">DungeonGameMode</string>
+		<string name="DefaultRegion">level_mysterious</string>
+	</dict>
+	<int name="version">1</int>
+	<dict name="lighting">
+		<string name="environment">effects/env/boss_challange.env</string>
+	</dict>
+	<array name="tiles">
+		<dict>
+			<vec2 name="pos">0 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">9707f808f909f909f909f909f909f909f909f909</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 0</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">a00bfb0cfc0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">0 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">f909f909f909f909f909f909f909f909f909f909f909f909f909f808f707f0</bytes>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<vec2 name="pos">512 512</vec2>
+			<array name="datasets">
+				<dict>
+					<string name="tileset">tilesets/cave_light.tileset</string>
+					<bytes name="data-rle">0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0cfc0beb</bytes>
+				</dict>
+			</array>
+		</dict>
+	</array>
+	<dict name="units">
+		<array name=":Physics_Circle">
+			<array>
+				<vec2>320 384</vec2>
+				<int>123</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">20</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>448 608</vec2>
+				<int>130</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">32</float>
+				</dict>
+			</array>
+		</array>
+		<array name=":Physics_Rectangle">
+			<array>
+				<vec2>320 480</vec2>
+				<int>115</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">512 32</vec2>
+				</dict>
+			</array>
+		</array>
+		<array name="doodads/generic/statue_angel.unit">
+			<vec2>448 592</vec2>
+			<int>129</int>
+		</array>
+		<array name="doodads/walls/cave_light/crn_ne.unit">
+			<vec2>560 -16</vec2>
+			<int>17</int>
+			<vec2>576 0</vec2>
+			<int>21</int>
+			<vec2>592 16</vec2>
+			<int>25</int>
+			<vec2>608 32</vec2>
+			<int>29</int>
+			<vec2>624 48</vec2>
+			<int>33</int>
+			<vec2>640 64</vec2>
+			<int>37</int>
+			<vec2>0 624</vec2>
+			<int>73</int>
+			<vec2>16 640</vec2>
+			<int>77</int>
+			<vec2>32 656</vec2>
+			<int>81</int>
+			<vec2>48 672</vec2>
+			<int>85</int>
+			<vec2>64 688</vec2>
+			<int>89</int>
+		</array>
+		<array name="doodads/walls/cave_light/crn_nw.unit">
+			<vec2>64 -16</vec2>
+			<int>1</int>
+			<vec2>48 0</vec2>
+			<int>18</int>
+			<vec2>32 16</vec2>
+			<int>22</int>
+			<vec2>16 32</vec2>
+			<int>26</int>
+			<vec2>0 48</vec2>
+			<int>30</int>
+			<vec2>-16 64</vec2>
+			<int>34</int>
+			<vec2>624 624</vec2>
+			<int>74</int>
+			<vec2>608 640</vec2>
+			<int>78</int>
+			<vec2>592 656</vec2>
+			<int>82</int>
+			<vec2>576 672</vec2>
+			<int>86</int>
+			<vec2>560 688</vec2>
+			<int>90</int>
+		</array>
+		<array name="doodads/walls/cave_light/crn_se.unit">
+			<vec2>64 0</vec2>
+			<int>19</int>
+			<vec2>48 16</vec2>
+			<int>23</int>
+			<vec2>32 32</vec2>
+			<int>27</int>
+			<vec2>16 48</vec2>
+			<int>31</int>
+			<vec2>0 64</vec2>
+			<int>35</int>
+			<vec2>640 624</vec2>
+			<int>75</int>
+			<vec2>624 640</vec2>
+			<int>79</int>
+			<vec2>608 656</vec2>
+			<int>83</int>
+			<vec2>592 672</vec2>
+			<int>87</int>
+			<vec2>576 688</vec2>
+			<int>91</int>
+			<vec2>560 704</vec2>
+			<int>108</int>
+		</array>
+		<array name="doodads/walls/cave_light/crn_sw.unit">
+			<vec2>560 0</vec2>
+			<int>20</int>
+			<vec2>576 16</vec2>
+			<int>24</int>
+			<vec2>592 32</vec2>
+			<int>28</int>
+			<vec2>608 48</vec2>
+			<int>32</int>
+			<vec2>624 64</vec2>
+			<int>36</int>
+			<vec2>-16 624</vec2>
+			<int>72</int>
+			<vec2>0 640</vec2>
+			<int>76</int>
+			<vec2>16 656</vec2>
+			<int>80</int>
+			<vec2>32 672</vec2>
+			<int>84</int>
+			<vec2>48 688</vec2>
+			<int>88</int>
+			<vec2>64 704</vec2>
+			<int>92</int>
+		</array>
+		<array name="doodads/walls/cave_light/h_32.unit">
+			<vec2>80 -16</vec2>
+			<int>2</int>
+			<vec2>112 -16</vec2>
+			<int>3</int>
+			<vec2>144 -16</vec2>
+			<int>4</int>
+			<vec2>176 -16</vec2>
+			<int>5</int>
+			<vec2>208 -16</vec2>
+			<int>6</int>
+			<vec2>240 -16</vec2>
+			<int>7</int>
+			<vec2>272 -16</vec2>
+			<int>8</int>
+			<vec2>304 -16</vec2>
+			<int>9</int>
+			<vec2>336 -16</vec2>
+			<int>10</int>
+			<vec2>368 -16</vec2>
+			<int>11</int>
+			<vec2>400 -16</vec2>
+			<int>12</int>
+			<vec2>432 -16</vec2>
+			<int>13</int>
+			<vec2>464 -16</vec2>
+			<int>14</int>
+			<vec2>496 -16</vec2>
+			<int>15</int>
+			<vec2>528 -16</vec2>
+			<int>16</int>
+			<vec2>80 704</vec2>
+			<int>93</int>
+			<vec2>112 704</vec2>
+			<int>94</int>
+			<vec2>144 704</vec2>
+			<int>95</int>
+			<vec2>176 704</vec2>
+			<int>96</int>
+			<vec2>208 704</vec2>
+			<int>97</int>
+			<vec2>240 704</vec2>
+			<int>98</int>
+			<vec2>272 704</vec2>
+			<int>99</int>
+			<vec2>304 704</vec2>
+			<int>100</int>
+			<vec2>336 704</vec2>
+			<int>101</int>
+			<vec2>368 704</vec2>
+			<int>102</int>
+			<vec2>400 704</vec2>
+			<int>103</int>
+			<vec2>432 704</vec2>
+			<int>104</int>
+			<vec2>464 704</vec2>
+			<int>105</int>
+			<vec2>496 704</vec2>
+			<int>106</int>
+			<vec2>528 704</vec2>
+			<int>107</int>
+		</array>
+		<array name="doodads/walls/cave_light/v_32.unit">
+			<vec2>-16 64</vec2>
+			<int>38</int>
+			<vec2>-16 96</vec2>
+			<int>39</int>
+			<vec2>-16 128</vec2>
+			<int>40</int>
+			<vec2>-16 160</vec2>
+			<int>41</int>
+			<vec2>-16 192</vec2>
+			<int>42</int>
+			<vec2>-16 224</vec2>
+			<int>43</int>
+			<vec2>-16 256</vec2>
+			<int>44</int>
+			<vec2>-16 288</vec2>
+			<int>45</int>
+			<vec2>-16 320</vec2>
+			<int>46</int>
+			<vec2>-16 352</vec2>
+			<int>47</int>
+			<vec2>-16 384</vec2>
+			<int>48</int>
+			<vec2>-16 416</vec2>
+			<int>49</int>
+			<vec2>-16 448</vec2>
+			<int>50</int>
+			<vec2>-16 480</vec2>
+			<int>51</int>
+			<vec2>-16 512</vec2>
+			<int>52</int>
+			<vec2>-16 544</vec2>
+			<int>53</int>
+			<vec2>-16 576</vec2>
+			<int>54</int>
+			<vec2>640 64</vec2>
+			<int>55</int>
+			<vec2>640 96</vec2>
+			<int>56</int>
+			<vec2>640 128</vec2>
+			<int>57</int>
+			<vec2>640 160</vec2>
+			<int>58</int>
+			<vec2>640 192</vec2>
+			<int>59</int>
+			<vec2>640 224</vec2>
+			<int>60</int>
+			<vec2>640 256</vec2>
+			<int>61</int>
+			<vec2>640 288</vec2>
+			<int>62</int>
+			<vec2>640 320</vec2>
+			<int>63</int>
+			<vec2>640 352</vec2>
+			<int>64</int>
+			<vec2>640 384</vec2>
+			<int>65</int>
+			<vec2>640 416</vec2>
+			<int>66</int>
+			<vec2>640 448</vec2>
+			<int>67</int>
+			<vec2>640 480</vec2>
+			<int>68</int>
+			<vec2>640 512</vec2>
+			<int>69</int>
+			<vec2>640 544</vec2>
+			<int>70</int>
+			<vec2>640 576</vec2>
+			<int>71</int>
+		</array>
+		<array name="effects/lights/light_L.png">
+			<array>
+				<vec2>128 128</vec2>
+				<int>133</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">260</float>
+					<vec4 name="color">0.6 0.35 0.25 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>512 128</vec2>
+				<int>134</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">260</float>
+					<vec4 name="color">0.6 0.35 0.25 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>128 576</vec2>
+				<int>135</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">260</float>
+					<vec4 name="color">0.6 0.35 0.25 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>512 576</vec2>
+				<int>136</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">260</float>
+					<vec4 name="color">0.6 0.35 0.25 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+		</array>
+	</dict>
+	<array name="scripts">
+		<array>
+			<string>LevelStart</string>
+			<int>109</int>
+			<vec3>320 624 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>new game</string>
+		</array>
+		<array>
+			<string>LevelStart</string>
+			<int>110</int>
+			<vec3>320 624 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>from_floor</string>
+			<dict>
+				<string name="StartID">from_floor</string>
+			</dict>
+		</array>
+		<array>
+			<string>GameEventTrigger</string>
+			<int>111</int>
+			<vec3>160 624 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>guidance</string>
+			<dict>
+				<int name="Event">9</int>
+			</dict>
+			<array>
+				<int>112</int>
+				<int>500</int>
+				<int>113</int>
+				<int>0</int>
+				<int>114</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>112</int>
+			<vec3>192 624 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">E1: Shock Widow</string>
+				<string name="Text">Step forward; the angel statue kills it.</string>
+			</dict>
+		</array>
+		<array>
+			<string>ExploreMinimap</string>
+			<int>113</int>
+			<vec3>320 352 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Radius">1200</int>
+				<bool name="Explore">t</bool>
+			</dict>
+		</array>
+		<array>
+			<string>WaypointAdd</string>
+			<int>114</int>
+			<vec3>320 416 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>way forward</string>
+			<dict>
+				<string name="Sprite">waypoint-player-ping</string>
+				<bool name="ShowDistance">t</bool>
+			</dict>
+		</array>
+		<array>
+			<string>AreaTrigger</string>
+			<int>116</int>
+			<vec3>480 480 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>fight starts</string>
+			<dict>
+				<int name="Event">1</int>
+				<array name="Areas">
+					<int>115</int>
+				</array>
+			</dict>
+			<array>
+				<int>117</int>
+				<int>0</int>
+				<int>118</int>
+				<int>0</int>
+				<int>119</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>117</int>
+			<vec3>320 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>Shock Widow</string>
+			<dict>
+				<string name="UnitType">actors/bosses/shock_widow/boss_shock_widow.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>118</int>
+			<vec3>352 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Shock Widow</string>
+				<string name="Text">15,000 HP. Watch how it fights.</string>
+			</dict>
+		</array>
+		<array>
+			<string>WaypointRemove</string>
+			<int>119</int>
+			<vec3>512 480 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<array name="AddScripts">
+					<int>114</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>UnitDestroyedTrigger</string>
+			<int>120</int>
+			<vec3>384 208 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>boss dead</string>
+			<dict>
+				<array name="#Units">
+					<int>117</int>
+					<string>LastSpawned</string>
+				</array>
+			</dict>
+			<array>
+				<int>121</int>
+				<int>0</int>
+				<int>122</int>
+				<int>0</int>
+				<int>125</int>
+				<int>1500</int>
+				<int>126</int>
+				<int>1500</int>
+				<int>127</int>
+				<int>2000</int>
+				<int>128</int>
+				<int>1500</int>
+			</array>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>121</int>
+			<vec3>416 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Shock Widow defeated</string>
+				<string name="Text">Next: a new game, another boss.</string>
+			</dict>
+		</array>
+		<array>
+			<string>SetFlag</string>
+			<int>122</int>
+			<vec3>480 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>hw2cg_probe_bosses_shock_widow_dead</string>
+			<dict>
+				<string name="Flag">hw2cg_probe_bosses_shock_widow_dead</string>
+				<int name="State">2</int>
+			</dict>
+		</array>
+		<array>
+			<string>AllPlayersLevelExit</string>
+			<int>124</int>
+			<vec3>368 432 0</vec3>
+			<bool>f</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>To town</string>
+			<dict>
+				<array name="Areas">
+					<int>123</int>
+				</array>
+				<string name="Level">levels/hw2cg_probe_bosses/shock_widow.lvl</string>
+				<string name="StartID">from_floor</string>
+				<float name="TimeTravelHours">0</float>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>125</int>
+			<vec3>320 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>To town</string>
+			<dict>
+				<string name="UnitType">doodads/generic/exit_hole.unit</string>
+				<string name="SceneName">hole_rope</string>
+			</dict>
+		</array>
+		<array>
+			<string>ToggleScripts</string>
+			<int>126</int>
+			<vec3>416 432 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="State">1</int>
+				<array name="Scripts">
+					<int>124</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>ShowFloatingText</string>
+			<int>127</int>
+			<vec3>320 360 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Text">To town</string>
+				<int name="FloatingType">10</int>
+			</dict>
+		</array>
+		<array>
+			<string>WaypointAdd</string>
+			<int>128</int>
+			<vec3>320 384 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>way on</string>
+			<dict>
+				<string name="Sprite">waypoint-player-ping</string>
+				<bool name="ShowDistance">t</bool>
+			</dict>
+		</array>
+		<array>
+			<string>UseTrigger</string>
+			<int>131</int>
+			<vec3>480 640 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>debug: kill the boss</string>
+			<dict>
+				<array name="Areas">
+					<int>130</int>
+				</array>
+				<int name="Icon">1</int>
+			</dict>
+			<array>
+				<int>132</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>DamageUnits</string>
+			<int>132</int>
+			<vec3>512 640 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<array name="#Units">
+					<int>117</int>
+					<string>AllSpawned</string>
+				</array>
+				<int name="Damage">1000000</int>
+				<int name="PureDamage">1000000</int>
+				<bool name="CanKill">t</bool>
+				<bool name="TrueStrike">t</bool>
+			</dict>
+		</array>
+	</array>
+	<array name="prefabs">
+	</array>
+</dict>

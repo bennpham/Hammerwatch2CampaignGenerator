@@ -1,0 +1,27 @@
+<info>
+	<name>HW2CG Probe 5 - Bosses</name>
+	<tag>Probe</tag>
+	<description>Campaign generator probe. Each start is one stock boss in a bare generated arena: does it fight properly without its official arena scripts?</description>
+
+	<players min="1" max="8" />
+	<saving>all</saving>
+
+	<start>
+		<level name="B1 Commodore Sinkage (1,200 HP)" lvl="levels/hw2cg_probe_bosses/sinkage.lvl" />
+		<level name="B2 Barrington (6,000 HP)" lvl="levels/hw2cg_probe_bosses/barrington.lvl" />
+		<level name="E1 Shock Widow (15,000 HP)" lvl="levels/hw2cg_probe_bosses/shock_widow.lvl" />
+		<level name="B3 Dace Arden (15,000 HP)" lvl="levels/hw2cg_probe_bosses/dace.lvl" />
+		<level name="B4 Malgar (18,000 HP)" lvl="levels/hw2cg_probe_bosses/malgar.lvl" />
+		<level name="B5 Judge Supreme (35,000 HP)" lvl="levels/hw2cg_probe_bosses/judge.lvl" />
+		<level name="B6 Blight the Horrible (50,000 HP)" lvl="levels/hw2cg_probe_bosses/blight.lvl" />
+		<level name="B7 Doombringer (60,000 HP)" lvl="levels/hw2cg_probe_bosses/doombringer.lvl" />
+		<level name="B8 Archibald Steelwill (100,000 HP)" lvl="levels/hw2cg_probe_bosses/archibald.lvl" />
+	</start>
+
+	<modifiers>
+		<modifier name=".menu.switches.limited_regen.name" id="NO_HP_REGEN" tooltip=".menu.switches.limited_regen.desc" />
+		<modifier name=".menu.switches.extra_regen.name" id="EXTRA_REGEN" tooltip=".menu.switches.extra_regen.desc" />
+		<modifier name=".menu.switches.extra_damage.name" id="EXTRA_DAMAGE" tooltip=".menu.switches.extra_damage.desc" />
+		<modifier name=".menu.switches.equipment_loss.name" id="EQUIPMENT_LOSS" tooltip=".menu.switches.equipment_loss.desc" />
+	</modifiers>
+</info>

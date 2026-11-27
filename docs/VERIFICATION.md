@@ -100,3 +100,32 @@ Checked on the first M2 campaign. See DESIGN.md, Checkpoint spacing.
 | C1 | Clear a floor, go up, come back down through its deeper exit (`ResetLevel`) | Same room, **fresh enemies**, loot spots rolled again; the deeper exit is still the one the waypoint marks | |
 | C2 | Waystone destination with `reset-level` true | The checkpoint floor is fresh on arrival; its checkpoint stays listed at the waystone | |
 | C3 | Climb back up to a cleared floor (no reset) | It is as you left it: cleared, opened chests stay open | |
+
+## B: probe 5, `hw2cg_probe_bosses` (the boss ladder)
+
+Each start level is one stock boss in a bare generated arena, the same builder the campaign uses: `npm run probe:bosses`, then `node probes/install.mjs hw2cg_probe_bosses`. No persistence, so make a fresh character. The Shock Widow (E1) is the control. For each boss: step past the middle so it spawns, watch it fight for a bit, then use the angel statue right of the arrival point to kill it.
+
+**Expected for every row:** it spawns, moves and uses its attacks, has a boss bar, the statue kills it, "<boss> defeated" shows, and a hole appears. Note anything odd: it stands still, can't be damaged, waits for an arena event, or is missing its adds. A ❌ marks the boss `broken` in `catalog/bosses.ts`, and the ladder skips it.
+
+| Row | Boss | Official arena does | Result |
+|---|---|---|---|
+| B1 | Commodore Sinkage (1,200 HP) | Spawns him directly; answers his `summon_reinforcements` with six raiders (the generated arena does too); ship cannons | |
+| B2 | Barrington (6,000 HP) | Levers, an armchair intro, teleports | |
+| B3 | Dace Arden (15,000 HP) | Bells, ghost shooters, skeleton spawn points | |
+| B4 | Malgar (18,000 HP) | Duplicates, glyphs; he may be "defeated" by an event rather than killed | |
+| B5 | Judge Supreme (35,000 HP) | Laser pillars, a throne, moving units | |
+| B6 | Blight the Horrible (50,000 HP) | A Doombringer phase, meditation spheres, healing crystals | |
+| B7 | Doombringer (60,000 HP) | Lightning on buildings, death animations | |
+| B8 | Archibald Steelwill (100,000 HP) | Formations (sentries, shield wall, spear wall, warlocks), a scripted yield | |
+
+## A: the M2 campaign
+
+`npm run gen -- --seed 42 --debug --install` (the debug statue sits in every arena). Four acts of three floors, apprentice to master; checkpoints at depths 4, 7 and 10.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| A1 | Act boss → next act | After an act boss dies: "Act N cleared", two holes ("To town" and "Onward") with a marker on Onward. Onward leads to the next act's first floor. There, "Act N+1" finishes by itself and "Slay <next boss>" starts. | |
+| A2 | Checkpoints | Depth 4's announcement says "Checkpoint!". Back in town, the waystone lists "Act 2: …, depth 1" and travel lands there. Depths 2, 3, 5 and 6 are never listed. | |
+| A3 | Shop tiers | Before act 2, the Armorer and the stall sell apprentice stock. After reaching act 2, adept stock (and so on per act). | |
+| A4 | Tiers and enemies | Each act's enemies are visibly tougher; the floor announcements say "Act N, depth M of 3." | |
+| A5 | Final boss | Only the last act's boss opens the end popup; its arena has just the "To town" hole. | |

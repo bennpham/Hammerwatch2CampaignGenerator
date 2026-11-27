@@ -76,3 +76,12 @@ No persistence, so start a **new character**.
 | `hw2cg_probe_progression/` | `info.xml`, `field.lvl`, `tweak/quests/hw2cg_probe_progression.{mas,inc}`, two NPC wrappers, `.lang`. `scripts/Data/Player.as` is **not** in the repo; the installer generates it from your install. |
 | `hw2cg_probe_guidance/` | `info.xml`, `camp.lvl`, `cave.lvl`, the quest `.mas`/`.inc`, the Guide NPC, `.lang`, `tweak/hw2cg_probe_guidance_travel.sval` |
 | `hw2cg_probe_ending/` | `info.xml` + `arena.lvl` |
+
+## Probe 5: `hw2cg_probe_bosses` (rows B1–B8)
+
+Generated, not hand-written: `npm run probe:bosses` writes it with the campaign's own arena builder. Then `node probes/install.mjs hw2cg_probe_bosses`.
+
+1. Start a new game and pick a boss from the start list.
+2. Step past the middle of the arena: the boss spawns.
+3. Watch it fight for a bit, then use the angel statue to kill it.
+4. Note the result in its B row, then start a new game for the next boss.

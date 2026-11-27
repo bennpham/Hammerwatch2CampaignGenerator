@@ -75,7 +75,8 @@ Every HW2 fact in the docs is tagged:
 ## Commands
 
 - `npm run typecheck && npm test`: the gate before every commit. Tests that need the game skip without it.
-- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--floors N`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue for playtests), `--keep-source`.
+- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--acts N`, `--floors N`, `--checkpoint-every N`, `--checkpoint-before-boss`, `--no-fresh-floors`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue in every arena), `--keep-source`.
+- `npm run probe:bosses`: regenerate the boss probe `probes/hw2cg_probe_bosses/` (one bare arena per stock boss).
 - `npm run dev`: the app.
 - `npm run scan`: refresh the asset snapshot from `unpacked_assets_<n>` (a test fails when it is stale).
 - `node probes/install.mjs --check | --all | <id> | --remove <id>`: static checks, or install and pack the probes. Steam must be running for packing.
