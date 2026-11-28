@@ -3,7 +3,10 @@ import type { Hw2Script } from '../hw2/model'
 import type { BossEventSpawn } from '../catalog/bosses'
 import type { FloorTheme } from '../catalog/themes'
 import type { ExitTarget } from './caveFloor'
-import { FLAG_RUN, QUEST_FINISHED, TOGGLE_ENABLE, WAYPOINT_FORWARD, addGuidance, addLight, paintWalledArea, px } from './common'
+import { EVENT_CREATED_CHARACTER, FLAG_RUN, QUEST_FINISHED, TOGGLE_ENABLE, WAYPOINT_FORWARD, addGuidance, addLight, paintWalledArea, px } from './common'
+
+/** total XP for level 50 (PlayerRecord.as: 1000 · L², cumulative), as the P2 probe gave */
+const LEVEL_50_XP = 2401000
 
 /**
  * A boss arena, built around the engine's lost-boss-bar-on-reload bug (E2):
@@ -43,6 +46,12 @@ export interface BossArenaSpec {
   defaultStart?: boolean
   /** testing aid: a statue by the arrival point that kills the boss outright (the E6 probe's DamageUnits) */
   debugKill?: boolean
+  /**
+   * testing aid for start-level arenas (the boss probe): level 50 when a
+   * character is created (GiveExperience, P2), and a statue that makes its
+   * user immortal and refills their potions (ToggleImmortality, PotionRefill)
+   */
+  testKit?: boolean
 }
 
 const W = 40
@@ -152,6 +161,22 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
       label: 'end popup'
     })
     lvl.link(dead, popup, END_POPUP_DELAY_MS)
+  }
+
+  if (spec.testKit === true) {
+    const created = lvl.addScript('GameEventTrigger', ARRIVE_AT.x - 192, ARRIVE_AT.y + 48, [P.int('Event', EVENT_CREATED_CHARACTER)], { label: 'test kit: level 50' })
+    const xp = lvl.addScript('GiveExperience', ARRIVE_AT.x - 160, ARRIVE_AT.y + 48, [P.int('Amount', LEVEL_50_XP)])
+    lvl.link(created, xp)
+    const at = { x: ARRIVE_AT.x - px(8), y: ARRIVE_AT.y - px(2) }
+    lvl.addUnit('doodads/generic/statue_armor.unit', at.x, at.y)
+    const sensor = lvl.addCircleSensor(at.x, at.y + 16, 32)
+    const use = lvl.addScript('UseTrigger', at.x + 32, at.y + 48, [P.ids('Areas', [sensor.id]), P.int('Icon', 1)], { label: 'test kit: immortal' })
+    const immortal = lvl.addScript('ToggleImmortality', at.x + 64, at.y + 48, [P.int('State', TOGGLE_ENABLE), P.target('#Units', use.id, 'User')])
+    const refill = lvl.addScript('PotionRefill', at.x + 96, at.y + 48, [P.int('State', 1), P.target('#PlayerTarget', use.id, 'User')])
+    const told = lvl.addScript('AnnounceText', at.x + 128, at.y + 48, [P.str('Title', 'Blessed'), P.str('Text', 'Immortal, potions full.')])
+    lvl.link(use, immortal)
+    lvl.link(use, refill)
+    lvl.link(use, told)
   }
 
   if (spec.debugKill === true) {

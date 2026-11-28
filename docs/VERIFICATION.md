@@ -103,15 +103,15 @@ Checked on the first M2 campaign. See DESIGN.md, Checkpoint spacing.
 
 ## B: probe 5, `hw2cg_probe_bosses` (the boss ladder)
 
-Each start level is one stock boss in a bare generated arena, the same builder the campaign uses: `npm run probe:bosses`, then `node probes/install.mjs hw2cg_probe_bosses`. No persistence, so make a fresh character. The Shock Widow (E1) is the control. For each boss: step past the middle so it spawns, watch it fight for a bit, then use the angel statue right of the arrival point to kill it.
+Each start level is one stock boss in a bare generated arena, the same builder the campaign uses: `npm run probe:bosses`, then `node probes/install.mjs hw2cg_probe_bosses`. No persistence, so make a fresh character. The Shock Widow (E1) is the control. **Test kit:** a new character becomes level 50 on creation (P2), and the armour statue left of the arrival point makes you immortal and refills potions (`ToggleImmortality` on the user: ASSUMED, so note whether it holds). For each boss: step past the middle so it spawns, watch it fight for a bit, then use the angel statue right of the arrival point to kill it.
 
 **Expected for every row:** it spawns, moves and uses its attacks, has a boss bar, the statue kills it, "<boss> defeated" shows, and a hole appears. Note anything odd: it stands still, can't be damaged, waits for an arena event, or is missing its adds. A ❌ marks the boss `broken` in `catalog/bosses.ts`, and the ladder skips it.
 
 | Row | Boss | Official arena does | Result |
 |---|---|---|---|
-| B1 | Commodore Sinkage (1,200 HP) | Spawns him directly; answers his `summon_reinforcements` with six raiders (the generated arena does too); ship cannons | |
-| B2 | Barrington (6,000 HP) | Levers, an armchair intro, teleports | |
-| B3 | Dace Arden (15,000 HP) | Bells, ghost shooters, skeleton spawn points | |
+| B1 | Commodore Sinkage (1,200 HP) | Spawns him directly; answers his `summon_reinforcements` with six raiders (the generated arena does too); ship cannons | ✅ - his 6 raiders come. THey just surround me and can't take damage but I suppose its what they do. I don't see any cannons as we got no cannons but does it matter? |
+| B2 | Barrington (6,000 HP) | Levers, an armchair intro, teleports | ✅ - he comes he fights and I kill him |
+| B3 | Dace Arden (15,000 HP) | Bells, ghost shooters, skeleton spawn points | ✅ |
 | B4 | Malgar (18,000 HP) | Duplicates, glyphs; he may be "defeated" by an event rather than killed | |
 | B5 | Judge Supreme (35,000 HP) | Laser pillars, a throne, moving units | |
 | B6 | Blight the Horrible (50,000 HP) | A Doombringer phase, meditation spheres, healing crystals | |

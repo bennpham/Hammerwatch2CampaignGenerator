@@ -81,7 +81,8 @@ No persistence, so start a **new character**.
 
 Generated, not hand-written: `npm run probe:bosses` writes it with the campaign's own arena builder. Then `node probes/install.mjs hw2cg_probe_bosses`.
 
-1. Start a new game and pick a boss from the start list.
-2. Step past the middle of the arena: the boss spawns.
-3. Watch it fight for a bit, then use the angel statue to kill it.
-4. Note the result in its B row, then start a new game for the next boss.
+1. Start a new game and pick a boss with the arrows beside the start name. A new character arrives at level 50.
+2. Use the armour statue (left of the arrival point): immortal, potions full.
+3. Step past the middle of the arena: the boss spawns.
+4. Watch it fight for a bit, then use the angel statue (right of the arrival point) to kill it.
+5. Note the result in its B row, then start a new game for the next boss.

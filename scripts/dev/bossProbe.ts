@@ -1,6 +1,7 @@
 // Write the boss probe, probes/hw2cg_probe_bosses/: one start level per stock
 // boss, each a bare generated arena (the same builder as the campaign's) with
-// the debug kill statue. Rows B1–B8 in docs/VERIFICATION.md; the Shock Widow
+// the debug kill statue, plus a test kit (level 50 on creation; a statue for
+// immortality and full potions). Rows B1–B8 in docs/VERIFICATION.md; the Shock Widow
 // (E1) is the control.
 //   npm run probe:bosses        then   node probes/install.mjs hw2cg_probe_bosses
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -24,11 +25,12 @@ const levels = BOSSES.map((b) => {
     victoryFlag: `${ID}_${b.id}_dead`,
     home: { level: path, startId: FROM_ACT_FLOOR },
     final: false,
-    announce: { title: `${b.row}: ${b.name}`, text: 'Step forward; the angel statue kills it.' },
+    announce: { title: `${b.row}: ${b.name}`, text: 'Left statue: immortal. Right: kill it.' },
     fight: { title: b.name, text: `${b.hp.toLocaleString('en-US')} HP. Watch how it fights.` },
     victory: { title: `${b.name} defeated`, text: 'Next: a new game, another boss.' },
     defaultStart: true,
-    debugKill: true
+    debugKill: true,
+    testKit: true
   })
   return { boss: b, path, level }
 })

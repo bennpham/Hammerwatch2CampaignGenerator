@@ -61,8 +61,20 @@
 				</dict>
 			</array>
 			<array>
+				<vec2>192 608</vec2>
+				<int>132</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">t</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<float name="radius">32</float>
+				</dict>
+			</array>
+			<array>
 				<vec2>448 608</vec2>
-				<int>130</int>
+				<int>138</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -89,7 +101,11 @@
 		</array>
 		<array name="doodads/generic/statue_angel.unit">
 			<vec2>448 592</vec2>
-			<int>129</int>
+			<int>137</int>
+		</array>
+		<array name="doodads/generic/statue_armor.unit">
+			<vec2>192 592</vec2>
+			<int>131</int>
 		</array>
 		<array name="doodads/walls/cave_light/crn_ne.unit">
 			<vec2>560 -16</vec2>
@@ -322,7 +338,7 @@
 		<array name="effects/lights/light_L.png">
 			<array>
 				<vec2>128 128</vec2>
-				<int>133</int>
+				<int>141</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -333,7 +349,7 @@
 			</array>
 			<array>
 				<vec2>512 128</vec2>
-				<int>134</int>
+				<int>142</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -344,7 +360,7 @@
 			</array>
 			<array>
 				<vec2>128 576</vec2>
-				<int>135</int>
+				<int>143</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -355,7 +371,7 @@
 			</array>
 			<array>
 				<vec2>512 576</vec2>
-				<int>136</int>
+				<int>144</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -417,7 +433,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">B7: Doombringer</string>
-				<string name="Text">Step forward; the angel statue kills it.</string>
+				<string name="Text">Left statue: immortal. Right: kill it.</string>
 			</dict>
 		</array>
 		<array>
@@ -629,8 +645,100 @@
 			</dict>
 		</array>
 		<array>
+			<string>GameEventTrigger</string>
+			<int>129</int>
+			<vec3>128 672 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>test kit: level 50</string>
+			<dict>
+				<int name="Event">10</int>
+			</dict>
+			<array>
+				<int>130</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>GiveExperience</string>
+			<int>130</int>
+			<vec3>160 672 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Amount">2401000</int>
+			</dict>
+		</array>
+		<array>
 			<string>UseTrigger</string>
-			<int>131</int>
+			<int>133</int>
+			<vec3>224 640 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>test kit: immortal</string>
+			<dict>
+				<array name="Areas">
+					<int>132</int>
+				</array>
+				<int name="Icon">1</int>
+			</dict>
+			<array>
+				<int>134</int>
+				<int>0</int>
+				<int>135</int>
+				<int>0</int>
+				<int>136</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>ToggleImmortality</string>
+			<int>134</int>
+			<vec3>256 640 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="State">1</int>
+				<array name="#Units">
+					<int>133</int>
+					<string>User</string>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>PotionRefill</string>
+			<int>135</int>
+			<vec3>288 640 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="State">1</int>
+				<array name="#PlayerTarget">
+					<int>133</int>
+					<string>User</string>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>136</int>
+			<vec3>320 640 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Blessed</string>
+				<string name="Text">Immortal, potions full.</string>
+			</dict>
+		</array>
+		<array>
+			<string>UseTrigger</string>
+			<int>139</int>
 			<vec3>480 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -638,18 +746,18 @@
 			<string>debug: kill the boss</string>
 			<dict>
 				<array name="Areas">
-					<int>130</int>
+					<int>138</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
 			<array>
-				<int>132</int>
+				<int>140</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>DamageUnits</string>
-			<int>132</int>
+			<int>140</int>
 			<vec3>512 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
