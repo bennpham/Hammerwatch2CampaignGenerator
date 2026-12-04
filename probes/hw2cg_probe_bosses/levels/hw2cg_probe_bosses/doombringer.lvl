@@ -50,7 +50,7 @@
 		<array name=":Physics_Circle">
 			<array>
 				<vec2>320 384</vec2>
-				<int>123</int>
+				<int>135</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -62,7 +62,7 @@
 			</array>
 			<array>
 				<vec2>192 608</vec2>
-				<int>132</int>
+				<int>144</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -74,7 +74,7 @@
 			</array>
 			<array>
 				<vec2>448 608</vec2>
-				<int>138</int>
+				<int>150</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -101,11 +101,11 @@
 		</array>
 		<array name="doodads/generic/statue_angel.unit">
 			<vec2>448 592</vec2>
-			<int>137</int>
+			<int>149</int>
 		</array>
 		<array name="doodads/generic/statue_armor.unit">
 			<vec2>192 592</vec2>
-			<int>131</int>
+			<int>143</int>
 		</array>
 		<array name="doodads/walls/cave_light/crn_ne.unit">
 			<vec2>560 -16</vec2>
@@ -338,7 +338,7 @@
 		<array name="effects/lights/light_L.png">
 			<array>
 				<vec2>128 128</vec2>
-				<int>141</int>
+				<int>153</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -349,7 +349,7 @@
 			</array>
 			<array>
 				<vec2>512 128</vec2>
-				<int>142</int>
+				<int>154</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -360,7 +360,7 @@
 			</array>
 			<array>
 				<vec2>128 576</vec2>
-				<int>143</int>
+				<int>155</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -371,7 +371,7 @@
 			</array>
 			<array>
 				<vec2>512 576</vec2>
-				<int>144</int>
+				<int>156</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -433,7 +433,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">B7: Doombringer</string>
-				<string name="Text">Left statue: immortal. Right: kill it.</string>
+				<string name="Text">Left statue: invulnerable. Right: kill it.</string>
 			</dict>
 		</array>
 		<array>
@@ -476,18 +476,22 @@
 				</array>
 			</dict>
 			<array>
-				<int>117</int>
+				<int>119</int>
 				<int>0</int>
+				<int>120</int>
+				<int>0</int>
+				<int>117</int>
+				<int>100</int>
 				<int>118</int>
 				<int>0</int>
-				<int>119</int>
+				<int>130</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>SpawnUnit</string>
 			<int>117</int>
-			<vec3>320 208 0</vec3>
+			<vec3>72 288 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
@@ -509,8 +513,154 @@
 			</dict>
 		</array>
 		<array>
-			<string>WaypointRemove</string>
+			<string>SetFlag</string>
 			<int>119</int>
+			<vec3>72 192 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>doombringer_introduced on</string>
+			<dict>
+				<string name="Flag">doombringer_introduced</string>
+				<int name="State">1</int>
+			</dict>
+		</array>
+		<array>
+			<string>SetFlag</string>
+			<int>120</int>
+			<vec3>104 192 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>west_side on</string>
+			<dict>
+				<string name="Flag">west_side</string>
+				<int name="State">1</int>
+			</dict>
+		</array>
+		<array>
+			<string>PathNode</string>
+			<int>121</int>
+			<vec3>168 144 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>flying_transition_wp</string>
+		</array>
+		<array>
+			<string>PathNode</string>
+			<int>122</int>
+			<vec3>72 288 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>landing_wp</string>
+		</array>
+		<array>
+			<string>SetFlag</string>
+			<int>123</int>
+			<vec3>168 352 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>flying on</string>
+			<dict>
+				<string name="Flag">flying</string>
+				<int name="State">1</int>
+			</dict>
+		</array>
+		<array>
+			<string>GlobalEventTrigger</string>
+			<int>124</int>
+			<vec3>136 352 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>event_take_flight</string>
+			<dict>
+				<string name="EventName">event_take_flight</string>
+			</dict>
+			<array>
+				<int>123</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>SetFlag</string>
+			<int>125</int>
+			<vec3>200 176 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>landing on</string>
+			<dict>
+				<string name="Flag">landing</string>
+				<int name="State">1</int>
+			</dict>
+		</array>
+		<array>
+			<string>GlobalEventTrigger</string>
+			<int>126</int>
+			<vec3>168 176 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>flying_transition</string>
+			<dict>
+				<string name="EventName">flying_transition</string>
+			</dict>
+			<array>
+				<int>125</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>SetFlag</string>
+			<int>127</int>
+			<vec3>168 416 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>flying off</string>
+			<dict>
+				<string name="Flag">flying</string>
+				<int name="State">0</int>
+			</dict>
+		</array>
+		<array>
+			<string>SetFlag</string>
+			<int>128</int>
+			<vec3>200 416 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>landing off</string>
+			<dict>
+				<string name="Flag">landing</string>
+				<int name="State">0</int>
+			</dict>
+		</array>
+		<array>
+			<string>GlobalEventTrigger</string>
+			<int>129</int>
+			<vec3>136 416 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>event_landed</string>
+			<dict>
+				<string name="EventName">event_landed</string>
+			</dict>
+			<array>
+				<int>127</int>
+				<int>0</int>
+				<int>128</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>WaypointRemove</string>
+			<int>130</int>
 			<vec3>512 480 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -523,7 +673,7 @@
 		</array>
 		<array>
 			<string>UnitDestroyedTrigger</string>
-			<int>120</int>
+			<int>131</int>
 			<vec3>384 208 0</vec3>
 			<bool>t</bool>
 			<int>1</int>
@@ -536,23 +686,36 @@
 				</array>
 			</dict>
 			<array>
-				<int>121</int>
+				<int>132</int>
 				<int>0</int>
-				<int>122</int>
+			</array>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>132</int>
+			<vec3>384 240 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>won</string>
+			<array>
+				<int>133</int>
 				<int>0</int>
-				<int>125</int>
+				<int>134</int>
+				<int>0</int>
+				<int>137</int>
 				<int>1500</int>
-				<int>126</int>
+				<int>138</int>
 				<int>1500</int>
-				<int>127</int>
+				<int>139</int>
 				<int>2000</int>
-				<int>128</int>
+				<int>140</int>
 				<int>1500</int>
 			</array>
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>121</int>
+			<int>133</int>
 			<vec3>416 208 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -564,7 +727,7 @@
 		</array>
 		<array>
 			<string>SetFlag</string>
-			<int>122</int>
+			<int>134</int>
 			<vec3>480 208 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -577,7 +740,7 @@
 		</array>
 		<array>
 			<string>AllPlayersLevelExit</string>
-			<int>124</int>
+			<int>136</int>
 			<vec3>368 432 0</vec3>
 			<bool>f</bool>
 			<int>-1</int>
@@ -585,7 +748,7 @@
 			<string>To town</string>
 			<dict>
 				<array name="Areas">
-					<int>123</int>
+					<int>135</int>
 				</array>
 				<string name="Level">levels/hw2cg_probe_bosses/doombringer.lvl</string>
 				<string name="StartID">from_floor</string>
@@ -594,7 +757,7 @@
 		</array>
 		<array>
 			<string>SpawnUnit</string>
-			<int>125</int>
+			<int>137</int>
 			<vec3>320 384 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -607,7 +770,7 @@
 		</array>
 		<array>
 			<string>ToggleScripts</string>
-			<int>126</int>
+			<int>138</int>
 			<vec3>416 432 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -615,13 +778,13 @@
 			<dict>
 				<int name="State">1</int>
 				<array name="Scripts">
-					<int>124</int>
+					<int>136</int>
 				</array>
 			</dict>
 		</array>
 		<array>
 			<string>ShowFloatingText</string>
-			<int>127</int>
+			<int>139</int>
 			<vec3>320 360 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -633,7 +796,7 @@
 		</array>
 		<array>
 			<string>WaypointAdd</string>
-			<int>128</int>
+			<int>140</int>
 			<vec3>320 384 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -646,7 +809,7 @@
 		</array>
 		<array>
 			<string>GameEventTrigger</string>
-			<int>129</int>
+			<int>141</int>
 			<vec3>128 672 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -656,13 +819,13 @@
 				<int name="Event">10</int>
 			</dict>
 			<array>
-				<int>130</int>
+				<int>142</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>GiveExperience</string>
-			<int>130</int>
+			<int>142</int>
 			<vec3>160 672 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -673,45 +836,47 @@
 		</array>
 		<array>
 			<string>UseTrigger</string>
-			<int>133</int>
+			<int>145</int>
 			<vec3>224 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
-			<string>test kit: immortal</string>
+			<string>test kit: invulnerable</string>
 			<dict>
 				<array name="Areas">
-					<int>132</int>
+					<int>144</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
 			<array>
-				<int>134</int>
+				<int>146</int>
 				<int>0</int>
-				<int>135</int>
+				<int>147</int>
 				<int>0</int>
-				<int>136</int>
+				<int>148</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
-			<string>ToggleImmortality</string>
-			<int>134</int>
+			<string>DamageUnits</string>
+			<int>146</int>
 			<vec3>256 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
 			<dict>
-				<int name="State">1</int>
 				<array name="#Units">
-					<int>133</int>
+					<int>145</int>
 					<string>User</string>
 				</array>
+				<int name="Damage">0</int>
+				<string name="Buff">tweak/hw2cg_probe_bosses_testkit.sval:invulnerable</string>
+				<bool name="CanKill">f</bool>
 			</dict>
 		</array>
 		<array>
 			<string>PotionRefill</string>
-			<int>135</int>
+			<int>147</int>
 			<vec3>288 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -719,26 +884,26 @@
 			<dict>
 				<int name="State">1</int>
 				<array name="#PlayerTarget">
-					<int>133</int>
+					<int>145</int>
 					<string>User</string>
 				</array>
 			</dict>
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>136</int>
+			<int>148</int>
 			<vec3>320 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Blessed</string>
-				<string name="Text">Immortal, potions full.</string>
+				<string name="Text">Invulnerable 30 min, potions full.</string>
 			</dict>
 		</array>
 		<array>
 			<string>UseTrigger</string>
-			<int>139</int>
+			<int>151</int>
 			<vec3>480 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -746,18 +911,18 @@
 			<string>debug: kill the boss</string>
 			<dict>
 				<array name="Areas">
-					<int>138</int>
+					<int>150</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
 			<array>
-				<int>140</int>
+				<int>152</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>DamageUnits</string>
-			<int>140</int>
+			<int>152</int>
 			<vec3>512 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>

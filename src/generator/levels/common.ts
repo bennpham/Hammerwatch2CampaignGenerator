@@ -13,6 +13,13 @@ export const EVENT_QUEST_STARTED = 3
 export const EVENT_LEVEL_ENTERED = 9
 export const EVENT_CREATED_CHARACTER = 10
 /** `SetFlag.State`: Run = kept for the whole save */
+/** `ChangeVariables.Function` (ChangeVariables.as) */
+export const CHANGE_SET = 1
+export const CHANGE_SUBTRACT = 3
+/** `CheckVariables.Function` (CheckVariable.as) */
+export const COMPARE_EQUAL = 1
+/** SetFlag.State Level: dropped on Continue (worldscript-catalogue) */
+export const FLAG_LEVEL = 1
 export const FLAG_RUN = 2
 /** `SetRespawnPoint.SpawnpointType` */
 export const RESPAWN_TOWN = 1

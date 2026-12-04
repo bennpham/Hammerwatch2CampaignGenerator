@@ -50,7 +50,7 @@
 		<array name=":Physics_Circle">
 			<array>
 				<vec2>320 384</vec2>
-				<int>123</int>
+				<int>185</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -62,7 +62,7 @@
 			</array>
 			<array>
 				<vec2>192 608</vec2>
-				<int>132</int>
+				<int>194</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -74,7 +74,7 @@
 			</array>
 			<array>
 				<vec2>448 608</vec2>
-				<int>138</int>
+				<int>200</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -101,11 +101,11 @@
 		</array>
 		<array name="doodads/generic/statue_angel.unit">
 			<vec2>448 592</vec2>
-			<int>137</int>
+			<int>199</int>
 		</array>
 		<array name="doodads/generic/statue_armor.unit">
 			<vec2>192 592</vec2>
-			<int>131</int>
+			<int>193</int>
 		</array>
 		<array name="doodads/walls/cave_light/crn_ne.unit">
 			<vec2>560 -16</vec2>
@@ -338,7 +338,7 @@
 		<array name="effects/lights/light_L.png">
 			<array>
 				<vec2>128 128</vec2>
-				<int>141</int>
+				<int>204</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -349,7 +349,7 @@
 			</array>
 			<array>
 				<vec2>512 128</vec2>
-				<int>142</int>
+				<int>205</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -360,7 +360,7 @@
 			</array>
 			<array>
 				<vec2>128 576</vec2>
-				<int>143</int>
+				<int>206</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -371,7 +371,7 @@
 			</array>
 			<array>
 				<vec2>512 576</vec2>
-				<int>144</int>
+				<int>207</int>
 				<dict>
 					<int name="cast-shadows">0</int>
 					<float name="size">260</float>
@@ -433,7 +433,7 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">B8: Archibald Steelwill</string>
-				<string name="Text">Left statue: immortal. Right: kill it.</string>
+				<string name="Text">Left statue: invulnerable. Right: kill it.</string>
 			</dict>
 		</array>
 		<array>
@@ -480,7 +480,9 @@
 				<int>0</int>
 				<int>118</int>
 				<int>0</int>
-				<int>119</int>
+				<int>123</int>
+				<int>1500</int>
+				<int>180</int>
 				<int>0</int>
 			</array>
 		</array>
@@ -505,12 +507,941 @@
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Archibald Steelwill</string>
-				<string name="Text">100,000 HP. Watch how it fights.</string>
+				<string name="Text">Break his legion: 4 waves.</string>
+			</dict>
+		</array>
+		<array>
+			<string>Variable</string>
+			<int>119</int>
+			<vec3>64 32 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>legion left</string>
+			<dict>
+				<int name="Value">0</int>
+			</dict>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>120</int>
+			<vec3>96 32 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>legion beaten</string>
+			<array>
+				<int>121</int>
+				<int>0</int>
+				<int>122</int>
+				<int>0</int>
+				<int>182</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>121</int>
+			<vec3>128 32 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">The legion is broken</string>
+				<string name="Text">Their commander yields.</string>
+			</dict>
+		</array>
+		<array>
+			<string>DestroyUnitsFadeout</string>
+			<int>122</int>
+			<vec3>160 32 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="FadeTime">2000</int>
+				<array name="#Units">
+					<int>117</int>
+					<string>AllSpawned</string>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>123</int>
+			<vec3>64 64 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>wave 1</string>
+			<array>
+				<int>127</int>
+				<int>0</int>
+				<int>128</int>
+				<int>0</int>
+				<int>129</int>
+				<int>100</int>
+				<int>130</int>
+				<int>160</int>
+				<int>131</int>
+				<int>220</int>
+				<int>132</int>
+				<int>280</int>
+				<int>133</int>
+				<int>340</int>
+				<int>134</int>
+				<int>400</int>
+			</array>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>124</int>
+			<vec3>64 112 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>wave 2</string>
+			<array>
+				<int>139</int>
+				<int>0</int>
+				<int>140</int>
+				<int>0</int>
+				<int>141</int>
+				<int>100</int>
+				<int>142</int>
+				<int>160</int>
+				<int>143</int>
+				<int>220</int>
+				<int>144</int>
+				<int>280</int>
+				<int>145</int>
+				<int>340</int>
+				<int>146</int>
+				<int>400</int>
+			</array>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>125</int>
+			<vec3>64 160 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>wave 3</string>
+			<array>
+				<int>151</int>
+				<int>0</int>
+				<int>152</int>
+				<int>0</int>
+				<int>153</int>
+				<int>100</int>
+				<int>154</int>
+				<int>160</int>
+				<int>155</int>
+				<int>220</int>
+				<int>156</int>
+				<int>280</int>
+				<int>157</int>
+				<int>340</int>
+				<int>158</int>
+				<int>400</int>
+				<int>159</int>
+				<int>460</int>
+				<int>160</int>
+				<int>520</int>
+			</array>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>126</int>
+			<vec3>64 208 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>wave 4</string>
+			<array>
+				<int>165</int>
+				<int>0</int>
+				<int>166</int>
+				<int>0</int>
+				<int>167</int>
+				<int>100</int>
+				<int>168</int>
+				<int>160</int>
+				<int>169</int>
+				<int>220</int>
+				<int>170</int>
+				<int>280</int>
+				<int>171</int>
+				<int>340</int>
+				<int>172</int>
+				<int>400</int>
+				<int>173</int>
+				<int>460</int>
+				<int>174</int>
+				<int>520</int>
+				<int>175</int>
+				<int>580</int>
+				<int>176</int>
+				<int>640</int>
+			</array>
+		</array>
+		<array>
+			<string>ChangeVariables</string>
+			<int>127</int>
+			<vec3>96 64 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">1</int>
+				<int name="Value">6</int>
+				<array name="Variables">
+					<int>119</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>128</int>
+			<vec3>128 64 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Wave 1 of 4</string>
+				<string name="Text">The legion advances.</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>129</int>
+			<vec3>180 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>130</int>
+			<vec3>236 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>131</int>
+			<vec3>292 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>132</int>
+			<vec3>348 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>133</int>
+			<vec3>404 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>134</int>
+			<vec3>460 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>UnitDestroyedTrigger</string>
+			<int>135</int>
+			<vec3>160 64 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>wave 1 falls</string>
+			<dict>
+				<array name="#Units">
+					<int>129</int>
+					<string>AllSpawned</string>
+					<int>130</int>
+					<string>AllSpawned</string>
+					<int>131</int>
+					<string>AllSpawned</string>
+					<int>132</int>
+					<string>AllSpawned</string>
+					<int>133</int>
+					<string>AllSpawned</string>
+					<int>134</int>
+					<string>AllSpawned</string>
+				</array>
+			</dict>
+			<array>
+				<int>136</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>ChangeVariables</string>
+			<int>136</int>
+			<vec3>192 64 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">3</int>
+				<int name="Value">1</int>
+				<array name="Variables">
+					<int>119</int>
+				</array>
+			</dict>
+			<array>
+				<int>138</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>137</int>
+			<vec3>256 64 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>breather</string>
+			<array>
+				<int>124</int>
+				<int>2500</int>
+			</array>
+		</array>
+		<array>
+			<string>CheckVariables</string>
+			<int>138</int>
+			<vec3>224 64 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">1</int>
+				<int name="Value">0</int>
+				<array name="Variable">
+					<int>119</int>
+				</array>
+				<array name="OnTrue">
+					<int>137</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>ChangeVariables</string>
+			<int>139</int>
+			<vec3>96 112 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">1</int>
+				<int name="Value">6</int>
+				<array name="Variables">
+					<int>119</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>140</int>
+			<vec3>128 112 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Wave 2 of 4</string>
+				<string name="Text">The legion advances.</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>141</int>
+			<vec3>180 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_defender_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>142</int>
+			<vec3>236 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_defender_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>143</int>
+			<vec3>292 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_defender_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>144</int>
+			<vec3>348 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_defender_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>145</int>
+			<vec3>404 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_sentry_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>146</int>
+			<vec3>460 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_sentry_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>UnitDestroyedTrigger</string>
+			<int>147</int>
+			<vec3>160 112 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>wave 2 falls</string>
+			<dict>
+				<array name="#Units">
+					<int>141</int>
+					<string>AllSpawned</string>
+					<int>142</int>
+					<string>AllSpawned</string>
+					<int>143</int>
+					<string>AllSpawned</string>
+					<int>144</int>
+					<string>AllSpawned</string>
+					<int>145</int>
+					<string>AllSpawned</string>
+					<int>146</int>
+					<string>AllSpawned</string>
+				</array>
+			</dict>
+			<array>
+				<int>148</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>ChangeVariables</string>
+			<int>148</int>
+			<vec3>192 112 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">3</int>
+				<int name="Value">1</int>
+				<array name="Variables">
+					<int>119</int>
+				</array>
+			</dict>
+			<array>
+				<int>150</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>149</int>
+			<vec3>256 112 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>breather</string>
+			<array>
+				<int>125</int>
+				<int>2500</int>
+			</array>
+		</array>
+		<array>
+			<string>CheckVariables</string>
+			<int>150</int>
+			<vec3>224 112 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">1</int>
+				<int name="Value">0</int>
+				<array name="Variable">
+					<int>119</int>
+				</array>
+				<array name="OnTrue">
+					<int>149</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>ChangeVariables</string>
+			<int>151</int>
+			<vec3>96 160 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">1</int>
+				<int name="Value">8</int>
+				<array name="Variables">
+					<int>119</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>152</int>
+			<vec3>128 160 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Wave 3 of 4</string>
+				<string name="Text">The legion advances.</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>153</int>
+			<vec3>180 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>154</int>
+			<vec3>236 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>155</int>
+			<vec3>292 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>156</int>
+			<vec3>348 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>157</int>
+			<vec3>404 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_sentry_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>158</int>
+			<vec3>460 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_sentry_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>159</int>
+			<vec3>292 296 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_warlock_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>160</int>
+			<vec3>348 296 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_warlock_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>UnitDestroyedTrigger</string>
+			<int>161</int>
+			<vec3>160 160 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>wave 3 falls</string>
+			<dict>
+				<array name="#Units">
+					<int>153</int>
+					<string>AllSpawned</string>
+					<int>154</int>
+					<string>AllSpawned</string>
+					<int>155</int>
+					<string>AllSpawned</string>
+					<int>156</int>
+					<string>AllSpawned</string>
+					<int>157</int>
+					<string>AllSpawned</string>
+					<int>158</int>
+					<string>AllSpawned</string>
+					<int>159</int>
+					<string>AllSpawned</string>
+					<int>160</int>
+					<string>AllSpawned</string>
+				</array>
+			</dict>
+			<array>
+				<int>162</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>ChangeVariables</string>
+			<int>162</int>
+			<vec3>192 160 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">3</int>
+				<int name="Value">1</int>
+				<array name="Variables">
+					<int>119</int>
+				</array>
+			</dict>
+			<array>
+				<int>164</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>163</int>
+			<vec3>256 160 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>breather</string>
+			<array>
+				<int>126</int>
+				<int>2500</int>
+			</array>
+		</array>
+		<array>
+			<string>CheckVariables</string>
+			<int>164</int>
+			<vec3>224 160 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">1</int>
+				<int name="Value">0</int>
+				<array name="Variable">
+					<int>119</int>
+				</array>
+				<array name="OnTrue">
+					<int>163</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>ChangeVariables</string>
+			<int>165</int>
+			<vec3>96 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">1</int>
+				<int name="Value">10</int>
+				<array name="Variables">
+					<int>119</int>
+				</array>
+			</dict>
+		</array>
+		<array>
+			<string>AnnounceText</string>
+			<int>166</int>
+			<vec3>128 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="Title">Wave 4 of 4</string>
+				<string name="Text">The last of the legion!</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>167</int>
+			<vec3>180 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_defender_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>168</int>
+			<vec3>236 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_defender_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>169</int>
+			<vec3>292 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_defender_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>170</int>
+			<vec3>348 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_defender_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>171</int>
+			<vec3>404 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>172</int>
+			<vec3>460 256 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_footman_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>173</int>
+			<vec3>236 296 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_sentry_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>174</int>
+			<vec3>292 296 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_sentry_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>175</int>
+			<vec3>348 296 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_warlock_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>SpawnUnit</string>
+			<int>176</int>
+			<vec3>404 296 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<string name="UnitType">actors/humans/empire/empire_warlock_archibald.unit</string>
+			</dict>
+		</array>
+		<array>
+			<string>UnitDestroyedTrigger</string>
+			<int>177</int>
+			<vec3>160 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<string>wave 4 falls</string>
+			<dict>
+				<array name="#Units">
+					<int>167</int>
+					<string>AllSpawned</string>
+					<int>168</int>
+					<string>AllSpawned</string>
+					<int>169</int>
+					<string>AllSpawned</string>
+					<int>170</int>
+					<string>AllSpawned</string>
+					<int>171</int>
+					<string>AllSpawned</string>
+					<int>172</int>
+					<string>AllSpawned</string>
+					<int>173</int>
+					<string>AllSpawned</string>
+					<int>174</int>
+					<string>AllSpawned</string>
+					<int>175</int>
+					<string>AllSpawned</string>
+					<int>176</int>
+					<string>AllSpawned</string>
+				</array>
+			</dict>
+			<array>
+				<int>178</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>ChangeVariables</string>
+			<int>178</int>
+			<vec3>192 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">3</int>
+				<int name="Value">1</int>
+				<array name="Variables">
+					<int>119</int>
+				</array>
+			</dict>
+			<array>
+				<int>179</int>
+				<int>0</int>
+			</array>
+		</array>
+		<array>
+			<string>CheckVariables</string>
+			<int>179</int>
+			<vec3>224 208 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="Function">1</int>
+				<int name="Value">0</int>
+				<array name="Variable">
+					<int>119</int>
+				</array>
+				<array name="OnTrue">
+					<int>120</int>
+				</array>
 			</dict>
 		</array>
 		<array>
 			<string>WaypointRemove</string>
-			<int>119</int>
+			<int>180</int>
 			<vec3>512 480 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -523,7 +1454,7 @@
 		</array>
 		<array>
 			<string>UnitDestroyedTrigger</string>
-			<int>120</int>
+			<int>181</int>
 			<vec3>384 208 0</vec3>
 			<bool>t</bool>
 			<int>1</int>
@@ -536,23 +1467,36 @@
 				</array>
 			</dict>
 			<array>
-				<int>121</int>
+				<int>182</int>
 				<int>0</int>
-				<int>122</int>
+			</array>
+		</array>
+		<array>
+			<string>ScriptLink</string>
+			<int>182</int>
+			<vec3>384 240 0</vec3>
+			<bool>t</bool>
+			<int>1</int>
+			<bool>f</bool>
+			<string>won</string>
+			<array>
+				<int>183</int>
 				<int>0</int>
-				<int>125</int>
+				<int>184</int>
+				<int>0</int>
+				<int>187</int>
 				<int>1500</int>
-				<int>126</int>
+				<int>188</int>
 				<int>1500</int>
-				<int>127</int>
+				<int>189</int>
 				<int>2000</int>
-				<int>128</int>
+				<int>190</int>
 				<int>1500</int>
 			</array>
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>121</int>
+			<int>183</int>
 			<vec3>416 208 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -564,7 +1508,7 @@
 		</array>
 		<array>
 			<string>SetFlag</string>
-			<int>122</int>
+			<int>184</int>
 			<vec3>480 208 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -577,7 +1521,7 @@
 		</array>
 		<array>
 			<string>AllPlayersLevelExit</string>
-			<int>124</int>
+			<int>186</int>
 			<vec3>368 432 0</vec3>
 			<bool>f</bool>
 			<int>-1</int>
@@ -585,7 +1529,7 @@
 			<string>To town</string>
 			<dict>
 				<array name="Areas">
-					<int>123</int>
+					<int>185</int>
 				</array>
 				<string name="Level">levels/hw2cg_probe_bosses/archibald.lvl</string>
 				<string name="StartID">from_floor</string>
@@ -594,7 +1538,7 @@
 		</array>
 		<array>
 			<string>SpawnUnit</string>
-			<int>125</int>
+			<int>187</int>
 			<vec3>320 384 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -607,7 +1551,7 @@
 		</array>
 		<array>
 			<string>ToggleScripts</string>
-			<int>126</int>
+			<int>188</int>
 			<vec3>416 432 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -615,13 +1559,13 @@
 			<dict>
 				<int name="State">1</int>
 				<array name="Scripts">
-					<int>124</int>
+					<int>186</int>
 				</array>
 			</dict>
 		</array>
 		<array>
 			<string>ShowFloatingText</string>
-			<int>127</int>
+			<int>189</int>
 			<vec3>320 360 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -633,7 +1577,7 @@
 		</array>
 		<array>
 			<string>WaypointAdd</string>
-			<int>128</int>
+			<int>190</int>
 			<vec3>320 384 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -646,7 +1590,7 @@
 		</array>
 		<array>
 			<string>GameEventTrigger</string>
-			<int>129</int>
+			<int>191</int>
 			<vec3>128 672 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -656,13 +1600,13 @@
 				<int name="Event">10</int>
 			</dict>
 			<array>
-				<int>130</int>
+				<int>192</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>GiveExperience</string>
-			<int>130</int>
+			<int>192</int>
 			<vec3>160 672 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -673,45 +1617,47 @@
 		</array>
 		<array>
 			<string>UseTrigger</string>
-			<int>133</int>
+			<int>195</int>
 			<vec3>224 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
-			<string>test kit: immortal</string>
+			<string>test kit: invulnerable</string>
 			<dict>
 				<array name="Areas">
-					<int>132</int>
+					<int>194</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
 			<array>
-				<int>134</int>
+				<int>196</int>
 				<int>0</int>
-				<int>135</int>
+				<int>197</int>
 				<int>0</int>
-				<int>136</int>
+				<int>198</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
-			<string>ToggleImmortality</string>
-			<int>134</int>
+			<string>DamageUnits</string>
+			<int>196</int>
 			<vec3>256 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
 			<dict>
-				<int name="State">1</int>
 				<array name="#Units">
-					<int>133</int>
+					<int>195</int>
 					<string>User</string>
 				</array>
+				<int name="Damage">0</int>
+				<string name="Buff">tweak/hw2cg_probe_bosses_testkit.sval:invulnerable</string>
+				<bool name="CanKill">f</bool>
 			</dict>
 		</array>
 		<array>
 			<string>PotionRefill</string>
-			<int>135</int>
+			<int>197</int>
 			<vec3>288 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -719,26 +1665,26 @@
 			<dict>
 				<int name="State">1</int>
 				<array name="#PlayerTarget">
-					<int>133</int>
+					<int>195</int>
 					<string>User</string>
 				</array>
 			</dict>
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>136</int>
+			<int>198</int>
 			<vec3>320 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
 			<dict>
 				<string name="Title">Blessed</string>
-				<string name="Text">Immortal, potions full.</string>
+				<string name="Text">Invulnerable 30 min, potions full.</string>
 			</dict>
 		</array>
 		<array>
 			<string>UseTrigger</string>
-			<int>139</int>
+			<int>201</int>
 			<vec3>480 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -746,18 +1692,22 @@
 			<string>debug: kill the boss</string>
 			<dict>
 				<array name="Areas">
-					<int>138</int>
+					<int>200</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
 			<array>
-				<int>140</int>
+				<int>202</int>
+				<int>0</int>
+				<int>120</int>
+				<int>0</int>
+				<int>203</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>DamageUnits</string>
-			<int>140</int>
+			<int>202</int>
 			<vec3>512 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -771,6 +1721,79 @@
 				<int name="PureDamage">1000000</int>
 				<bool name="CanKill">t</bool>
 				<bool name="TrueStrike">t</bool>
+			</dict>
+		</array>
+		<array>
+			<string>DestroyUnitsFadeout</string>
+			<int>203</int>
+			<vec3>544 640 0</vec3>
+			<bool>t</bool>
+			<int>-1</int>
+			<bool>f</bool>
+			<dict>
+				<int name="FadeTime">500</int>
+				<array name="#Units">
+					<int>129</int>
+					<string>AllSpawned</string>
+					<int>130</int>
+					<string>AllSpawned</string>
+					<int>131</int>
+					<string>AllSpawned</string>
+					<int>132</int>
+					<string>AllSpawned</string>
+					<int>133</int>
+					<string>AllSpawned</string>
+					<int>134</int>
+					<string>AllSpawned</string>
+					<int>141</int>
+					<string>AllSpawned</string>
+					<int>142</int>
+					<string>AllSpawned</string>
+					<int>143</int>
+					<string>AllSpawned</string>
+					<int>144</int>
+					<string>AllSpawned</string>
+					<int>145</int>
+					<string>AllSpawned</string>
+					<int>146</int>
+					<string>AllSpawned</string>
+					<int>153</int>
+					<string>AllSpawned</string>
+					<int>154</int>
+					<string>AllSpawned</string>
+					<int>155</int>
+					<string>AllSpawned</string>
+					<int>156</int>
+					<string>AllSpawned</string>
+					<int>157</int>
+					<string>AllSpawned</string>
+					<int>158</int>
+					<string>AllSpawned</string>
+					<int>159</int>
+					<string>AllSpawned</string>
+					<int>160</int>
+					<string>AllSpawned</string>
+					<int>167</int>
+					<string>AllSpawned</string>
+					<int>168</int>
+					<string>AllSpawned</string>
+					<int>169</int>
+					<string>AllSpawned</string>
+					<int>170</int>
+					<string>AllSpawned</string>
+					<int>171</int>
+					<string>AllSpawned</string>
+					<int>172</int>
+					<string>AllSpawned</string>
+					<int>173</int>
+					<string>AllSpawned</string>
+					<int>174</int>
+					<string>AllSpawned</string>
+					<int>175</int>
+					<string>AllSpawned</string>
+					<int>176</int>
+					<string>AllSpawned</string>
+				</array>
 			</dict>
 		</array>
 	</array>

@@ -76,7 +76,7 @@ Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reas
 ```
 
   Only `sinkage`, `judge` and `judge_naked` portraits exist (`A/gui/bossbar/portraits.sval`). Leave `Portrait` out for other bosses. Related nodes: `RemoveBossBar`, `SetBossBarVisibility`, `SetBossBarPortrait`.
-- **Built-in boss bars** [VERIFIED]: stock boss units carry their own `bossbar` dict (`id`, `style`, `start-hidden`, `sort-order`, `portrait`), e.g. `boss_shock_widow.unit` line 27. `CompositeActorBehavior.LoadParams` adds it when the unit loads, so **`CreateBossBar` is only needed for non-boss units** (mini-bosses).
+- **Built-in boss bars** [VERIFIED]: stock boss units carry their own `bossbar` dict (`id`, `style`, `start-hidden`, `sort-order`, `portrait`), e.g. `boss_shock_widow.unit` line 27. `CompositeActorBehavior.LoadParams` adds it when the unit loads, so **`CreateBossBar` is only needed for non-boss units** (mini-bosses), **and for Judge Supreme and Archibald**, whose units have no `bossbar` block: Judge's arena raises `CreateBossBar{Portrait gui/bossbar/portraits.sval:judge, SortOrder -1, Style gui/bossbar/default_boss_bar.gui, #Actors}` [VERIFIED; IN-GAME: B5 showed no health without it].
 - **Engine bug: bar lost on reload** [IN-GAME 2026-11-26, E2]. The bar is added only if the HUD already exists. The devs' own comment says: *"If the actor loads before the HUD exists then we won't add the bar."* A boss that is still alive when its level reloads (after a death) comes back without a bar. **Rule for generated arenas:**
   - spawn the boss by script when the fight starts (`AreaTrigger` on entering the arena → `SpawnUnit`);
   - enter the arena through an exit with `ResetLevel = true`;

@@ -1,9 +1,10 @@
 import { Hw2Level, P } from '../hw2/model'
 import type { Hw2Script } from '../hw2/model'
-import type { BossEventSpawn } from '../catalog/bosses'
+import type { BossEventSpawn, BossSetup } from '../catalog/bosses'
 import type { FloorTheme } from '../catalog/themes'
 import type { ExitTarget } from './caveFloor'
-import { EVENT_CREATED_CHARACTER, FLAG_RUN, QUEST_FINISHED, TOGGLE_ENABLE, WAYPOINT_FORWARD, addGuidance, addLight, paintWalledArea, px } from './common'
+import { CHANGE_SET, CHANGE_SUBTRACT, COMPARE_EQUAL, EVENT_CREATED_CHARACTER, FLAG_LEVEL, FLAG_RUN, QUEST_FINISHED, TOGGLE_ENABLE, WAYPOINT_FORWARD, addGuidance, addLight, paintWalledArea, px } from './common'
+import type { Point } from './common'
 
 /** total XP for level 50 (PlayerRecord.as: 1000 · L², cumulative), as the P2 probe gave */
 const LEVEL_50_XP = 2401000
@@ -29,7 +30,7 @@ export const FROM_ACT_FLOOR = 'from_floor'
 
 export interface BossArenaSpec {
   theme: FloorTheme
-  boss: { unit: string; name: string; events?: readonly BossEventSpawn[] }
+  boss: { unit: string; name: string; events?: readonly BossEventSpawn[]; setup?: BossSetup }
   /** quest the kill finishes (it also has a kill mission; this makes sure); none in probes */
   quest?: string
   victoryFlag: string
@@ -48,10 +49,12 @@ export interface BossArenaSpec {
   debugKill?: boolean
   /**
    * testing aid for start-level arenas (the boss probe): level 50 when a
-   * character is created (GiveExperience, P2), and a statue that makes its
-   * user immortal and refills their potions (ToggleImmortality, PotionRefill)
+   * character is created (GiveExperience, P2), and a statue that gives its
+   * user `buff` (a long damage-taken ×0 buff the scenario ships: see
+   * renderTestKitBuffs) and refills their potions. Not ToggleImmortality:
+   * `Actor.SetImmortal` does nothing on players, only enemies implement it (B5).
    */
-  testKit?: boolean
+  testKit?: { buff: string }
 }
 
 const W = 40
@@ -64,6 +67,155 @@ const ARRIVE_AT = { x: px(W / 2), y: px(H - 5) }
 const FIGHT_LINE_Y = px(H - 14)
 const END_POPUP_DELAY_MS = 4000
 const HOLES_DELAY_MS = 1500
+
+const LEGION_DELAY_MS = 1500
+const LEGION_WAVE_GAP_MS = 2500
+
+/**
+ * Archibald's legion, cut down from his arena (`_boss_archibald_repeat.lvl`: 128 soldiers
+ * in formations, spawned by timers, a kill counter, then `archibald_yield`). He can't
+ * yield here: his yield state (and his soldiers') checks for the official level paths.
+ * So waves of his soldiers come in turn, one `Variable` counting each wave down
+ * (`UnitDestroyedTrigger` fires per unit), and when the last wave falls he fades out and
+ * the victory runs. Without formation markers his soldiers leave their ARCHIBALD start
+ * state after 2 s and fight as plain empire troops.
+ */
+function addLegion(
+  lvl: Hw2Level,
+  stepIn: Hw2Script,
+  commander: Hw2Script,
+  waves: NonNullable<BossSetup['legion']>,
+  delayMs: number
+): { end: Hw2Script; spawners: Hw2Script[] } {
+  const x0 = px(4)
+  const left = lvl.addScript('Variable', x0, px(2), [P.int('Value', 0)], { label: 'legion left' })
+  const end = lvl.addScript('ScriptLink', x0 + 32, px(2), [], { triggerTimes: 1, label: 'legion beaten' })
+  const yieldText = lvl.addScript('AnnounceText', x0 + 64, px(2), [P.str('Title', 'The legion is broken'), P.str('Text', 'Their commander yields.')])
+  const fade = lvl.addScript('DestroyUnitsFadeout', x0 + 96, px(2), [P.int('FadeTime', 2000), P.sources('#Units', [[commander.id, 'AllSpawned']])])
+  lvl.link(end, yieldText)
+  lvl.link(end, fade)
+
+  const spawners: Hw2Script[] = []
+  const starts = waves.map((_, w) => lvl.addScript('ScriptLink', x0, px(4 + w * 3), [], { triggerTimes: 1, label: `wave ${w + 1}` }))
+  waves.forEach((wave, w) => {
+    const y = px(4 + w * 3)
+    const start = starts[w]
+    const total = wave.reduce((n, g) => n + g.count, 0)
+    const set = lvl.addScript('ChangeVariables', x0 + 32, y, [P.int('Function', CHANGE_SET), P.int('Value', total), P.ids('Variables', [left.id])])
+    const told = lvl.addScript('AnnounceText', x0 + 64, y, [P.str('Title', `Wave ${w + 1} of ${waves.length}`), P.str('Text', w === waves.length - 1 ? 'The last of the legion!' : 'The legion advances.')])
+    lvl.link(start, set)
+    lvl.link(start, told)
+    // in rows across the hall, between the commander and the party
+    const units = wave.flatMap((g) => Array.from({ length: g.count }, () => g.unit))
+    const perRow = 6
+    const mine = units.map((unit, i) => {
+      const row = Math.floor(i / perRow)
+      const inRow = Math.min(perRow, units.length - row * perRow)
+      const col = i % perRow
+      const x = px(W / 2) + Math.round((col - (inRow - 1) / 2) * 56)
+      const s = lvl.addScript('SpawnUnit', x, px(16) + row * 40, [P.str('UnitType', unit)])
+      lvl.link(start, s, 100 + 60 * i)
+      return s
+    })
+    spawners.push(...mine)
+    const fell = lvl.addScript('UnitDestroyedTrigger', x0 + 96, y, [P.sources('#Units', mine.map((s) => [s.id, 'AllSpawned']))], { label: `wave ${w + 1} falls` })
+    const down = lvl.addScript('ChangeVariables', x0 + 128, y, [P.int('Function', CHANGE_SUBTRACT), P.int('Value', 1), P.ids('Variables', [left.id])])
+    // a breath before the next wave; none before the end
+    let next = end
+    if (w + 1 < waves.length) {
+      next = lvl.addScript('ScriptLink', x0 + 192, y, [], { label: 'breather' })
+      lvl.link(next, starts[w + 1], LEGION_WAVE_GAP_MS)
+    }
+    const check = lvl.addScript('CheckVariables', x0 + 160, y, [P.int('Function', COMPARE_EQUAL), P.int('Value', 0), P.ids('Variable', [left.id]), P.ids('OnTrue', [next.id])])
+    lvl.link(fell, down)
+    lvl.link(down, check)
+  })
+  lvl.link(stepIn, starts[0], delayMs)
+  return { end, spawners }
+}
+
+/** Doombringer's perch: against the west wall (his body is a circle of radius 48), facing in */
+const PERCH_WEST = { x: px(4) + 8, y: px(18) }
+
+/** the scenario file the test kit's buff lives in, and its name there */
+export const TEST_KIT_BUFF = 'invulnerable'
+export function testKitBuffPath(file: string): string {
+  return `${file}:${TEST_KIT_BUFF}`
+}
+
+/**
+ * The test kit's buff file: the shape of the stock `potion_archibald` buff
+ * (`tweak/buffs/buffs_potions.sval`: damage taken ×0, the barrier effect, a HUD
+ * icon) lasting 30 minutes instead of 3 seconds. `LoadActorBuff` reads any
+ * `path:name` SValue resource (ActorBuff.as), as Judge's arena loads one from
+ * `actors/…`.
+ */
+export function renderTestKitBuffs(): string {
+  return [
+    '<svals>',
+    `\t<dict name="${TEST_KIT_BUFF}">`,
+    '\t\t<int name="duration">1800000</int>',
+    '\t\t<bool name="debuff">false</bool>',
+    '\t\t<array name="hud">',
+    '\t\t\t<string>gui/icons.png</string>',
+    '\t\t\t<int>100</int><vec4>220 66 14 14</vec4>',
+    '\t\t</array>',
+    '\t\t<string name="fx">effects/player/invulnerable_barrier.effect</string>',
+    '\t\t<dict name="modifier">',
+    '\t\t\t<string name="class">Modifiers::Armor</string>',
+    '\t\t\t<float name="dmg-taken-mul">0</float>',
+    '\t\t</dict>',
+    '\t</dict>',
+    '</svals>',
+    ''
+  ].join('\n')
+}
+
+/**
+ * A loop of `PathNode`s with `comment`, for a boss whose `PatrolMovement`
+ * walks its arena's nodes (Malgar: 28 `malgar_wp` in `_boss_malgar_repeat.lvl`).
+ * Twelve on an ellipse around the middle of the hall, each pointing on.
+ */
+function addPatrolLoop(lvl: Hw2Level, comment: string): void {
+  const centre = { x: px(W / 2), y: px(18) }
+  const nodes = Array.from({ length: 12 }, (_, i) => {
+    const a = (2 * Math.PI * i) / 12
+    return lvl.addScript('PathNode', Math.round(centre.x + 200 * Math.cos(a)), Math.round(centre.y + 140 * Math.sin(a)), [], { label: comment })
+  })
+  nodes.forEach((n, i) => n.params.push(P.ids('NextNode', [nodes[(i + 1) % nodes.length].id])))
+}
+
+/**
+ * Doombringer, as his arena (`_boss_doombringer_repeat.lvl`) runs him, cut to one perch:
+ * - `doombringer_introduced` ends his intro (immortal, flying high on `flying_high_wp`),
+ *   and `west_side` perches him facing east: every attack of his fires into an arc facing in;
+ * - his take-off skills raise `event_take_flight` and force `state_flying_transition`
+ *   (immortal, flying to `flying_transition_wp`): answered with the flag `flying`;
+ * - arriving, he raises `flying_transition` (ranged 500): answered with `landing`, so
+ *   `state_landing` flies him to `landing_wp`, on his perch, where his landing skill fires;
+ * - it raises `event_landed` and sets `state_west`: both flags cleared.
+ * His arena's high and low flights, bombs and side swaps are left out.
+ */
+function addPerch(lvl: Hw2Level, stepIn: Hw2Script, perch: Point): void {
+  const flag = (x: number, y: number, name: string, on: boolean): Hw2Script =>
+    lvl.addScript('SetFlag', x, y, [P.str('Flag', name), P.int('State', on ? FLAG_LEVEL : 0)], { label: `${name} ${on ? 'on' : 'off'}` })
+  const intro = flag(perch.x, perch.y - 96, 'doombringer_introduced', true)
+  const side = flag(perch.x + 32, perch.y - 96, 'west_side', true)
+  lvl.link(stepIn, intro)
+  lvl.link(stepIn, side)
+
+  const up = { x: perch.x + px(6), y: perch.y - px(9) }
+  lvl.addScript('PathNode', up.x, up.y, [], { label: 'flying_transition_wp' })
+  lvl.addScript('PathNode', perch.x, perch.y, [], { label: 'landing_wp' })
+
+  const on = (x: number, y: number, event: string, then: Hw2Script[]): void => {
+    const heard = lvl.addScript('GlobalEventTrigger', x, y, [P.str('EventName', event)], { label: event })
+    for (const s of then) lvl.link(heard, s)
+  }
+  on(perch.x + 64, perch.y + 64, 'event_take_flight', [flag(perch.x + 96, perch.y + 64, 'flying', true)])
+  on(up.x, up.y + 32, 'flying_transition', [flag(up.x + 32, up.y + 32, 'landing', true)])
+  on(perch.x + 64, perch.y + 128, 'event_landed', [flag(perch.x + 96, perch.y + 128, 'flying', false), flag(perch.x + 128, perch.y + 128, 'landing', false)])
+}
 
 export function arenaSize(): { width: number; height: number } {
   return { width: W, height: H }
@@ -96,10 +248,34 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     triggerTimes: 1,
     label: 'fight starts'
   })
-  const spawn = lvl.addScript('SpawnUnit', BOSS_AT.x, BOSS_AT.y, [P.str('UnitType', spec.boss.unit)], { label: spec.boss.name })
+  const setup = spec.boss.setup ?? {}
+  const bossAt = setup.perch === 'west' ? PERCH_WEST : BOSS_AT
+  // flags first: a boss picks its opening state as it spawns
+  const spawnDelay = setup.perch !== undefined ? 100 : 0
+  const spawn = lvl.addScript('SpawnUnit', bossAt.x, bossAt.y, [P.str('UnitType', spec.boss.unit)], { label: spec.boss.name })
   const fightText = lvl.addScript('AnnounceText', BOSS_AT.x + 32, BOSS_AT.y, [P.str('Title', spec.fight.title), P.str('Text', spec.fight.text)])
-  lvl.link(stepIn, spawn)
+  if (setup.perch === 'west') addPerch(lvl, stepIn, bossAt)
+  lvl.link(stepIn, spawn, spawnDelay)
   lvl.link(stepIn, fightText)
+  if (setup.bar !== undefined) {
+    const bar = lvl.addScript('CreateBossBar', BOSS_AT.x - 32, BOSS_AT.y, [
+      P.str('Portrait', setup.bar),
+      P.int('SortOrder', -1),
+      P.str('Style', 'gui/bossbar/default_boss_bar.gui'),
+      P.sources('#Actors', [[spawn.id, 'LastSpawned']])
+    ])
+    lvl.link(stepIn, bar, spawnDelay + 100)
+  }
+  // sent twice, as the AE port does: a second one is harmless (Blight's only re-arms a skill)
+  for (const ev of setup.events ?? []) {
+    const send = lvl.addScript('GlobalEventRanged', bossAt.x, bossAt.y + 16, [P.str('EventName', ev.event), P.bool('AlertUnits', true), P.int('Radius', ev.radius)], {
+      label: ev.event
+    })
+    lvl.link(stepIn, send, spawnDelay + 1000)
+    lvl.link(stepIn, send, spawnDelay + 3000)
+  }
+  if (setup.patrol !== undefined) addPatrolLoop(lvl, setup.patrol)
+  const legion = setup.legion !== undefined ? addLegion(lvl, stepIn, spawn, setup.legion, spawnDelay + LEGION_DELAY_MS) : null
   if (waypoint !== null) {
     const drop = lvl.addScript('WaypointRemove', px(W / 2) + 192, FIGHT_LINE_Y, [P.ids('AddScripts', [waypoint.id])])
     lvl.link(stepIn, drop)
@@ -125,14 +301,18 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     triggerTimes: 1,
     label: 'boss dead'
   })
+  // the victory, once: from the boss's death, or the end of its legion
+  const won = lvl.addScript('ScriptLink', BOSS_AT.x + 64, BOSS_AT.y + 32, [], { triggerTimes: 1, label: 'won' })
+  lvl.link(dead, won)
+  if (legion !== null) lvl.link(legion.end, won)
   const win = lvl.addScript('AnnounceText', BOSS_AT.x + 96, BOSS_AT.y, [P.str('Title', spec.victory.title), P.str('Text', spec.victory.text)])
-  lvl.link(dead, win)
+  lvl.link(won, win)
   if (spec.quest !== undefined) {
     const finish = lvl.addScript('SetQuest', BOSS_AT.x + 128, BOSS_AT.y, [P.str('QuestID', spec.quest), P.int('State', QUEST_FINISHED), P.bool('ForceSet', true)])
-    lvl.link(dead, finish)
+    lvl.link(won, finish)
   }
   const flag = lvl.addScript('SetFlag', BOSS_AT.x + 160, BOSS_AT.y, [P.str('Flag', spec.victoryFlag), P.int('State', FLAG_RUN)], { label: spec.victoryFlag })
-  lvl.link(dead, flag)
+  lvl.link(won, flag)
 
   // the holes: spawned and enabled only once the boss is dead
   const openHole = (at: { x: number; y: number }, target: ExitTarget, resetLevel: boolean, label: string): Hw2Script => {
@@ -143,9 +323,9 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     const hole = lvl.addScript('SpawnUnit', at.x, at.y, [P.str('UnitType', 'doodads/generic/exit_hole.unit'), P.str('SceneName', 'hole_rope')], { label })
     const enable = lvl.addScript('ToggleScripts', at.x + 96, at.y + 48, [P.int('State', TOGGLE_ENABLE), P.ids('Scripts', [exit.id])])
     const hint = lvl.addScript('ShowFloatingText', at.x, at.y - 24, [P.str('Text', label), P.int('FloatingType', 10)])
-    lvl.link(dead, hole, HOLES_DELAY_MS)
-    lvl.link(dead, enable, HOLES_DELAY_MS)
-    lvl.link(dead, hint, HOLES_DELAY_MS + 500)
+    lvl.link(won, hole, HOLES_DELAY_MS)
+    lvl.link(won, enable, HOLES_DELAY_MS)
+    lvl.link(won, hint, HOLES_DELAY_MS + 500)
     return exit
   }
   const homeAt = spec.onward === undefined ? { x: px(W / 2), y: HOME_AT.y } : HOME_AT
@@ -155,25 +335,31 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
   const mark = lvl.addScript('WaypointAdd', markAt.x, markAt.y, [P.str('Sprite', WAYPOINT_FORWARD), P.bool('ShowDistance', true)], {
     label: 'way on'
   })
-  lvl.link(dead, mark, HOLES_DELAY_MS)
+  lvl.link(won, mark, HOLES_DELAY_MS)
   if (spec.final) {
     const popup = lvl.addScript('OpenPopupWindow', BOSS_AT.x + 192, BOSS_AT.y, [P.str('Filename', 'gui/slideshow/popup_end.gui'), P.str('Class', 'EndPopupWindow')], {
       label: 'end popup'
     })
-    lvl.link(dead, popup, END_POPUP_DELAY_MS)
+    lvl.link(won, popup, END_POPUP_DELAY_MS)
   }
 
-  if (spec.testKit === true) {
+  if (spec.testKit !== undefined) {
     const created = lvl.addScript('GameEventTrigger', ARRIVE_AT.x - 192, ARRIVE_AT.y + 48, [P.int('Event', EVENT_CREATED_CHARACTER)], { label: 'test kit: level 50' })
     const xp = lvl.addScript('GiveExperience', ARRIVE_AT.x - 160, ARRIVE_AT.y + 48, [P.int('Amount', LEVEL_50_XP)])
     lvl.link(created, xp)
     const at = { x: ARRIVE_AT.x - px(8), y: ARRIVE_AT.y - px(2) }
     lvl.addUnit('doodads/generic/statue_armor.unit', at.x, at.y)
     const sensor = lvl.addCircleSensor(at.x, at.y + 16, 32)
-    const use = lvl.addScript('UseTrigger', at.x + 32, at.y + 48, [P.ids('Areas', [sensor.id]), P.int('Icon', 1)], { label: 'test kit: immortal' })
-    const immortal = lvl.addScript('ToggleImmortality', at.x + 64, at.y + 48, [P.int('State', TOGGLE_ENABLE), P.target('#Units', use.id, 'User')])
+    const use = lvl.addScript('UseTrigger', at.x + 32, at.y + 48, [P.ids('Areas', [sensor.id]), P.int('Icon', 1)], { label: 'test kit: invulnerable' })
+    // DamageUnits with no damage only applies its Buff (DamageUnits.as ApplyDamage)
+    const immortal = lvl.addScript('DamageUnits', at.x + 64, at.y + 48, [
+      P.target('#Units', use.id, 'User'),
+      P.int('Damage', 0),
+      P.str('Buff', spec.testKit.buff),
+      P.bool('CanKill', false)
+    ])
     const refill = lvl.addScript('PotionRefill', at.x + 96, at.y + 48, [P.int('State', 1), P.target('#PlayerTarget', use.id, 'User')])
-    const told = lvl.addScript('AnnounceText', at.x + 128, at.y + 48, [P.str('Title', 'Blessed'), P.str('Text', 'Immortal, potions full.')])
+    const told = lvl.addScript('AnnounceText', at.x + 128, at.y + 48, [P.str('Title', 'Blessed'), P.str('Text', 'Invulnerable 30 min, potions full.')])
     lvl.link(use, immortal)
     lvl.link(use, refill)
     lvl.link(use, told)
@@ -192,6 +378,12 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
       P.bool('TrueStrike', true)
     ])
     lvl.link(use, kill)
+    // an immortal commander (Archibald) can't be killed: the statue ends his legion instead
+    if (legion !== null) {
+      lvl.link(use, legion.end)
+      const rout = lvl.addScript('DestroyUnitsFadeout', at.x + 96, at.y + 48, [P.int('FadeTime', 500), P.sources('#Units', legion.spawners.map((s) => [s.id, 'AllSpawned']))])
+      lvl.link(use, rout)
+    }
   }
 
   for (const [x, y] of [

@@ -297,7 +297,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         onward: onward ?? undefined,
         final,
         announce: { title: `${a.boss.name}'s Lair`, text: `Step forward to face ${a.boss.called}.` },
-        fight: { title: a.boss.name, text: `Slay ${a.boss.called}!` },
+        fight: { title: a.boss.name, text: a.boss.setup?.legion !== undefined ? `Break ${a.boss.called}'s legion!` : `Slay ${a.boss.called}!` },
         victory: final
           ? { title: 'Victory!', text: `${capitalize(a.boss.called)} is slain. You won!` }
           : { title: `Act ${a.number} cleared`, text: `Onward to ${nextAct!.name}.` },

@@ -61,7 +61,7 @@ There are about 217 node classes under `A/scripts/WorldScript/`, and class names
 | `SpawnPrefab{Prefab, Jitter, Delay}`, `PrefabPicker` / `PickedPrefab`, `SpawnPrefabAsLoot` | — |
 | `PlaceEnemies{Race, Radius}`, `PlaceEnemiesByType`, `EnemyPlacement{Type}` | The random-cave enemy system |
 | `DamageUnits` | `Units`, `Damage=1000`, `FireDamage`, `IceDamage`, `LightningDamage`, `PoisonDamage`, `PureDamage`, `Buff`, `CanKill=true`, `TrueStrike` |
-| `DestroyUnits`, `DestroyUnitsRange`, `HideUnit*`, `MoveUnitTo`, `SetUnitScene{State}`, `ToggleCollision`, `ToggleImmortality`, `HealUnits`, `FreezeActors` | — |
+| `DestroyUnits`, `DestroyUnitsRange`, `HideUnit*`, `MoveUnitTo`, `SetUnitScene{State}`, `ToggleCollision`, `ToggleImmortality`, `HealUnits`, `FreezeActors` | `ToggleImmortality` does nothing on players: `Actor.SetImmortal` is empty, only `CompositeActorBehavior` (enemies) implements it [VERIFIED; IN-GAME B5]. For a player, `DamageUnits{Damage 0, Buff path:name}` applies a buff with no damage (`DamageUnits.as`). |
 
 ## Rewards and loot
 

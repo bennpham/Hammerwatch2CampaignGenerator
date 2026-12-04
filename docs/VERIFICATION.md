@@ -103,7 +103,7 @@ Checked on the first M2 campaign. See DESIGN.md, Checkpoint spacing.
 
 ## B: probe 5, `hw2cg_probe_bosses` (the boss ladder)
 
-Each start level is one stock boss in a bare generated arena, the same builder the campaign uses: `npm run probe:bosses`, then `node probes/install.mjs hw2cg_probe_bosses`. No persistence, so make a fresh character. The Shock Widow (E1) is the control. **Test kit:** a new character becomes level 50 on creation (P2), and the armour statue left of the arrival point makes you immortal and refills potions (`ToggleImmortality` on the user: ASSUMED, so note whether it holds). For each boss: step past the middle so it spawns, watch it fight for a bit, then use the angel statue right of the arrival point to kill it.
+Each start level is one stock boss in a bare generated arena, the same builder the campaign uses: `npm run probe:bosses`, then `node probes/install.mjs hw2cg_probe_bosses`. No persistence, so make a fresh character. The Shock Widow (E1) is the control. **Test kit:** a new character becomes level 50 on creation (P2), and the armour statue left of the arrival point makes you invulnerable for 30 minutes and refills potions. The first kit used `ToggleImmortality`, which did nothing (B5): `Actor.SetImmortal` is empty for players, only enemies implement it. Now `DamageUnits{Damage 0, Buff}` gives you a buff the probe ships in `tweak/hw2cg_probe_bosses_testkit.sval`, the stock `potion_archibald` shape (damage taken ×0, the barrier effect) lasting 30 minutes (row B9). For each boss: step past the middle so it spawns, watch it fight for a bit, then use the angel statue right of the arrival point to kill it.
 
 **Expected for every row:** it spawns, moves and uses its attacks, has a boss bar, the statue kills it, "<boss> defeated" shows, and a hole appears. Note anything odd: it stands still, can't be damaged, waits for an arena event, or is missing its adds. A ❌ marks the boss `broken` in `catalog/bosses.ts`, and the ladder skips it.
 
@@ -112,11 +112,19 @@ Each start level is one stock boss in a bare generated arena, the same builder t
 | B1 | Commodore Sinkage (1,200 HP) | Spawns him directly; answers his `summon_reinforcements` with six raiders (the generated arena does too); ship cannons | ✅ - his 6 raiders come. THey just surround me and can't take damage but I suppose its what they do. I don't see any cannons as we got no cannons but does it matter? |
 | B2 | Barrington (6,000 HP) | Levers, an armchair intro, teleports | ✅ - he comes he fights and I kill him |
 | B3 | Dace Arden (15,000 HP) | Bells, ghost shooters, skeleton spawn points | ✅ |
-| B4 | Malgar (18,000 HP) | Duplicates, glyphs; he may be "defeated" by an event rather than killed | |
-| B5 | Judge Supreme (35,000 HP) | Laser pillars, a throne, moving units | |
-| B6 | Blight the Horrible (50,000 HP) | A Doombringer phase, meditation spheres, healing crystals | |
-| B7 | Doombringer (60,000 HP) | Lightning on buildings, death animations | |
-| B8 | Archibald Steelwill (100,000 HP) | Formations (sentries, shield wall, spear wall, warlocks), a scripted yield | |
+| B4 | Malgar (18,000 HP) | Duplicates, glyphs; he may be "defeated" by an event rather than killed | ⚠️ |
+| B5 | Judge Supreme (35,000 HP) | Laser pillars, a throne, moving units | ⚠️ I can fight him no problem. (Although I can't see his HP bar also the invulnerability option DID NOT work for testing) |
+| B6 | Blight the Horrible (50,000 HP) | A Doombringer phase, meditation spheres, healing crystals | ⚠️ Invincible can't be damage and nothing triggers |
+| B7 | Doombringer (60,000 HP) | Lightning on buildings, death animations | ⚠️ See sillohuette but doesn't come down for a fight so can't fight |
+| B8 | Archibald Steelwill (100,000 HP) | Formations (sentries, shield wall, spear wall, warlocks), a scripted yield | ❌ no trigger to fight or anything |
+| B9 | The test kit's armour statue (any boss) | — | Expected: "Blessed", a barrier effect and a buff icon; the boss's hits do no damage for 30 minutes | |
+
+**Fixes after the first pass (2026-12-04),** read from each boss's state machine and its `levels/boss_repeat/_boss_*_repeat.lvl`, with the AE generator's HW2 boss port as a guide (it hit the same stalls). Every 150–300 ms a boss takes the first state whose transitions pass, and a state with `state-charges 0` can be stayed in but not entered (`StateActorBehavior.as`). Replay B4–B7:
+- **B4 Malgar:** once you come within 160 px he drops into `state_patrol`, untargetable, walking his arena's `malgar_wp` path nodes. There were none, so he stood frozen. The arena now lays a loop of twelve. Expected: he vanishes, runs the loop, and reappears to strike.
+- **B5 Judge:** his unit has no `bossbar` block (the others do); his arena raises `CreateBossBar`. The arena now does too. Expected: a health bar.
+- **B6 Blight:** `state_start` is immortal until `event_intro` re-arms the skill that ends his meditation; his arena sends it. The arena now sends it 1 s and 3 s after he spawns. His later sphere ends by itself: only his arena sets the flag `event_sphere` that holds it. Expected: he stops meditating and fights, and can be hurt.
+- **B7 Doombringer:** `state_intro` (immortal, flying high) holds until the flag `doombringer_introduced`; every attack needs `west_side` or `east_side` (they fire into an arc facing in). He now spawns perched on the west wall with both flags set. Every 45–60 s he takes off: our arena answers with a short flight that lands him back on his perch (flags `flying`, `landing`; nodes `flying_transition_wp`, `landing_wp`). Expected: he fights from the west wall; stand east of him. Note whether he lands again after taking off.
+- **B8 Archibald (legion):** his fight is the soldier formations his arena spawns until he yields (196 script nodes), and his yield state checks for the official level paths, so he can't yield in ours. The arena now runs his legion: he stands immortal at the back, four waves of his soldiers attack (6, 6, 8, 10: footmen, defenders, sentries, warlocks), each wave counted down by a `Variable`, a few seconds' breather between waves. When the last falls: "The legion is broken", he fades out, and the victory runs. The angel statue ends the legion at once. Expected: the waves come in turn, his soldiers fight (not stand in formation), and the victory fires after wave 4.
 
 ## A: the M2 campaign
 

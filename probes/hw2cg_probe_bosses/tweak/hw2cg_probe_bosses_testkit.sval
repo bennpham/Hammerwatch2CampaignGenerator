@@ -1,0 +1,15 @@
+<svals>
+	<dict name="invulnerable">
+		<int name="duration">1800000</int>
+		<bool name="debuff">false</bool>
+		<array name="hud">
+			<string>gui/icons.png</string>
+			<int>100</int><vec4>220 66 14 14</vec4>
+		</array>
+		<string name="fx">effects/player/invulnerable_barrier.effect</string>
+		<dict name="modifier">
+			<string name="class">Modifiers::Armor</string>
+			<float name="dmg-taken-mul">0</float>
+		</dict>
+	</dict>
+</svals>

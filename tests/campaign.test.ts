@@ -5,6 +5,9 @@ import { checkScenario, exitTargets, levelStarts } from '../src/generator/check'
 import { readLevel } from '../src/generator/hw2/levelReader'
 import type { Hw2Level, Hw2Script } from '../src/generator/hw2/model'
 import { roomExits } from '../src/generator/catalog/randomCave'
+import { bossById } from '../src/generator/catalog/bosses'
+import { floorTheme } from '../src/generator/catalog/themes'
+import { buildBossArena, renderTestKitBuffs } from '../src/generator/levels/bossArena'
 
 function gen(params: Partial<CampaignParameters> = {}, seed = 42) {
   const r = generateCampaign({ ...DEFAULT_PARAMETERS, ...params }, seed)
@@ -154,6 +157,66 @@ describe('generateCampaign', () => {
     const off = gen({ acts: 2, floorsPerAct: 2, freshFloors: false })
     expect(resetsOf(lvl(off.files, 'act1_floor1'))).toBe(false)
     expect(resetsOf(lvl(off.files, 'act1_floor2'))).toBe(true)
+  })
+
+  it('gives each boss the part of its official arena it cannot fight without', () => {
+    const arena = (id: string): Hw2Level =>
+      buildBossArena({
+        theme: floorTheme('cave_light')!,
+        boss: bossById(id)!,
+        victoryFlag: 'v',
+        home: { level: 'levels/x/town.lvl', startId: 'back' },
+        final: false,
+        announce: { title: 't', text: 't' },
+        fight: { title: 't', text: 't' },
+        victory: { title: 't', text: 't' },
+        testKit: { buff: 'tweak/x_testkit.sval:invulnerable' }
+      })
+    const spawnOf = (l: Hw2Level): Hw2Script => l.scripts.find((s) => s.cls === 'SpawnUnit' && str(s, 'UnitType')!.includes('/bosses/'))!
+    // Judge: a boss bar on the spawned boss
+    const judge = arena('judge')
+    const bar = judge.scripts.find((s) => s.cls === 'CreateBossBar')!
+    expect(bar.params.find((p) => p.name === '#Actors')!.value).toEqual([[spawnOf(judge).id, 'LastSpawned']])
+    // Blight: event_intro, ranged, after the spawn
+    const intro = arena('blight').scripts.find((s) => s.cls === 'GlobalEventRanged')!
+    expect(str(intro, 'EventName')).toBe('event_intro')
+    // Malgar: a closed loop of malgar_wp nodes
+    const nodes = arena('malgar').scripts.filter((s) => s.cls === 'PathNode')
+    expect(nodes.length).toBe(12)
+    expect(nodes.every((n) => n.label === 'malgar_wp')).toBe(true)
+    const next = new Set(nodes.map((n) => (n.params.find((p) => p.name === 'NextNode')!.value as number[])[0]))
+    expect(next).toEqual(new Set(nodes.map((n) => n.id)))
+    // Doombringer: introduced and perched west before he spawns, landing node on the perch
+    const doom = arena('doombringer')
+    const flags = doom.scripts.filter((s) => s.cls === 'SetFlag').map((s) => str(s, 'Flag'))
+    expect(flags).toEqual(expect.arrayContaining(['doombringer_introduced', 'west_side', 'flying', 'landing']))
+    const landing = doom.scripts.find((s) => s.label === 'landing_wp')!
+    expect([landing.x, landing.y]).toEqual([spawnOf(doom).x, spawnOf(doom).y])
+    // Archibald: waves counted down, each start fired by the last wave's check, and the
+    // legion's end fades him out and wins (the debug statue ends it too)
+    const arch = arena('archibald')
+    const starts = arch.scripts.filter((s) => s.cls === 'ScriptLink' && /^wave \d$/.test(s.label ?? ''))
+    expect(starts.length).toBe(4)
+    const checks = arch.scripts.filter((s) => s.cls === 'CheckVariables')
+    expect(checks.length).toBe(4)
+    const byId = new Map(arch.scripts.map((s) => [s.id, s]))
+    const onTrue = (c: Hw2Script): Hw2Script => byId.get((c.params.find((p) => p.name === 'OnTrue')!.value as number[])[0])!
+    for (let w = 0; w < 3; w++) {
+      const gap = onTrue(checks[w])
+      expect(gap.connections.map((c) => c[0])).toEqual([starts[w + 1].id])
+    }
+    const end = onTrue(checks[3])
+    expect(end.label).toBe('legion beaten')
+    const won = arch.scripts.find((s) => s.label === 'won')!
+    expect(end.connections.map((c) => c[0])).toContain(won.id)
+    const spawnedSoldiers = arch.scripts.filter((s) => s.cls === 'SpawnUnit' && str(s, 'UnitType')!.includes('_archibald.unit'))
+    expect(spawnedSoldiers.length).toBe(30)
+    // nobody without a setup gets one
+    expect(arena('sinkage').scripts.some((s) => ['CreateBossBar', 'GlobalEventRanged', 'PathNode'].includes(s.cls))).toBe(false)
+    // the test kit buffs its user instead of ToggleImmortality, which players ignore
+    expect(judge.scripts.some((s) => s.cls === 'ToggleImmortality')).toBe(false)
+    expect(judge.scripts.find((s) => s.cls === 'DamageUnits' && str(s, 'Buff') !== undefined)).toBeDefined()
+    expect(renderTestKitBuffs()).toContain('<float name="dmg-taken-mul">0</float>')
   })
 
   it('raises the tier across the acts and climbs the boss ladder to the strongest', () => {

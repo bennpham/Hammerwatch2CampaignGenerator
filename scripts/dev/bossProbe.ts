@@ -1,7 +1,7 @@
 // Write the boss probe, probes/hw2cg_probe_bosses/: one start level per stock
 // boss, each a bare generated arena (the same builder as the campaign's) with
 // the debug kill statue, plus a test kit (level 50 on creation; a statue for
-// immortality and full potions). Rows B1–B8 in docs/VERIFICATION.md; the Shock Widow
+// a 30-minute invulnerability buff, shipped in tweak/<id>_testkit.sval, and full potions). Rows B1–B8 in docs/VERIFICATION.md; the Shock Widow
 // (E1) is the control.
 //   npm run probe:bosses        then   node probes/install.mjs hw2cg_probe_bosses
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -11,11 +11,12 @@ import { floorTheme } from '../../src/generator/catalog/themes'
 import { checkScenario } from '../../src/generator/check'
 import { renderLevel } from '../../src/generator/hw2/levelWriter'
 import { renderInfoXml } from '../../src/generator/hw2/scenario'
-import { FROM_ACT_FLOOR, buildBossArena } from '../../src/generator/levels/bossArena'
+import { FROM_ACT_FLOOR, buildBossArena, renderTestKitBuffs, testKitBuffPath } from '../../src/generator/levels/bossArena'
 
 const ID = 'hw2cg_probe_bosses'
 const OUT = join('probes', ID)
 const theme = floorTheme('cave_light')!
+const BUFFS = `tweak/${ID}_testkit.sval`
 
 const levels = BOSSES.map((b) => {
   const path = `levels/${ID}/${b.id}.lvl`
@@ -25,12 +26,15 @@ const levels = BOSSES.map((b) => {
     victoryFlag: `${ID}_${b.id}_dead`,
     home: { level: path, startId: FROM_ACT_FLOOR },
     final: false,
-    announce: { title: `${b.row}: ${b.name}`, text: 'Left statue: immortal. Right: kill it.' },
-    fight: { title: b.name, text: `${b.hp.toLocaleString('en-US')} HP. Watch how it fights.` },
+    announce: { title: `${b.row}: ${b.name}`, text: 'Left statue: invulnerable. Right: kill it.' },
+    fight: {
+      title: b.name,
+      text: b.setup?.legion !== undefined ? `Break his legion: ${b.setup.legion.length} waves.` : `${b.hp.toLocaleString('en-US')} HP. Watch how it fights.`
+    },
     victory: { title: `${b.name} defeated`, text: 'Next: a new game, another boss.' },
     defaultStart: true,
     debugKill: true,
-    testKit: true
+    testKit: { buff: testKitBuffPath(BUFFS) }
   })
   return { boss: b, path, level }
 })
@@ -61,4 +65,5 @@ write(
   })
 )
 for (const l of levels) write(l.path, renderLevel(l.level))
+write(BUFFS, renderTestKitBuffs())
 console.log(`wrote ${OUT}: ${levels.map((l) => l.boss.id).join(', ')}`)

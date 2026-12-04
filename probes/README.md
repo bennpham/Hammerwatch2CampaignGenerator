@@ -77,12 +77,12 @@ No persistence, so start a **new character**.
 | `hw2cg_probe_guidance/` | `info.xml`, `camp.lvl`, `cave.lvl`, the quest `.mas`/`.inc`, the Guide NPC, `.lang`, `tweak/hw2cg_probe_guidance_travel.sval` |
 | `hw2cg_probe_ending/` | `info.xml` + `arena.lvl` |
 
-## Probe 5: `hw2cg_probe_bosses` (rows B1–B8)
+## Probe 5: `hw2cg_probe_bosses` (rows B1–B9)
 
 Generated, not hand-written: `npm run probe:bosses` writes it with the campaign's own arena builder. Then `node probes/install.mjs hw2cg_probe_bosses`.
 
 1. Start a new game and pick a boss with the arrows beside the start name. A new character arrives at level 50.
-2. Use the armour statue (left of the arrival point): immortal, potions full.
+2. Use the armour statue (left of the arrival point): invulnerable for 30 minutes (a barrier effect shows), potions full.
 3. Step past the middle of the arena: the boss spawns.
 4. Watch it fight for a bit, then use the angel statue (right of the arrival point) to kill it.
 5. Note the result in its B row, then start a new game for the next boss.
