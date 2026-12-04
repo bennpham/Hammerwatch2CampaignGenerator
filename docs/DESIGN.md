@@ -108,11 +108,11 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 
 | Option | Default | Range | Mechanism (see [discovery/progression.md](discovery/progression.md)) |
 |---|---|---|---|
-| XP multiplier | 1.0 | 0.5–20 | Install-time `Player.as` `XPScale` patch (P5); fallback `_actor_stats.inc` `XP_*` scaling. Quest and script XP are scaled by the generator. |
-| Start level | 1 | 1–50 | Once per character, at creation (event 10, P1), through a quest start effect (`AddStartExperience`, P6): `GiveExperience` reaches every player in the session (P2) |
-| Start tier | apprentice | apprentice … master | A start NPC or forced dialog with `AddRewardTierUpgrade` (P3) |
-| Start gold | 0 | 0–1,000,000 | Dialog `AddRewardGold` or `AddStartGold` (P4, P6) |
-| Preset "Endgame start" | off | — | Level 50 + master + generous gold. Go shopping, then go straight for the final boss. |
+| XP multiplier (`xpMultiplier`, `--xp N`) | 1 | 0.5–20, steps of 0.01 | Kill XP: the install-time `Player.as` `XPScale` patch (P5), made from the user's own file on install and export; none at ×1. The patch doesn't reach quest XP, so the generator scales its own quest XP rewards by N. Fallback if a game update breaks the patch: `_actor_stats.inc` `XP_*` scaling. Rows S1. |
+| Start level (`startLevel`, `--start-level N`) | 1 | 1–50 | The **start kit**: once per character, at creation (event 10, P1), a hidden quest force-finished in every level, whose rewards sit behind a repeat-reward flag (a character flag). `AddRewardExperience(1000·(N-1)²)`, exact (quest XP ignores the multiplier). Not the `GiveExperience` node, which reaches every player (P2), nor quest start effects, which are once per save. Rows S2–S4. |
+| Start tier (`startTier`, `--start-tier T`) | apprentice | apprentice … master | Start kit: `AddRewardTierUpgrade(tier)` (P3's effect) |
+| Start gold (`startGold`, `--start-gold N`) | 0 | 0–1,000,000 | Start kit: `AddRewardGold(G)` (P4's effect) |
+| Preset "Endgame start" (`--endgame`, a checkbox in the app) | off | — | Level 50 + master + 100,000 gold. Go shopping, then go straight for the final boss. Row S5. |
 | Persistent characters | on | on / off | Forced `PERSISTENT_CHARS`: a character carries over between saves and new games of this campaign. It does **not** bring in official-campaign characters (M1), nor characters from another campaign or another build of the same one (P8). Both are game limits. Every character is created in its own campaign, so start options apply once, at creation. |
 | Tier-ups | trainer | trainer / act reward | Trainer NPC in town, or `AddRewardTierUpgrade` on act bosses |
 

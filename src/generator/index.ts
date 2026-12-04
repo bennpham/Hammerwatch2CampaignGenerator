@@ -6,20 +6,22 @@ import { checkScenario } from './check'
 import type { LevelFile } from './check'
 import { validateParameters } from './config/parameters'
 import type { CampaignParameters } from './config/parameters'
-import type { GeneratedFile } from './files'
+import type { GeneratedFile, InstallPatch } from './files'
 import { renderLevel } from './hw2/levelWriter'
 import { scenarioLogoBase64 } from './hw2/logo'
+import { scaledQuestXp, xpScalePatch, xpToReachLevel } from './hw2/progression'
 import { renderInfoXml } from './hw2/scenario'
 import { LangTable, QuestScript, questConditional, renderNpcUnit, renderQuestMas, renderTravelSval } from './hw2/textFiles'
 import type { TravelAgency } from './hw2/textFiles'
 import { buildBossArena } from './levels/bossArena'
 import { buildCaveFloor } from './levels/caveFloor'
+import { addStartKit } from './levels/common'
 import { buildStartZone } from './levels/startZone'
 import { buildTown, FROM_START, TOWN_RETURN_START } from './levels/town'
 
 export type { CampaignParameters } from './config/parameters'
-export type { GeneratedFile } from './files'
-export { DEFAULT_PARAMETERS, LIMITS, validateParameters } from './config/parameters'
+export type { GeneratedFile, InstallPatch } from './files'
+export { DEFAULT_PARAMETERS, ENDGAME_START, LIMITS, XP_MULTIPLIER_RANGE, validateParameters } from './config/parameters'
 export { FLOOR_THEMES } from './catalog/themes'
 export { scenarioIdFor } from './campaign'
 
@@ -35,10 +37,20 @@ export interface CampaignSummary {
     boss: string
     floors: Array<{ depth: number; room: string; size: string; exit: string; checkpoint: boolean }>
   }>
+  progression: {
+    /** kill XP ×N through the install-time `Player.as` patch; quest XP scaled by the generator */
+    xpMultiplier: number
+    /** the start kit each new character gets once; null when there is none */
+    startKit: { level: number; tier: string; gold: number } | null
+  }
 }
 
+/**
+ * `patches` are base-game files to override with a small edit, applied by the
+ * installer to the user's own copy (CLAUDE.md invariant 8). Empty by default.
+ */
 export type GenerateResult =
-  | { ok: true; scenarioId: string; seed: number; files: GeneratedFile[]; summary: CampaignSummary }
+  | { ok: true; scenarioId: string; seed: number; files: GeneratedFile[]; patches: InstallPatch[]; summary: CampaignSummary }
   | { ok: false; errors: string[] }
 
 /**
@@ -65,11 +77,13 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
   problems.push(...missingLangRefs(out.files, out.lang.keys(), plan.id))
   if (problems.length > 0) return { ok: false, errors: problems.map((p) => `internal: ${p}`) }
 
+  const xpPatch = xpScalePatch(params.xpMultiplier)
   return {
     ok: true,
     scenarioId: plan.id,
     seed: s,
     files: out.files,
+    patches: xpPatch === null ? [] : [xpPatch],
     summary: {
       town: plan.townName,
       questGiver: plan.giverName,
@@ -81,9 +95,18 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
         race: a.race,
         boss: a.boss.name,
         floors: a.floors.map((f) => ({ depth: f.depth, room: f.room, size: f.size, exit: f.exit.dir, checkpoint: f.checkpoint !== null }))
-      }))
+      })),
+      progression: {
+        xpMultiplier: params.xpMultiplier,
+        startKit: hasStartKit(params) ? { level: params.startLevel, tier: params.startTier, gold: params.startGold } : null
+      }
     }
   }
+}
+
+/** Whether new characters get a start kit (any start option above the stock level 1, apprentice, 0 gold). */
+export function hasStartKit(params: CampaignParameters): boolean {
+  return params.startLevel > 1 || params.startTier !== 'apprentice' || params.startGold > 0
 }
 
 interface BuiltFiles {
@@ -148,7 +171,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('CreateQuest', plan.quests.town, k('quest.town.name', `Find ${townName}`), k('quest.town.detail', `Follow the road into ${townName} and talk to ${giverName}.`))
   q.call('SetObjectiveDescription', k('quest.town.objective', `Reach ${townName}, then talk to ${giverName}`))
   q.call('AddMissionFlag', plan.flags.townReached, k('quest.town.mission', `Reach ${townName}`))
-  q.call('AddRewardExperience', 500).blank()
+  // the XP multiplier's Player.as patch reaches kill XP only (progression.md), so quest XP is scaled here
+  q.call('AddRewardExperience', scaledQuestXp(500, params.xpMultiplier)).blank()
   for (const a of acts) {
     const n = a.number
     q.comment(`Act ${n}: reached (no hand-in, no walk back), then its boss; each reward starts the next quest.`)
@@ -156,7 +180,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     q.call('SetObjectiveDescription', k(`quest.act${n}.objective`, `Descend into ${a.name}`))
     q.call('AddMissionFlag', a.reachedFlag, k(`quest.act${n}.mission`, `Reach ${a.name}`))
     q.call('SetTurnIn', false)
-    q.call('AddRewardExperience', 1000 * n)
+    q.call('AddRewardExperience', scaledQuestXp(1000 * n, params.xpMultiplier))
     q.call('AddRewardQuest', a.quests.boss)
     q.call(
       'CreateQuest',
@@ -170,6 +194,23 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     q.call('AddRewardGold', 2000 * n)
     const next = acts[n]
     if (next !== undefined) q.call('AddRewardQuest', next.quests.reach)
+    q.blank()
+  }
+
+  // --- the start kit: once per character, on creation (DESIGN.md, Progression options) -------------
+  const kit = hasStartKit(params)
+  if (kit) {
+    q.comment('Start kit: hidden, no missions; force-finished on every created character (addStartKit in each level).')
+    q.comment('Its rewards sit behind a repeat-reward flag, a character flag: each character gets them once.')
+    q.call('CreateQuest', plan.quests.kit, k('quest.kit.name', `Provisions from ${townName}`), k('quest.kit.detail', `${townName} equips you for the road ahead.`))
+    q.call('SetHidden', true)
+    q.call('SetTurnIn', false)
+    // exact, never scaled: quest XP bypasses the XP multiplier
+    if (params.startLevel > 1) q.call('AddRewardExperience', xpToReachLevel(params.startLevel))
+    if (params.startTier !== 'apprentice') q.call('AddRewardTierUpgrade', params.startTier)
+    if (params.startGold > 0) q.call('AddRewardGold', params.startGold)
+    q.comment('Rewards after this line are the repeat rewards: none.')
+    q.call('SetRepeatRewardFlag', plan.flags.startKit)
     q.blank()
   }
 
@@ -265,6 +306,9 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     })
   }
 
+  // a late joiner creates its character wherever the party is, so the kit trigger is in every level
+  if (kit) for (const l of levels) addStartKit(l.level, plan.quests.kit, { x: 32, y: 32 })
+
   // --- files -------------------------------------------------------------------------------
   const incPath = `tweak/quests/${id}.inc`
   const files: GeneratedFile[] = [
@@ -274,7 +318,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         name: `${params.name} #${plan.seed}${params.debugTools ? ' (debug)' : ''}`,
         description:
           `Start on the road to ${townName}. ${acts.length} act${acts.length === 1 ? '' : 's'} of ${params.floorsPerAct} floor${params.floorsPerAct === 1 ? '' : 's'}, ` +
-          `${first.tier} to ${last.tier}, down to ${last.boss.called}. Seed ${plan.seed}.`,
+          `${first.tier} to ${last.tier}, down to ${last.boss.called}.${progressionBlurb(params)} Seed ${plan.seed}.`,
         tags: ['Campaign'],
         starts: [{ name: `The road to ${townName}`, level: plan.paths.start }],
         persistentCharacters: params.persistentCharacters,
@@ -291,6 +335,21 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     ...levels.map((l) => ({ path: l.path, content: renderLevel(l.level) }))
   ]
   return { files, levels, lang: L, travel }
+}
+
+/** The scenario description's progression note: empty at the defaults. */
+function progressionBlurb(params: CampaignParameters): string {
+  const parts: string[] = []
+  if (params.xpMultiplier !== 1) parts.push(` XP ×${params.xpMultiplier}.`)
+  if (hasStartKit(params)) {
+    const kit = [
+      ...(params.startLevel > 1 ? [`level ${params.startLevel}`] : []),
+      ...(params.startTier !== 'apprentice' ? [params.startTier] : []),
+      ...(params.startGold > 0 ? [`${params.startGold} gold`] : [])
+    ]
+    parts.push(` New characters start with ${kit.join(', ')}.`)
+  }
+  return parts.join('')
 }
 
 /** The stall's stock per tier the campaign reaches, lowest first; each unlocked by the first act of that tier. */

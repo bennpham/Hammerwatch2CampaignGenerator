@@ -37,7 +37,7 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 |---|---|
 | [docs/DESIGN.md](docs/DESIGN.md) | Campaign shape, hub models, guidance, quests, the option sheet |
 | [docs/discovery/](docs/discovery/README.md) | The HW2 fact base. Read the relevant page before emitting anything. |
-| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E/M) and their results |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E/M/C/B/A/S) and their results |
 | [docs/REFERENCE-CAMPAIGNS.md](docs/REFERENCE-CAMPAIGNS.md) | Official HW2, Tranquility Shores, example_scenario, HW1AE Shaftlocke and Sun Temple |
 | [docs/REUSE.md](docs/REUSE.md) | What to port from the sibling generators, and what not to |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M0–M6 |
@@ -75,7 +75,7 @@ Every HW2 fact in the docs is tagged:
 ## Commands
 
 - `npm run typecheck && npm test`: the gate before every commit. Tests that need the game skip without it.
-- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--acts N`, `--floors N`, `--checkpoint-every N`, `--checkpoint-before-boss`, `--no-fresh-floors`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue in every arena), `--keep-source`.
+- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--acts N`, `--floors N`, `--checkpoint-every N`, `--checkpoint-before-boss`, `--no-fresh-floors`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue in every arena), `--keep-source`. Progression: `--xp N` (kill XP ×N via an install-time `Player.as` patch, quest XP scaled too), `--start-level N`, `--start-tier apprentice|adept|expert|master`, `--start-gold N`, `--endgame` (level 50, master, 100,000 gold; later `--start-*` flags still apply).
 - `npm run probe:bosses`: regenerate the boss probe `probes/hw2cg_probe_bosses/` (one bare arena per stock boss).
 - `npm run dev`: the app.
 - `npm run scan`: refresh the asset snapshot from `unpacked_assets_<n>` (a test fails when it is stale).

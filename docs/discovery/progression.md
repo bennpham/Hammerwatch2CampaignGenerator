@@ -79,7 +79,7 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
   - **It follows the build, not the name** [IN-GAME 2026-11-27, P8]. A new game on today's plain build of #42 offered no characters. Last night's character was made on a build with the **same name** ("Hammerwatch 2 Campaign #42") but older contents. So any rebuild that changes a file (a generator fix, an option, `--debug`) starts with fresh characters, and we accept that as a game limit.
   - The key is not the `.hsc` header hash (the lobby probe build is `44e6bd13`, its character `ffa9a39b`), not a common hash (FNV-1a, CRC-32, djb2) of the id or name, and not stored in the packed scenario. The engine computes it natively.
 - **The `.hsc` header hash follows the contents** [VERIFIED]: identical rebuilds of seed 42 gave `a2f87310` twice, and the `--debug` build gave `227ba042`. Determinism (invariant 1) therefore makes an unchanged rebuild byte-identical.
-- **What this means for us:** players can't bring a levelled character in, so **leniency has to come from the generator** (user, 2026-11-27): the XP multiplier and the start options (level, tier, gold, "Endgame start") in DESIGN.md. Every character in a generated campaign is created in it, so the created-character event (P1) fires once per character. That is a natural place for start bonuses. Beware that `GiveExperience` gives to every player in the session (P2), so a late joiner's creation would also boost everyone else. Per-character grants need a quest start effect (`AddStartExperience`, P6) or a dialog.
+- **What this means for us:** players can't bring a levelled character in, so **leniency has to come from the generator** (user, 2026-11-27): the XP multiplier and the start options (level, tier, gold, "Endgame start") in DESIGN.md. Every character in a generated campaign is created in it, so the created-character event (P1) fires once per character. That is a natural place for start bonuses. Beware that `GiveExperience` gives to every player in the session (P2), so a late joiner's creation would also boost everyone else. Quest start effects are no better (see The start kit below); the generator uses a quest's repeat-reward flag instead.
 - **Interaction with start bonuses:**
   - With persistence on, a character still starts in this campaign (no import is possible), so start bonuses apply once at creation and are kept across its saves.
   - With persistence off, every save starts at level 1 and the generator's start options apply.
@@ -88,9 +88,11 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
 
 ### "XP rate ×N" (ranked)
 
-1. **Override `scripts/Data/Player.as` with a patched `XPScale`.** ← **chosen lever.**
-   - It scales all kill XP and leaves quest XP alone.
+1. **Override `scripts/Data/Player.as` with a patched `XPScale`.** ← **chosen lever, built (M2).**
+   - It scales all kill XP and **leaves quest and script XP alone** [VERIFIED by code: `XPScale` only feeds `Tweak::ExperienceScale`, which only the kill path `Player.as:215` multiplies in; quest rewards and the start kit go through the `GiveExperience` effect, which calls `PlayerRecord.GiveExperience(amount)` unscaled]. So the generator scales its own quest XP rewards (`AddRewardExperience`) by the same factor, and never the start kit's XP, which must land on an exact level.
    - It must be patched at install time from the user's own file; never commit a copy.
+   - **How the generator does it:** `generateCampaign` returns `patches` (`src/generator/hw2/progression.ts`: replace `const float XPScale = 1.0f;`, the non-Switch line, which occurs once in build 137 [VERIFIED; a test checks the local install]). `applyInstallPatches` (`src/main/packer.ts`) reads the newest `unpacked_assets_<n>/scripts/Data/Player.as`, replaces that one line, and writes it into the scenario next to the generated files, on install and on export. It refuses when the line isn't there exactly once, rather than ship a silent ×1. At ×1 there is no patch and no override. The same approach as the P5 probe (`probes/install.mjs`).
+   - Difficulty still applies on top: Hard and Serious multiply by 0.75.
    - **IN-GAME 2026-11-26 (P5):** with XPScale 10, six green beetles took a level-2 character to 24% of the way to level 3, i.e. 720 of 3,000 XP, or 120 XP each.
    - It works alongside custom-class Workshop mods.
    - This also proves **scenario script overrides are honoured**, which opens the hook/module route below.
@@ -104,6 +106,8 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
 
 ### "Start at level N / tier T / gold G" ("start maxed")
 
+The levers below are what the probes proved. What the generator actually emits is the start kit, in the next section.
+
 | What | How | Status |
 |---|---|---|
 | Level | `GiveExperience{Amount = 1000·(N-1)²}` on `GameEventTrigger{Event 10}` (created character), or on a "start" use-trigger. It gives XP to every player record. | **IN-GAME** (P1 event 10 fires; P2 2,401,000 XP → level 50) |
@@ -116,6 +120,34 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
 - Dialog rewards are per player (each player talks to the NPC).
 - `GiveExperience` hits everyone present.
 - Players who join later are caught up by the late-joiner rule above.
+
+### The start kit (built, M2)
+
+What the generator emits for start level, tier and gold. It is granted **once per character**, automatically, when the character is created.
+
+**Why not quest start effects** [VERIFIED by code]:
+- Quest state is shared by the session, not per character. `SetQuest` calls `quest.SwitchState(null, …)` (`WorldScript/SetQuest.as`), which syncs the state to every machine (`QuestStateSync`, `GameModeHandler.as:76`).
+- On each machine, start effects and rewards go through `ApplyPlayerEffects(instigator, list)` (`IEffect.as:372`), and `GiveExperience`, `GiveGold` and `GiveTier` apply only to `records[i].local`. So each machine's own character gets them, every time the quest starts.
+- A quest starts once per save. Start effects would therefore miss a late joiner, and they would hit a persistent character again in each new game. There is also no `AddStartTierUpgrade`.
+
+**The repeat-reward flag** [VERIFIED by code]:
+- `SetRepeatRewardFlag(flag)` (stock: Isra's potion quest, `tweak/quests/quests_stores.inc`) names a **character flag**.
+- When the quest finishes, each machine checks its own character (`Quest.as:243`). Without the flag, the character gets the normal rewards and the flag; with it, the repeat rewards.
+- Rewards written after `SetRepeatRewardFlag` are the repeat rewards. Having none means "once per character".
+
+**What is emitted** (only when a start option is above level 1, apprentice, 0 gold):
+- A hidden quest `<id>_start_kit` (`SetHidden`: kept out of the quest log; `SetTurnIn(false)`; no missions, like the stock `*_failed` quests).
+- Its rewards: `AddRewardExperience(1000·(N-1)²)`, `AddRewardTierUpgrade(tier)`, `AddRewardGold(G)`, then `SetRepeatRewardFlag("<id>_start_kit_given")`.
+- In **every level**: `GameEventTrigger{Event 10}` → `SetQuest{kit, Inactive, ForceSet}` → 100 ms → `SetQuest{kit, Finished, ForceSet}`. Force-finishing applies the rewards even though the quest never started (`if (forceSwitch || m_started)`). Every created character re-runs the cycle, and only characters without the flag gain anything.
+- Event 10 also fires when a persistent character is **picked** (`PickCharacterWindow.as` → `PlayerRecord.PickedCharacter()` raises `PlayerCreatedCharacter`) [VERIFIED by code]. That is harmless here, because the flag stops a second kit. It also means the comment in `startZone.ts` ("an existing character never fires event 10") is likely wrong; the entry trigger there stays as a fallback.
+- Levels: `xpToReachLevel` in `src/generator/hw2/progression.ts`; the reward is exact because quest XP ignores the multiplier.
+
+**Status:** ASSUMED in play (rows S2–S5). The pieces are VERIFIED by code, and the effects are IN-GAME individually (P2 XP to level 50, P3 tier to master, P4/P6 gold). Still to see in game:
+- the cycle (Inactive, then force-Finished) and the repeat-reward flag;
+- event 10 in levels other than the start road (a late joiner);
+- the "Quest complete" announcement it likely shows, which every player may see again whenever someone creates or picks a character.
+
+**Known overlap:** with persistence off, a late joiner is first caught up by the stock rule (0.9 × the average XP, the lowest tier, gold), then gets the kit on top.
 
 ### Script hooks (for later)
 

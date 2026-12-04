@@ -1,9 +1,9 @@
 import { execFile } from 'child_process'
-import { closeSync, existsSync, openSync, readFileSync, readSync } from 'fs'
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } from 'fs'
 import { mkdir, rename, rm, writeFile } from 'fs/promises'
 import { homedir } from 'os'
 import { dirname, join } from 'path'
-import type { GeneratedFile } from '../generator/files'
+import type { GeneratedFile, InstallPatch } from '../generator/files'
 import type { ActionResult } from '../shared/ipc'
 
 /**
@@ -93,6 +93,54 @@ export function hasHscMagic(file: string): boolean {
   }
 }
 
+/** The newest `unpacked_assets_<n>` folder of an install, or null when the resources were never unpacked. */
+export function newestUnpackedAssets(hw2Path: string, list: (dir: string) => string[] = safeList): string | null {
+  const dirs = list(hw2Path)
+    .filter((d) => /^unpacked_assets_\d+$/.test(d))
+    .sort((a, b) => Number(b.split('_').pop()) - Number(a.split('_').pop()))
+  return dirs.length === 0 ? null : join(hw2Path, dirs[0])
+}
+
+function safeList(dir: string): string[] {
+  try {
+    return readdirSync(dir)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Apply install-time patches (CLAUDE.md invariant 8): read each base file from
+ * the user's newest `unpacked_assets_<n>`, replace its one `find`, and return
+ * the result as a scenario file at the same path. Nothing from the game is ever
+ * stored in the repo. Refuses when a file is missing or the text doesn't match
+ * exactly once (a game update changed it): better no install than a silent ×1.
+ */
+export function applyInstallPatches(
+  hw2Path: string,
+  patches: readonly InstallPatch[],
+  read: (p: string) => string | null = safeRead,
+  list: (dir: string) => string[] = safeList
+): { ok: true; files: GeneratedFile[] } | { ok: false; message: string } {
+  if (patches.length === 0) return { ok: true, files: [] }
+  const assets = hw2Path === '' ? null : newestUnpackedAssets(hw2Path, list)
+  if (assets === null) {
+    return {
+      ok: false,
+      message: `The XP multiplier patches ${patches.map((p) => p.file).join(', ')} from your Hammerwatch 2 install, but no unpacked_assets_<n> folder was found in "${hw2Path}". Set the Hammerwatch 2 folder and unpack the game resources, or set the XP multiplier to 1.`
+    }
+  }
+  const files: GeneratedFile[] = []
+  for (const p of patches) {
+    const text = read(join(assets, p.file))
+    if (text === null) return { ok: false, message: `Cannot patch ${p.file}: it is missing from ${assets}.` }
+    const count = text.split(p.find).length - 1
+    if (count !== 1) return { ok: false, message: `Cannot patch ${p.file}: "${p.find}" occurs ${count} times in ${assets} (expected once; did a game update change it?).` }
+    files.push({ path: p.file, content: text.replace(p.find, () => p.replace) })
+  }
+  return { ok: true, files }
+}
+
 /** Where an installed scenario's unpacked source is kept with `keepSource` (outside `scenarios/`). */
 export function keptSourceDir(hw2Path: string, scenarioId: string): string {
   return join(hw2Path, 'generated_sources', scenarioId)
@@ -101,7 +149,8 @@ export function keptSourceDir(hw2Path: string, scenarioId: string): string {
 /**
  * Install a generated scenario:
  *
- *   1. write it to `<HW2>/scenarios/<id>/` (info.xml, logos.png, levels/<id>/*.lvl);
+ *   1. write it to `<HW2>/scenarios/<id>/` (info.xml, logos.png, levels/<id>/*.lvl),
+ *      plus the install-time patches made from the user's own base files;
  *   2. run `PACKAGER.exe -l <id>` from the HW2 folder, which packs it into
  *      `<HW2>/scenarios/<id>.hsc`;
  *   3. check the .hsc starts with `HW2S`;
@@ -113,20 +162,28 @@ export function keptSourceDir(hw2Path: string, scenarioId: string): string {
  * optional resources.xml [VERIFIED 2026-10-16], so the produced file, not the
  * exit code, is the test.
  */
-export async function installScenario(hw2Path: string, scenarioId: string, files: GeneratedFile[], keepSource: boolean): Promise<ActionResult> {
+export async function installScenario(
+  hw2Path: string,
+  scenarioId: string,
+  files: GeneratedFile[],
+  keepSource: boolean,
+  patches: readonly InstallPatch[] = []
+): Promise<ActionResult> {
   if (!hw2Path) return { ok: false, message: 'Set your Hammerwatch 2 folder first.' }
   if (!existsSync(hw2Path)) return { ok: false, message: `Hammerwatch 2 folder not found: ${hw2Path}` }
   const packager = join(hw2Path, 'PACKAGER.exe')
   if (!existsSync(packager)) {
     return { ok: false, message: `PACKAGER.exe not found at ${packager}. Check this is the Hammerwatch 2 folder, or use "Export folder" and pack it yourself.` }
   }
+  const patched = applyInstallPatches(hw2Path, patches)
+  if (!patched.ok) return patched
 
   const scenariosDir = join(hw2Path, 'scenarios')
   const sourceDir = join(scenariosDir, scenarioId)
   const packed = join(scenariosDir, `${scenarioId}.hsc`)
   await rm(sourceDir, { recursive: true, force: true })
   await rm(packed, { force: true })
-  await writeScenario(sourceDir, files)
+  await writeScenario(sourceDir, [...files, ...patched.files])
 
   const isWindows = process.platform === 'win32'
   const command = isWindows ? packager : 'wine'

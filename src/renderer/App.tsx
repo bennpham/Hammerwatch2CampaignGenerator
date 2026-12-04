@@ -50,6 +50,7 @@ export function App(): React.JSX.Element {
     }
   }
   const generated = result?.ok === true
+  const endgameOn = (Object.keys(init.endgame) as Array<keyof typeof init.endgame>).every((k) => params[k] === init.endgame[k])
 
   return (
     <main className="app">
@@ -136,6 +137,56 @@ export function App(): React.JSX.Element {
         </label>
       </section>
 
+      <section className="card">
+        <h2>Progression</h2>
+        <p className="muted small">Characters never carry over from other campaigns, so every campaign starts at level 1. These make it gentler.</p>
+        <div className="grid">
+          <label>
+            XP multiplier <span className="muted">(kill XP; quest XP too)</span>
+            <select value={params.xpMultiplier} onChange={(e) => set('xpMultiplier', Number(e.target.value))}>
+              {[1, 1.5, 2, 3, 5, 10].map((x) => (
+                <option key={x} value={x}>
+                  ×{x}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Start level
+            <input type="number" min={1} max={50} value={params.startLevel} onChange={(e) => set('startLevel', Number(e.target.value))} />
+          </label>
+          <label>
+            Start tier
+            <select value={params.startTier} onChange={(e) => set('startTier', e.target.value as CampaignParameters['startTier'])}>
+              {['apprentice', 'adept', 'expert', 'master'].map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Start gold
+            <input type="number" min={0} max={1000000} step={1000} value={params.startGold} onChange={(e) => set('startGold', Number(e.target.value))} />
+          </label>
+        </div>
+        <label className="check strong">
+          <input
+            type="checkbox"
+            checked={endgameOn}
+            onChange={(e) => {
+              setParams({ ...params, ...(e.target.checked ? init.endgame : { startLevel: init.defaults.startLevel, startTier: init.defaults.startTier, startGold: init.defaults.startGold }) })
+              setResult(null)
+            }}
+          />
+          Endgame start
+        </label>
+        <p className="muted small">
+          Level {init.endgame.startLevel}, {init.endgame.startTier} tier, {init.endgame.startGold.toLocaleString()} gold: go shopping, then go for the final boss. Start options are given once to
+          each new character. An XP multiplier other than ×1 patches the game's <code>Player.as</code> from your Hammerwatch 2 folder when you install or export.
+        </p>
+      </section>
+
       <section className="card actions">
         <button className="primary" disabled={busy} onClick={generate}>
           Generate
@@ -160,6 +211,14 @@ export function App(): React.JSX.Element {
           </h2>
           <p>
             Start on the road to <strong>{result.summary.town}</strong> ({result.summary.questGiver}).
+            {result.summary.progression.xpMultiplier !== 1 && <> XP ×{result.summary.progression.xpMultiplier}.</>}
+            {result.summary.progression.startKit !== null && (
+              <>
+                {' '}
+                New characters start at level {result.summary.progression.startKit.level}, {result.summary.progression.startKit.tier},{' '}
+                {result.summary.progression.startKit.gold.toLocaleString()} gold.
+              </>
+            )}
           </p>
           <table>
             <thead>

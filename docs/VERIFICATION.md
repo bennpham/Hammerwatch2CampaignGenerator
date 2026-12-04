@@ -129,3 +129,18 @@ Each start level is one stock boss in a bare generated arena, the same builder t
 | A3 | Shop tiers | Before act 2, the Armorer and the stall sell apprentice stock. After reaching act 2, adept stock (and so on per act). | |
 | A4 | Tiers and enemies | Each act's enemies are visibly tougher; the floor announcements say "Act N, depth M of 3." | |
 | A5 | Final boss | Only the last act's boss opens the end popup; its arena has just the "To town" hole. | |
+
+## S: progression options (M2, planned)
+
+The XP multiplier and the start kit (DESIGN.md, Progression options; discovery/progression.md, The start kit). Normal difficulty, Workshop mods off (they change XP and gold). Two builds of seed 42; each rebuild means fresh characters (P8):
+- **XP build** (S1): `npm run gen -- --seed 42 --acts 1 --floors 1 --xp 10 --install`.
+- **Kit build** (S2–S4): `npm run gen -- --seed 42 --acts 1 --floors 2 --start-level 15 --start-tier expert --start-gold 5000 --install`. S4 needs a second player.
+- **Endgame build** (S5): `npm run gen -- --seed 42 --endgame --install`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| S1 | XP ×10 through the generated `Player.as` patch (P5's lever, now made by `--install` from your own file) | A new level-1 character: each road kill gives 10× its stock XP, so the bar fills about ten times faster than on a plain build (for a green beetle, 120 XP instead of 12). The "Find <town>" hand-in gives 5,000 XP, not 500 (quest XP is scaled by the generator). | |
+| S2 | Start kit on a new character (event 10, then the hidden kit quest force-finished) | Right after creating the character: level 15 (196,000 XP), tier expert (expert gear can be equipped), 5,000 gold. Note whether a "Quest complete: Provisions from <town>" announcement shows, and that the kit quest is **not** listed in the quest log. "Find <town>" still starts. | |
+| S3 | Once per character: the repeat-reward flag (`hw2cg_42_start_kit_given`, a character flag) | Save and quit, continue: no second kit (still 5,000 gold if nothing was spent). With persistence on, start a **new game** of the same build with the same character: no second kit either. Then create a second character in a new game: it gets the kit. | |
+| S4 | A late joiner, in any level | Player 2 joins while the host is on a floor (not the start road) and creates a character: player 2 gets the kit; the host's level, tier and gold don't change. | |
+| S5 | Endgame start (`--endgame`) | A new character is level 50, master, 100,000 gold, and can buy master stock at the stall once act 4 is reached (the stall follows the act, not the tier). | |

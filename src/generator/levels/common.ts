@@ -121,3 +121,27 @@ export function rect(x0: number, y0: number, x1: number, y1: number): Array<[num
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.push([x, y])
   return out
 }
+
+/**
+ * The start kit's trigger (DESIGN.md, Progression options). On every created
+ * or picked character (event 10, P1) the hidden kit quest is put back to
+ * Inactive and then force-finished. Its rewards sit behind a
+ * repeat-reward flag, a character flag the game checks and sets on each
+ * machine's own character when a quest finishes (`Quest.as:243`, the stock
+ * Isra potion quest). So each character gets the kit exactly once, and
+ * characters that already have it get the empty repeat rewards. Placed in
+ * every level, because a late joiner creates its character wherever the
+ * party is. [ASSUMED in play: VERIFICATION S1–S4]
+ */
+export function addStartKit(lvl: Hw2Level, questId: string, at: Point): void {
+  const finish = lvl.addScript('SetQuest', at.x + 64, at.y, [P.str('QuestID', questId), P.int('State', QUEST_FINISHED), P.bool('ForceSet', true)], {
+    label: 'start kit: finish'
+  })
+  const reset = lvl.addScript('SetQuest', at.x + 32, at.y, [P.str('QuestID', questId), P.int('State', QUEST_INACTIVE), P.bool('ForceSet', true)], {
+    label: 'start kit: reset'
+  })
+  const created = lvl.addScript('GameEventTrigger', at.x, at.y, [P.int('Event', EVENT_CREATED_CHARACTER)], { label: 'start kit' })
+  lvl.link(created, reset)
+  // a beat later, so the Inactive sync reaches every machine first
+  lvl.link(reset, finish, 100)
+}

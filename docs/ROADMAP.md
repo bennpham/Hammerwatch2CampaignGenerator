@@ -27,7 +27,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 ## M2: acts and hub models
 
-**In progress (2026-11-27).** Built, awaiting play: rows A1–A5, B1–B8, C1–C3.
+**In progress (2026-11-27).** Built, awaiting play: rows A1–A5, B1–B8, C1–C3, S1–S5.
 
 - [x] N acts with tier progression, act flags, and floors per act.
 - [x] Hub model A: a waystone with flag-gated destinations, and shop tiers by act.
@@ -35,10 +35,11 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - [x] Fresh floors: downward exits and waystone destinations enter floors with `ResetLevel` / `reset-level`; upward exits don't (rows C1–C3).
 - [ ] Hub model B: act towns, each with its own Town respawn point.
 - [x] Boss ladder per act and a final boss (`catalog/bosses.ts`, spread by HP; the boss probe `hw2cg_probe_bosses` checks each stock boss in a bare arena, rows B1–B8). The first act's boss must suit an apprentice party: in the M1 playtest (M11) the Shock Widow was too strong. Survey each boss's official arena before using it.
-- [ ] **Progression options (moved up from M5, 2026-11-27).** Characters never carry over from the official campaign, other campaigns or other builds (M1, P8), so every campaign starts from level 1. Leniency must come from the generator:
+- [x] **Progression options (moved up from M5, 2026-11-27).** Characters never carry over from the official campaign, other campaigns or other builds (M1, P8), so every campaign starts from level 1. Leniency must come from the generator:
   - XP multiplier: the install-time `Player.as` `XPScale` patch (P5), with quest and script XP scaled by the generator;
   - start level, tier and gold, and the "Endgame start" preset (level 50, master, generous gold);
   - given once per character, when it is created (event 10, P1). `GiveExperience` reaches every player in the session (P2), so per-character grants go through a quest's start effects (`AddStartExperience`/`AddStartGold`, P6) or a dialog, or a late joiner would boost everyone. Needs a VERIFICATION row.
+  - **Built (2026-12-04), awaiting play: rows S1–S5.** Quest start effects turned out to be once per save, not per character, so the start kit is a hidden quest force-finished on every created character, its rewards behind a repeat-reward flag (a character flag). Quest XP is scaled by the generator, because the `XPScale` patch reaches kill XP only. See progression.md, The start kit.
 
 ## M3: start zones and outdoor levels
 

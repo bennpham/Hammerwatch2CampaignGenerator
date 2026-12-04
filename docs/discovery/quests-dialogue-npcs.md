@@ -55,11 +55,14 @@ SetObjectiveDescription(key)
 | Rewards | `AddRewardItem`, `AddRewardGold` (negative = cost), `AddRewardExperience`, `AddRewardEquipment(slot, quality, tier)`, `AddRewardLoot`, `AddRewardFlag(flag, value, persistent=true)`, `AddRewardGlobalEvent(name)`, `AddRewardDelayedEvent`, `AddRewardQuest`, `AddRewardChangeQuestState`, `AddRewardTierUpgrade(tier)`, `AddRewardRefundPickedSkills/Stats` |
 | Start effects (run when the quest is accepted) | `AddStartItem`, `AddStartEquipment`, `AddStartGold`, `AddStartExperience`, `AddStartFlag`, `AddStartGlobalEvent`, `AddStartDelayedEvent`, `AddStartChangeQuestState`, `AddStartRemoveItem` |
 | Other | `SetSuppressNotification("Updated")`, hidden quests, turn-in |
+| Once per character | `SetRepeatRewardFlag(flag)`: the rewards before it are given once per **character** (a character flag, checked and set on each machine's own character when the quest finishes); the rewards after it are the repeat rewards. Stock: Isra's potion quest. The generator's start kit relies on it ([progression.md](progression.md), The start kit). [VERIFIED by code, `Quest.as:243`] |
 
 **Runtime** (`A/scripts/Quests/Quest.as`):
 - States are `Inactive, Active, Solved, Finished`.
 - Mission classes (`Quests/Missions/`): `CheckFlag`, `CheckQuestState`, `CollectGold`, `CollectItem`, `KillEnemy`.
 - Level nodes `SetQuest{QuestID, State, ForceSet}` and `CheckQuest`.
+- Quest state is shared by the whole session, and effects apply on each machine to its own character: `SetQuest` syncs the state to every machine, and each applies start effects and rewards to its local player records (`IEffect.as:372`). So a quest's start effects reach whoever is present when it starts, once per save, not once per character [VERIFIED by code].
+- `SetQuest{State Finished, ForceSet true}` gives the rewards even to a quest that never started (`if (forceSwitch || m_started)`) [VERIFIED by code; in play: S2].
 - `GameEventTrigger` events 3 (QuestStarted), 7 (QuestMissionsCompleted) and 4 (QuestFinished) let levels react to quests.
 - `GlobalEventTrigger{EventName}` reacts to `AddRewardGlobalEvent` (TS: `open_portal`).
 

@@ -99,8 +99,9 @@ export interface CampaignPlan {
   roadRace: string
   acts: ActPlan[]
   paths: { start: string; town: string }
-  quests: { town: string }
-  flags: { townReached: string; victory: string }
+  quests: { town: string; kit: string }
+  /** `startKit` is a character flag: the start kit quest's repeat-reward flag */
+  flags: { townReached: string; victory: string; startKit: string }
   waystone: string
   freshFloors: boolean
 }
@@ -200,8 +201,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     roadRace,
     acts,
     paths: { start: `${dir}/start.lvl`, town: `${dir}/town.lvl` },
-    quests: { town: `${id}_mq_town` },
-    flags: { townReached: `${id}_town_reached`, victory: `${id}_victory` },
+    quests: { town: `${id}_mq_town`, kit: `${id}_start_kit` },
+    flags: { townReached: `${id}_town_reached`, victory: `${id}_victory`, startKit: `${id}_start_kit_given` },
     waystone: `${id}_waystone`,
     freshFloors: params.freshFloors
   }

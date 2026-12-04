@@ -1,4 +1,5 @@
-import { FLOOR_THEMES } from '../catalog/themes'
+import { FLOOR_THEMES, TIERS } from '../catalog/themes'
+import type { Tier } from '../catalog/themes'
 import { DEFAULT_MAX_PLAYERS } from '../hw2/scenario'
 
 /**
@@ -29,6 +30,17 @@ export interface CampaignParameters {
   lootChance: number
   /** testing aids for playtests: a statue in each boss arena that kills the boss. Off for real campaigns. */
   debugTools: boolean
+  /**
+   * Kill XP ×N: an install-time patch of the user's `scripts/Data/Player.as` `XPScale` (P5); 1 = no patch.
+   * The patch never reaches quest XP, so the generator scales its own quest XP rewards by the same factor.
+   */
+  xpMultiplier: number
+  /** level every new character is raised to, once, when it is created (the start kit) */
+  startLevel: number
+  /** tier every new character is raised to, once, when it is created (the start kit) */
+  startTier: Tier
+  /** gold every new character is given, once, when it is created (the start kit) */
+  startGold: number
 }
 
 export const DEFAULT_PARAMETERS: CampaignParameters = {
@@ -42,15 +54,31 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   freshFloors: true,
   theme: 'random',
   lootChance: 0.75,
-  debugTools: false
+  debugTools: false,
+  xpMultiplier: 1,
+  startLevel: 1,
+  startTier: 'apprentice',
+  startGold: 0
+}
+
+/** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
+export const ENDGAME_START: Pick<CampaignParameters, 'startLevel' | 'startTier' | 'startGold'> = {
+  startLevel: 50,
+  startTier: 'master',
+  startGold: 100_000
 }
 
 export const LIMITS = {
   maxPlayers: [1, 16],
   acts: [1, 8],
   floorsPerAct: [1, 5],
-  checkpointEvery: [1, 6]
+  checkpointEvery: [1, 6],
+  startLevel: [1, 50],
+  startGold: [0, 1_000_000]
 } as const
+
+/** The XP multiplier's range (DESIGN.md), in steps of 0.01 so the patched `XPScale` literal is exact. */
+export const XP_MULTIPLIER_RANGE = [0.5, 20] as const
 
 export type ValidationResult = { ok: true } | { ok: false; errors: string[] }
 
@@ -73,5 +101,13 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
     errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
   }
   if (!(p.lootChance >= 0 && p.lootChance <= 1)) errors.push('lootChance must be between 0 and 1')
+  const [xlo, xhi] = XP_MULTIPLIER_RANGE
+  const x = p.xpMultiplier
+  if (typeof x !== 'number' || !Number.isFinite(x) || x < xlo || x > xhi || Math.abs(x * 100 - Math.round(x * 100)) > 1e-6) {
+    errors.push(`xpMultiplier must be a number from ${xlo} to ${xhi}, in steps of 0.01 (got ${x})`)
+  }
+  intIn('startLevel', p.startLevel)
+  if (!(TIERS as readonly string[]).includes(p.startTier)) errors.push(`startTier must be one of ${TIERS.join(', ')} (got "${p.startTier}")`)
+  intIn('startGold', p.startGold)
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }
