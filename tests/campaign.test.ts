@@ -227,6 +227,11 @@ describe('generateCampaign', () => {
     expect(gen({ acts: 1 }).summary.acts.map((a) => a.tier)).toEqual(['apprentice'])
     const two = gen({ acts: 2 }).summary.acts
     expect(two.map((a) => a.tier)).toEqual(['apprentice', 'master'])
+    // the first act's enemies follow the start tier by default, or a tier of their own
+    expect(gen({ acts: 4, startTier: 'master' }).summary.acts.map((a) => a.tier)).toEqual(['master', 'master', 'master', 'master'])
+    expect(gen({ acts: 3, startTier: 'adept' }).summary.acts.map((a) => a.tier)).toEqual(['adept', 'expert', 'master'])
+    expect(gen({ acts: 4, startTier: 'master', firstActTier: 'apprentice' }).summary.acts.map((a) => a.tier)).toEqual(['apprentice', 'adept', 'expert', 'master'])
+    expect(generateCampaign({ ...DEFAULT_PARAMETERS, firstActTier: 'legend' as never }, 1).ok).toBe(false)
     // no act repeats the look of the one before it
     const looks = gen({ acts: 8 }).summary.acts.map((a) => a.theme)
     for (let i = 1; i < looks.length; i++) expect(looks[i]).not.toBe(looks[i - 1])

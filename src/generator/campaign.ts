@@ -119,6 +119,11 @@ export function tierForAct(act: number, acts: number, startTier: Tier = 'apprent
   return TIERS[from + Math.round(t * span)]
 }
 
+/** The enemy tier of the road and act 1 (`firstActTier`, or the start tier). */
+export function firstActTierOf(params: Pick<CampaignParameters, 'firstActTier' | 'startTier'>): Tier {
+  return params.firstActTier === 'start' ? params.startTier : params.firstActTier
+}
+
 /** Bosses for N acts: spread over the usable ladder, weakest first, the strongest last. */
 export function bossLadder(acts: number): BossDef[] {
   const usable = BOSSES.filter((b) => b.status !== 'broken')
@@ -135,7 +140,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const giverName = `Elder ${pick(rand, ELDER_NAMES)}`
   const bodies = NPC_BODIES.filter((b) => npcTextures(b).every(hw2AssetExists))
   const giverBody = pick(rand, bodies)
-  const roadRace = pick(rand, racesForTier('apprentice'))
+  const firstTier = firstActTierOf(params)
+  const roadRace = pick(rand, racesForTier(firstTier))
   const ladder = bossLadder(params.acts)
 
   const acts: ActPlan[] = []
@@ -149,7 +155,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     const freeNames = theme.actNames.filter((n) => !usedNames.has(n))
     const name = pick(rand, freeNames.length > 0 ? freeNames : theme.actNames)
     usedNames.add(name)
-    const tier = tierForAct(a, params.acts)
+    const tier = tierForAct(a, params.acts, firstTier)
     const race = pick(rand, racesForTier(tier))
 
     const sizes = themeSizes(theme)

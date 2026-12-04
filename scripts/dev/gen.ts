@@ -1,7 +1,7 @@
 // Generate a campaign without the app:
 //   npm run gen -- [--seed N] [--acts N] [--floors N] [--checkpoint-every N] [--checkpoint-before-boss]
 //                  [--no-fresh-floors] [--theme random|cave_light|cave_dark|prison] [--players N]
-//                  [--no-persist] [--debug] [--xp N] [--start-level N] [--start-tier T] [--start-gold N] [--endgame]
+//                  [--no-persist] [--debug] [--xp N] [--start-level N] [--start-tier T] [--start-gold N] [--start-gear none|Q] [--endgame] [--first-act-tier start|T]
 //                  [--out DIR] [--install [--hw2 DIR] [--keep-source]]
 // Writes the unpacked scenario folder to DIR (default ./out-scenarios/<id>);
 // --install instead packs it into <HW2>/scenarios/<id>.hsc with PACKAGER (Steam must be running).
@@ -36,6 +36,8 @@ params.xpMultiplier = num('xp') ?? params.xpMultiplier
 params.startLevel = num('start-level') ?? params.startLevel
 params.startGold = num('start-gold') ?? params.startGold
 if (opt('start-tier') !== undefined) params.startTier = opt('start-tier') as CampaignParameters['startTier']
+if (opt('start-gear') !== undefined) params.startGear = opt('start-gear') as CampaignParameters['startGear']
+if (opt('first-act-tier') !== undefined) params.firstActTier = opt('first-act-tier') as CampaignParameters['firstActTier']
 const seed = num('seed')
 
 const result = generateCampaign(params, seed)
@@ -46,7 +48,7 @@ if (!result.ok) {
 const s = result.summary
 console.log(`${result.scenarioId} (seed ${result.seed}): ${s.town}, quest giver ${s.questGiver}`)
 const kit = s.progression.startKit
-if (kit !== null) console.log(`  start kit, once per character: level ${kit.level}, ${kit.tier}, ${kit.gold} gold`)
+if (kit !== null) console.log(`  start kit, once per character: level ${kit.level}, ${kit.tier}, ${kit.gold} gold${kit.gear !== 'none' ? `, ${kit.gear} gear` : ''}`)
 for (const p of result.patches) console.log(`  install-time patch: ${p.file}, ${p.note}`)
 for (const a of s.acts) {
   console.log(`  act ${a.number}: ${a.name} (${a.theme}, ${a.tier}, ${a.race}), boss ${a.boss}`)

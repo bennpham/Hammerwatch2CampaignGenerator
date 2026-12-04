@@ -110,7 +110,7 @@ describe('progression options', () => {
       expect(trigger.connections).toEqual([[reset.id, 0]])
       expect(reset.connections).toEqual([[finish.id, 100]])
     }
-    expect(r.summary.progression.startKit).toEqual({ level: 15, tier: 'expert', gold: 5000 })
+    expect(r.summary.progression.startKit).toEqual({ level: 15, tier: 'expert', gold: 5000, gear: 'none' })
     expect(file(r.files, 'info.xml')).toContain('New characters start with level 15, expert, 5000 gold.')
   })
 
@@ -120,14 +120,28 @@ describe('progression options', () => {
     expect(kit).toContain('AddRewardGold(750);')
     expect(kit).not.toContain('AddRewardExperience')
     expect(kit).not.toContain('AddRewardTierUpgrade')
+    expect(kit).not.toContain('AddRewardEquipment')
+  })
+
+  it('start gear is one piece per slot at the start tier, two accessories', () => {
+    const inc = file(gen({ startGear: 'rare', startTier: 'adept' }).files, 'tweak/quests/hw2cg_42.inc')
+    const gear = inc.split('\n').filter((l) => l.includes('AddRewardEquipment')).map((l) => l.trim())
+    expect(gear).toEqual(
+      ['main', 'offhand', 'head', 'chest', 'hands', 'feet', 'accessory', 'accessory'].map((s) => `AddRewardEquipment("${s}", "rare", "adept");`)
+    )
+    // before the repeat-reward flag: the gear is a first-time reward, given once
+    expect(inc.lastIndexOf('AddRewardEquipment')).toBeLessThan(inc.indexOf('SetRepeatRewardFlag'))
+    // gear alone is a kit
+    expect(file(gen({ startGear: 'common' }).files, 'tweak/quests/hw2cg_42.inc')).toContain(`CreateQuest("${KIT}"`)
   })
 
   it('the Endgame start preset is level 50, master and generous gold', () => {
-    expect(ENDGAME_START).toEqual({ startLevel: 50, startTier: 'master', startGold: 100000 })
+    expect(ENDGAME_START).toEqual({ startLevel: 50, startTier: 'master', startGold: 100000, startGear: 'epic' })
     const inc = file(gen({ ...ENDGAME_START }).files, 'tweak/quests/hw2cg_42.inc')
     expect(inc).toContain('AddRewardExperience(2401000);')
     expect(inc).toContain('AddRewardTierUpgrade("master");')
     expect(inc).toContain('AddRewardGold(100000);')
+    expect(inc).toContain('AddRewardEquipment("main", "epic", "master");')
   })
 
   it('stays deterministic with every option set', () => {
@@ -136,8 +150,10 @@ describe('progression options', () => {
     const b = gen(p, 9)
     expect(a.files).toEqual(b.files)
     expect(a.patches).toEqual(b.patches)
-    // the dungeon itself doesn't depend on the progression options
-    expect(a.summary.acts).toEqual(gen({}, 9).summary.acts)
+    // the dungeon follows the start tier (firstActTier 'start'); pinned to apprentice,
+    // it doesn't depend on the progression options at all
+    expect(a.summary.acts.every((x) => x.tier === 'master')).toBe(true)
+    expect(gen({ ...p, firstActTier: 'apprentice' }, 9).summary.acts).toEqual(gen({}, 9).summary.acts)
   })
 
   it('rejects bad values instead of crashing', () => {
@@ -153,7 +169,8 @@ describe('progression options', () => {
       { startTier: 'legend' as never },
       { startGold: -1 },
       { startGold: 1_000_001 },
-      { startGold: 10.5 }
+      { startGold: 10.5 },
+      { startGear: 'mythic' as never }
     ]) {
       const r = generateCampaign({ ...DEFAULT_PARAMETERS, ...bad }, 1)
       expect(r.ok, JSON.stringify(bad)).toBe(false)

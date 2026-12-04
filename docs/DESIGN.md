@@ -112,7 +112,9 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Start level (`startLevel`, `--start-level N`) | 1 | 1–50 | The **start kit**: once per character, at creation (event 10, P1), a hidden quest force-finished in every level, whose rewards sit behind a repeat-reward flag (a character flag). `AddRewardExperience(1000·(N-1)²)`, exact (quest XP ignores the multiplier). Not the `GiveExperience` node, which reaches every player (P2), nor quest start effects, which are once per save. Rows S2–S4. |
 | Start tier (`startTier`, `--start-tier T`) | apprentice | apprentice … master | Start kit: `AddRewardTierUpgrade(tier)` (P3's effect) |
 | Start gold (`startGold`, `--start-gold N`) | 0 | 0–1,000,000 | Start kit: `AddRewardGold(G)` (P4's effect) |
-| Preset "Endgame start" (`--endgame`, a checkbox in the app) | off | — | Level 50 + master + 100,000 gold. Go shopping, then go straight for the final boss. Row S5. |
+| Start gear (`startGear`, `--start-gear none\|Q`) | none | none, common, uncommon, rare, epic, legendary | Start kit: one `AddRewardEquipment(slot, quality, startTier)` per slot (main, offhand, head, chest, hands, feet, two accessories), into the inventory. Row S6. |
+| First act's enemies (`firstActTier`, `--first-act-tier start\|T`) | start | start, apprentice … master | Enemy tier of the start road and act 1; later acts climb from it to master. `start` follows the start tier, so an Endgame start meets master enemies throughout. |
+| Preset "Endgame start" (`--endgame`, a checkbox in the app) | off | — | Level 50 + master + 100,000 gold + epic gear. Go shopping, then go straight for the final boss. Row S5. |
 | Persistent characters | on | on / off | Forced `PERSISTENT_CHARS`: a character carries over between saves and new games of this campaign. It does **not** bring in official-campaign characters (M1), nor characters from another campaign or another build of the same one (P8). Both are game limits. Every character is created in its own campaign, so start options apply once, at creation. |
 | Tier-ups | trainer | trainer / act reward | Trainer NPC in town, or `AddRewardTierUpgrade` on act bosses |
 

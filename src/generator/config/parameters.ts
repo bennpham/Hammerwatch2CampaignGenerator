@@ -41,6 +41,17 @@ export interface CampaignParameters {
   startTier: Tier
   /** gold every new character is given, once, when it is created (the start kit) */
   startGold: number
+  /**
+   * a set of gear at the start tier, once, when a character is created (the start kit):
+   * `none`, or the quality of every piece. One per slot, two accessories; it lands in the
+   * inventory, rolled for the character's class (`GiveEquipment.as`)
+   */
+  startGear: StartGear
+  /**
+   * enemy tier of the road and act 1, the acts climbing from it to master: `start` follows
+   * `startTier` (a master start meets master enemies), or a tier of its own
+   */
+  firstActTier: 'start' | Tier
 }
 
 export const DEFAULT_PARAMETERS: CampaignParameters = {
@@ -58,15 +69,22 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   xpMultiplier: 1,
   startLevel: 1,
   startTier: 'apprentice',
-  startGold: 0
+  startGold: 0,
+  startGear: 'none',
+  firstActTier: 'start'
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
-export const ENDGAME_START: Pick<CampaignParameters, 'startLevel' | 'startTier' | 'startGold'> = {
+export const ENDGAME_START: Pick<CampaignParameters, 'startLevel' | 'startTier' | 'startGold' | 'startGear'> = {
   startLevel: 50,
   startTier: 'master',
-  startGold: 100_000
+  startGold: 100_000,
+  startGear: 'epic'
 }
+
+/** `Item::ParseQuality` names (Item.as), weakest first */
+export const GEAR_QUALITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const
+export type StartGear = 'none' | (typeof GEAR_QUALITIES)[number]
 
 export const LIMITS = {
   maxPlayers: [1, 16],
@@ -109,5 +127,11 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('startLevel', p.startLevel)
   if (!(TIERS as readonly string[]).includes(p.startTier)) errors.push(`startTier must be one of ${TIERS.join(', ')} (got "${p.startTier}")`)
   intIn('startGold', p.startGold)
+  if (p.startGear !== 'none' && !(GEAR_QUALITIES as readonly string[]).includes(p.startGear)) {
+    errors.push(`startGear must be none or one of ${GEAR_QUALITIES.join(', ')} (got "${p.startGear}")`)
+  }
+  if (p.firstActTier !== 'start' && !(TIERS as readonly string[]).includes(p.firstActTier)) {
+    errors.push(`firstActTier must be start or one of ${TIERS.join(', ')} (got "${p.firstActTier}")`)
+  }
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }

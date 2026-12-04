@@ -166,6 +166,28 @@ export function App(): React.JSX.Element {
             </select>
           </label>
           <label>
+            Start gear
+            <select value={params.startGear} onChange={(e) => set('startGear', e.target.value as CampaignParameters['startGear'])}>
+              <option value="none">None</option>
+              {['common', 'uncommon', 'rare', 'epic', 'legendary'].map((q) => (
+                <option key={q} value={q}>
+                  {q}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            First act's enemies
+            <select value={params.firstActTier} onChange={(e) => set('firstActTier', e.target.value as CampaignParameters['firstActTier'])}>
+              <option value="start">Match the start tier</option>
+              {['apprentice', 'adept', 'expert', 'master'].map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
             Start gold
             <input type="number" min={0} max={1000000} step={1000} value={params.startGold} onChange={(e) => set('startGold', Number(e.target.value))} />
           </label>
@@ -175,14 +197,14 @@ export function App(): React.JSX.Element {
             type="checkbox"
             checked={endgameOn}
             onChange={(e) => {
-              setParams({ ...params, ...(e.target.checked ? init.endgame : { startLevel: init.defaults.startLevel, startTier: init.defaults.startTier, startGold: init.defaults.startGold }) })
+              setParams({ ...params, ...(e.target.checked ? init.endgame : { startLevel: init.defaults.startLevel, startTier: init.defaults.startTier, startGold: init.defaults.startGold, startGear: init.defaults.startGear }) })
               setResult(null)
             }}
           />
           Endgame start
         </label>
         <p className="muted small">
-          Level {init.endgame.startLevel}, {init.endgame.startTier} tier, {init.endgame.startGold.toLocaleString()} gold: go shopping, then go for the final boss. Start options are given once to
+          Level {init.endgame.startLevel}, {init.endgame.startTier} tier, {init.endgame.startGold.toLocaleString()} gold, {init.endgame.startGear} gear: go shopping, then go for the final boss. Start options are given once to
           each new character. An XP multiplier other than ×1 patches the game's <code>Player.as</code> from your Hammerwatch 2 folder when you install or export.
         </p>
       </section>

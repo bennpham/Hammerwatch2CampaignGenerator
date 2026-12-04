@@ -41,7 +41,7 @@ export interface CampaignSummary {
     /** kill XP ×N through the install-time `Player.as` patch; quest XP scaled by the generator */
     xpMultiplier: number
     /** the start kit each new character gets once; null when there is none */
-    startKit: { level: number; tier: string; gold: number } | null
+    startKit: { level: number; tier: string; gold: number; gear: string } | null
   }
 }
 
@@ -98,7 +98,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
       })),
       progression: {
         xpMultiplier: params.xpMultiplier,
-        startKit: hasStartKit(params) ? { level: params.startLevel, tier: params.startTier, gold: params.startGold } : null
+        startKit: hasStartKit(params) ? { level: params.startLevel, tier: params.startTier, gold: params.startGold, gear: params.startGear } : null
       }
     }
   }
@@ -106,8 +106,11 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
 
 /** Whether new characters get a start kit (any start option above the stock level 1, apprentice, 0 gold). */
 export function hasStartKit(params: CampaignParameters): boolean {
-  return params.startLevel > 1 || params.startTier !== 'apprentice' || params.startGold > 0
+  return params.startLevel > 1 || params.startTier !== 'apprentice' || params.startGold > 0 || params.startGear !== 'none'
 }
+
+/** `Equipment::ParseItemSlot` names (Equipment.as): one piece per slot, two accessories */
+export const START_GEAR_SLOTS = ['main', 'offhand', 'head', 'chest', 'hands', 'feet', 'accessory', 'accessory'] as const
 
 interface BuiltFiles {
   files: GeneratedFile[]
@@ -209,6 +212,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     if (params.startLevel > 1) q.call('AddRewardExperience', xpToReachLevel(params.startLevel))
     if (params.startTier !== 'apprentice') q.call('AddRewardTierUpgrade', params.startTier)
     if (params.startGold > 0) q.call('AddRewardGold', params.startGold)
+    if (params.startGear !== 'none') for (const slot of START_GEAR_SLOTS) q.call('AddRewardEquipment', slot, params.startGear, params.startTier)
     q.comment('Rewards after this line are the repeat rewards: none.')
     q.call('SetRepeatRewardFlag', plan.flags.startKit)
     q.blank()
@@ -345,7 +349,8 @@ function progressionBlurb(params: CampaignParameters): string {
     const kit = [
       ...(params.startLevel > 1 ? [`level ${params.startLevel}`] : []),
       ...(params.startTier !== 'apprentice' ? [params.startTier] : []),
-      ...(params.startGold > 0 ? [`${params.startGold} gold`] : [])
+      ...(params.startGold > 0 ? [`${params.startGold} gold`] : []),
+      ...(params.startGear !== 'none' ? [`${params.startGear} gear`] : [])
     ]
     parts.push(` New characters start with ${kit.join(', ')}.`)
   }

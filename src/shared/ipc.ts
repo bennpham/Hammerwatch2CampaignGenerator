@@ -20,7 +20,7 @@ export interface InitialState {
   defaults: CampaignParameters
   themes: Array<{ id: string; label: string }>
   /** the "Endgame start" preset's start options */
-  endgame: Pick<CampaignParameters, 'startLevel' | 'startTier' | 'startGold'>
+  endgame: Pick<CampaignParameters, 'startLevel' | 'startTier' | 'startGold' | 'startGear'>
 }
 
 export type GenerateResponse =
