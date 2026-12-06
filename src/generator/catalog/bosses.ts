@@ -83,7 +83,7 @@ export const BOSSES: readonly BossDef[] = [
   boss('dace', 'Dace Arden', 'Dace Arden', 'actors/bosses/dace_arden/boss_dace_arden.unit', 15000, 'in-game', 'B3'),
   // close in and he drops into state_patrol: untargetable, walking the malgar_wp nodes
   // his arena lays out (28 in a loop); with none he stood frozen and unhittable (B4)
-  boss('malgar', 'Malgar', 'Malgar', 'actors/bosses/malgar/boss_malgar.unit', 18000, 'assumed', 'B4', { setup: { patrol: 'malgar_wp' } }),
+  boss('malgar', 'Malgar', 'Malgar', 'actors/bosses/malgar/boss_malgar.unit', 18000, 'in-game', 'B4', { setup: { patrol: 'malgar_wp' } }),
   // his unit has no bossbar block: his arena raises CreateBossBar (B5: no health shown)
   boss('judge', 'Judge Supreme', 'the Judge Supreme', 'actors/bosses/judge_supreme/boss_judge.unit', 35000, 'in-game', 'B5', {
     setup: { bar: 'gui/bossbar/portraits.sval:judge' }
@@ -91,19 +91,19 @@ export const BOSSES: readonly BossDef[] = [
   // state_start is immortal until event_intro re-arms skill_sphere_stop_intro (his
   // arena sends it, radius 360). His later sphere ends by itself: only his arena
   // sets the flag event_sphere that holds it (B6: invincible without the event)
-  boss('blight', 'Blight the Horrible', 'Blight the Horrible', 'actors/bosses/blight_the_horrible/boss_blight.unit', 50000, 'assumed', 'B6', {
+  boss('blight', 'Blight the Horrible', 'Blight the Horrible', 'actors/bosses/blight_the_horrible/boss_blight.unit', 50000, 'in-game', 'B6', {
     setup: { events: [{ event: 'event_intro', radius: 360 }] }
   }),
   // state_intro (immortal, flying high) holds until doombringer_introduced (B7: a
   // silhouette that never came down)
-  boss('doombringer', 'Doombringer', 'the Doombringer', 'actors/bosses/doombringer/boss_doombringer.unit', 60000, 'assumed', 'B7', {
+  boss('doombringer', 'Doombringer', 'the Doombringer', 'actors/bosses/doombringer/boss_doombringer.unit', 60000, 'in-game', 'B7', {
     setup: { perch: 'west' }
   }),
   // his fight is the soldier formations his arena spawns until he yields (196 nodes; B8:
   // a bare arena gave nothing to fight). He stays immortal (state_waypoints) and can't
   // yield outside the official level paths, so the arena runs a legion of waves and then
   // fades him out. 30 soldiers in four waves here; his arena counts 128 in formations.
-  boss('archibald', 'Archibald Steelwill', 'Archibald Steelwill', 'actors/bosses/archibald_steelwill/boss_brother.unit', 100000, 'assumed', 'B8', {
+  boss('archibald', 'Archibald Steelwill', 'Archibald Steelwill', 'actors/bosses/archibald_steelwill/boss_brother.unit', 100000, 'in-game', 'B8', {
     setup: {
       legion: [
         [{ unit: 'actors/humans/empire/empire_footman_archibald.unit', count: 6 }],
