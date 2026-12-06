@@ -105,6 +105,11 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
 }
 
 /** Whether new characters get a start kit (any start option above the stock level 1, apprentice, 0 gold). */
+/** Acts whose levels catch a late joiner up to their tier: above apprentice, with tier-ups on. */
+function tierCatchUps(params: CampaignParameters, acts: CampaignPlan['acts']): CampaignPlan['acts'] {
+  return params.tierUps ? acts.filter((a) => a.tier !== 'apprentice') : []
+}
+
 export function hasStartKit(params: CampaignParameters): boolean {
   return params.startLevel > 1 || params.startTier !== 'apprentice' || params.startGold > 0 || params.startGear !== 'none'
 }
@@ -175,7 +180,10 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('SetObjectiveDescription', k('quest.town.objective', `Reach ${townName}, then talk to ${giverName}`))
   q.call('AddMissionFlag', plan.flags.townReached, k('quest.town.mission', `Reach ${townName}`))
   // the XP multiplier's Player.as patch reaches kill XP only (progression.md), so quest XP is scaled here
-  q.call('AddRewardExperience', scaledQuestXp(500, params.xpMultiplier)).blank()
+  q.call('AddRewardExperience', scaledQuestXp(500, params.xpMultiplier))
+  // tier-ups: GiveTier only raises, and a finished quest rewards every machine's own character
+  if (params.tierUps && acts[0].tier !== 'apprentice') q.call('AddRewardTierUpgrade', acts[0].tier)
+  q.blank()
   for (const a of acts) {
     const n = a.number
     q.comment(`Act ${n}: reached (no hand-in, no walk back), then its boss; each reward starts the next quest.`)
@@ -196,7 +204,18 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     q.call('SetTurnIn', false)
     q.call('AddRewardGold', 2000 * n)
     const next = acts[n]
+    if (params.tierUps && next !== undefined && next.tier !== a.tier) q.call('AddRewardTierUpgrade', next.tier)
     if (next !== undefined) q.call('AddRewardQuest', next.quests.reach)
+    q.blank()
+  }
+
+  // --- tier catch-up: a character created inside an act (a late joiner) gets the act's tier ---
+  for (const a of tierCatchUps(params, acts)) {
+    q.comment(`Act ${a.number} tier catch-up: hidden, force-finished on a character created in the act; GiveTier only raises.`)
+    q.call('CreateQuest', a.quests.tier, k(`quest.act${a.number}tier.name`, `Trained for ${a.name}`), k(`quest.act${a.number}tier.detail`, `Ready for ${a.tier} foes.`))
+    q.call('SetHidden', true)
+    q.call('SetTurnIn', false)
+    q.call('AddRewardTierUpgrade', a.tier)
     q.blank()
   }
 
@@ -312,6 +331,10 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
 
   // a late joiner creates its character wherever the party is, so the kit trigger is in every level
   if (kit) for (const l of levels) addStartKit(l.level, plan.quests.kit, { x: 32, y: 32 })
+  for (const a of tierCatchUps(params, acts)) {
+    const mine = new Set([...a.floors.map((f) => f.path), a.arena])
+    for (const l of levels) if (mine.has(l.path)) addStartKit(l.level, a.quests.tier, { x: 32, y: 64 }, 'tier catch-up')
+  }
 
   // --- files -------------------------------------------------------------------------------
   const incPath = `tweak/quests/${id}.inc`

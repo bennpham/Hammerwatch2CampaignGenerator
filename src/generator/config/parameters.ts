@@ -31,6 +31,12 @@ export interface CampaignParameters {
   /** testing aids for playtests: a statue in each boss arena that kills the boss. Off for real campaigns. */
   debugTools: boolean
   /**
+   * tier-ups along the way: reaching the town raises every character to act 1's tier, each
+   * act boss to the next act's, and a character created inside an act (a late joiner) to that
+   * act's. `GiveTier` only ever raises, so a stronger start is never lowered.
+   */
+  tierUps: boolean
+  /**
    * Kill XP ×N: an install-time patch of the user's `scripts/Data/Player.as` `XPScale` (P5); 1 = no patch.
    * The patch never reaches quest XP, so the generator scales its own quest XP rewards by the same factor.
    */
@@ -66,6 +72,7 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   theme: 'random',
   lootChance: 0.75,
   debugTools: false,
+  tierUps: true,
   xpMultiplier: 1,
   startLevel: 1,
   startTier: 'apprentice',
@@ -114,7 +121,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('acts', p.acts)
   intIn('floorsPerAct', p.floorsPerAct)
   intIn('checkpointEvery', p.checkpointEvery)
-  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools'] as const) bool(b)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps'] as const) bool(b)
   if (p.theme !== 'random' && !FLOOR_THEMES.some((t) => t.id === p.theme)) {
     errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
   }

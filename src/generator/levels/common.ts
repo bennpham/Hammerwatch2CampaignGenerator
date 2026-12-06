@@ -140,14 +140,14 @@ export function rect(x0: number, y0: number, x1: number, y1: number): Array<[num
  * every level, because a late joiner creates its character wherever the
  * party is. [ASSUMED in play: VERIFICATION S1–S4]
  */
-export function addStartKit(lvl: Hw2Level, questId: string, at: Point): void {
+export function addStartKit(lvl: Hw2Level, questId: string, at: Point, label = 'start kit'): void {
   const finish = lvl.addScript('SetQuest', at.x + 64, at.y, [P.str('QuestID', questId), P.int('State', QUEST_FINISHED), P.bool('ForceSet', true)], {
-    label: 'start kit: finish'
+    label: `${label}: finish`
   })
   const reset = lvl.addScript('SetQuest', at.x + 32, at.y, [P.str('QuestID', questId), P.int('State', QUEST_INACTIVE), P.bool('ForceSet', true)], {
-    label: 'start kit: reset'
+    label: `${label}: reset`
   })
-  const created = lvl.addScript('GameEventTrigger', at.x, at.y, [P.int('Event', EVENT_CREATED_CHARACTER)], { label: 'start kit' })
+  const created = lvl.addScript('GameEventTrigger', at.x, at.y, [P.int('Event', EVENT_CREATED_CHARACTER)], { label })
   lvl.link(created, reset)
   // a beat later, so the Inactive sync reaches every machine first
   lvl.link(reset, finish, 100)

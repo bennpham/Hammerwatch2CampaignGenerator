@@ -137,6 +137,8 @@ Each start level is one stock boss in a bare generated arena, the same builder t
 | A3 | Shop tiers | Before act 2, the Armorer and the stall sell apprentice stock. After reaching act 2, adept stock (and so on per act). | |
 | A4 | Tiers and enemies | Each act's enemies are visibly tougher; the floor announcements say "Act N, depth M of 3." | |
 | A5 | Final boss | Only the last act's boss opens the end popup; its arena has just the "To town" hole. | |
+| A6 | Tier-ups (default on) | When the act 1 boss dies, the boss quest completes and every character becomes adept (the tier-up notice; adept gear can be equipped). Act 2's boss gives expert, act 3's master; the final boss gives none. With `--first-act-tier expert`, handing in "Find <town>" raises everyone to expert. | |
+| A7 | Late joiner tier catch-up (needs a second player) | Player 2 joins while the party is in act 3 and creates a character there: they become expert (act 3's tier); nobody else changes. A character created in town or act 1 gets nothing extra. | |
 
 ## S: progression options (M2, planned)
 

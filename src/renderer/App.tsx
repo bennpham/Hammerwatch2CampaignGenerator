@@ -132,6 +132,10 @@ export function App(): React.JSX.Element {
           Checkpoint on the floor before each boss
         </label>
         <label className="check">
+          <input type="checkbox" checked={params.tierUps} onChange={(e) => set('tierUps', e.target.checked)} />
+          Tier-ups: the town and each act boss raise you to the next act's tier
+        </label>
+        <label className="check">
           <input type="checkbox" checked={params.freshFloors} onChange={(e) => set('freshFloors', e.target.checked)} />
           Fresh floors: going down brings enemies and loot back
         </label>

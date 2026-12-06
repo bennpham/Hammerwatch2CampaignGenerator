@@ -116,7 +116,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | First act's enemies (`firstActTier`, `--first-act-tier start\|T`) | start | start, apprentice … master | Enemy tier of the start road and act 1; later acts climb from it to master. `start` follows the start tier, so an Endgame start meets master enemies throughout. |
 | Preset "Endgame start" (`--endgame`, a checkbox in the app) | off | — | Level 50 + master + 100,000 gold + epic gear. Go shopping, then go straight for the final boss. Row S5. |
 | Persistent characters | on | on / off | Forced `PERSISTENT_CHARS`: a character carries over between saves and new games of this campaign. It does **not** bring in official-campaign characters (M1), nor characters from another campaign or another build of the same one (P8). Both are game limits. Every character is created in its own campaign, so start options apply once, at creation. |
-| Tier-ups | trainer | trainer / act reward | Trainer NPC in town, or `AddRewardTierUpgrade` on act bosses |
+| Tier-ups (`tierUps`, `--no-tier-ups`) | on | on / off | `AddRewardTierUpgrade` (the `GiveTier` effect, which only ever raises): the town quest gives act 1's tier, each act boss the next act's, and a hidden catch-up quest per act gives a character created inside it (a late joiner) the act's tier. A trainer NPC is M4. Rows A6, A7. |
 
 ## World options
 

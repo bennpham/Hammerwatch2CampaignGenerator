@@ -31,6 +31,7 @@ if (args.includes('--checkpoint-before-boss')) params.checkpointBeforeBoss = tru
 if (args.includes('--no-fresh-floors')) params.freshFloors = false
 if (args.includes('--no-persist')) params.persistentCharacters = false
 if (args.includes('--debug')) params.debugTools = true
+if (args.includes('--no-tier-ups')) params.tierUps = false
 if (args.includes('--endgame')) Object.assign(params, ENDGAME_START)
 params.xpMultiplier = num('xp') ?? params.xpMultiplier
 params.startLevel = num('start-level') ?? params.startLevel

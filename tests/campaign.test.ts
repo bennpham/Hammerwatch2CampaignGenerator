@@ -219,6 +219,41 @@ describe('generateCampaign', () => {
     expect(renderTestKitBuffs()).toContain('<float name="dmg-taken-mul">0</float>')
   })
 
+  it('tiers the party up: act 1 in town, the next act from each boss, a late joiner to its act', () => {
+    const inc = (p: Partial<CampaignParameters> = {}): string => file(gen(p).files, 'tweak/quests/hw2cg_42.inc')
+    const quest = (text: string, id: string): string => {
+      const from = text.indexOf(`\tCreateQuest("${id}"`)
+      const to = text.indexOf('\tCreateQuest(', from + 1)
+      return text.slice(from, to < 0 ? undefined : to)
+    }
+    // the default ladder: apprentice, adept, expert, master; act 1 is apprentice, so town gives none
+    const d = inc()
+    expect(quest(d, 'hw2cg_42_mq_town')).not.toContain('AddRewardTierUpgrade')
+    expect(quest(d, 'hw2cg_42_mq_act1_boss')).toContain('AddRewardTierUpgrade("adept");')
+    expect(quest(d, 'hw2cg_42_mq_act2_boss')).toContain('AddRewardTierUpgrade("expert");')
+    expect(quest(d, 'hw2cg_42_mq_act3_boss')).toContain('AddRewardTierUpgrade("master");')
+    expect(quest(d, 'hw2cg_42_mq_act4_boss')).not.toContain('AddRewardTierUpgrade')
+    // a late joiner's catch-up quest per act above apprentice, cycled in that act's levels only
+    expect(quest(d, 'hw2cg_42_tier_act1')).toBe('')
+    expect(quest(d, 'hw2cg_42_tier_act3')).toContain('AddRewardTierUpgrade("expert");')
+    const r = gen()
+    const cycled = (name: string): string[] =>
+      scripts(lvl(r.files, name), 'SetQuest')
+        .map((s) => str(s, 'QuestID')!)
+        .filter((q) => q.includes('_tier_act'))
+    expect(new Set(cycled('act3_floor1'))).toEqual(new Set(['hw2cg_42_tier_act3']))
+    expect(new Set(cycled('act3_boss'))).toEqual(new Set(['hw2cg_42_tier_act3']))
+    expect(cycled('act1_floor1')).toEqual([])
+    expect(cycled('town')).toEqual([])
+    // a strong first act: everyone is raised on reaching the town
+    expect(quest(inc({ firstActTier: 'expert' }), 'hw2cg_42_mq_town')).toContain('AddRewardTierUpgrade("expert");')
+    // all master (an Endgame start): no boss tier-ups, nothing to catch up past the town
+    const m = inc({ startTier: 'master' })
+    expect(quest(m, 'hw2cg_42_mq_act1_boss')).not.toContain('AddRewardTierUpgrade')
+    // off: no tier rewards outside the start kit
+    expect(inc({ tierUps: false, firstActTier: 'expert' })).not.toContain('AddRewardTierUpgrade')
+  })
+
   it('raises the tier across the acts and climbs the boss ladder to the strongest', () => {
     const acts = gen({ acts: 4 }).summary.acts
     expect(acts.map((a) => a.tier)).toEqual(['apprentice', 'adept', 'expert', 'master'])

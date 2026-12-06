@@ -121,6 +121,14 @@ The levers below are what the probes proved. What the generator actually emits i
 - `GiveExperience` hits everyone present.
 - Players who join later are caught up by the late-joiner rule above.
 
+### Tier-ups along the way (built, M2)
+
+`AddRewardTierUpgrade(tier)` is the `GiveTier` effect: on each machine it calls `PlayerRecord.GiveTier` for the local character, which **only ever raises** (`if (int(newTier) <= tier) return;`, `PlayerRecord.as:1274`) [VERIFIED by code; the effect itself IN-GAME, P3]. So tier rewards can be generous: a stronger character is never lowered.
+- The town quest gives act 1's tier (above apprentice only, e.g. `--first-act-tier expert`).
+- Each act boss quest gives the next act's tier when it differs.
+- A hidden `<id>_tier_act<n>` quest per act above apprentice, cycled like the start kit (event 10 → Inactive → Finished) in that act's floors and arena, catches a late joiner up. Force-finishing it rewards every machine's own character, which is harmless: they already have the act's tier.
+- Status: ASSUMED in play (rows A6, A7).
+
 ### The start kit (built, M2)
 
 What the generator emits for start level, tier and gold. It is granted **once per character**, automatically, when the character is created.

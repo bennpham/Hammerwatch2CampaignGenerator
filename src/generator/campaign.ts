@@ -85,7 +85,8 @@ export interface ActPlan {
   arena: string
   /** Run flag set on the act's first floor */
   reachedFlag: string
-  quests: { reach: string; boss: string }
+  /** `tier`: the hidden catch-up quest for a character created inside the act (a late joiner) */
+  quests: { reach: string; boss: string; tier: string }
 }
 
 export interface CampaignPlan {
@@ -193,7 +194,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       floors,
       arena: `${dir}/act${a}_boss.lvl`,
       reachedFlag: `${id}_act${a}_reached`,
-      quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss` }
+      quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss`, tier: `${id}_tier_act${a}` }
     })
   }
 
