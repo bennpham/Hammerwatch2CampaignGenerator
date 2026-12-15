@@ -172,3 +172,24 @@ One generated zone per biome, chained in a loop (probes/README.md, Probe 6; disc
 | O8 | Minimap | On entry, the whole zone is revealed: land, cliffs and water are readable. | |
 | O9 | Enemies | Three packs stand beside the trail in each zone. | |
 | O10 | Town plaza and start road (any campaign build) | The cobbles now show: the town's plaza and the start road's middle are paved, not grass. | |
+
+## Z: starts and act zones in the campaign (M3)
+
+The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Three builds, each two short acts with the boss-kill statue, so the act-to-act way is quick:
+- **Beach build** (Z1, Z4–Z7): `npm run gen -- --seed 61 --start beach --acts 2 --floors 1 --debug --install`
+- **Escape build** (Z2): `npm run gen -- --seed 62 --start escape --acts 2 --floors 1 --debug --install`
+- **Desert build** (Z3): `npm run gen -- --seed 63 --start desert --acts 2 --floors 1 --debug --install`
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| Z1 | Beach start | The lobby offers "Shipwrecked near <town>". "Shipwrecked!" shows; a rowboat and barrels, crates and planks lie on the sand by you. "Find <town>" is tracked. A trail leads to a road off the north edge, into the town. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
+| Z2 | Prison escape (**the floor's way up stays shut**: ASSUMED, the stock exits start disabled until a script enables them) | "Escape from the cells". You start in a small prison room; "Escape!" shows; the exits round the arrival point don't take you anywhere. The ping leads to the revealed deeper exit, which comes out of a cave mouth on the surface ("Free at Last"). That cave mouth leads back into the cells. A road north leads into town. | |
+| Z3 | Desert start | "Lost in the desert". "Lost in the Sands" shows; a trail between basalt cliffs, rocks on the sand beyond them; a road into town. | |
+| Z4 | Act zone, the way in | The town's hole lands you in front of a cave mouth outdoors, in act 1's biome, with "<act name>" and "Find the cave mouth into <act>." The act quest finishes there. Four packs of the act's enemies line the trail; the cave mouth at the end leads to the first floor. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
+| Z5 | Act zone, the ways back | The cave mouth you came out of leads back to town. On the first floor, the exits round the arrival point lead up into the zone, in front of the cave mouth into the floor. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
+| Z6 | Into act 2 | Kill act 1's boss (the statue): its "Onward" hole leads into act 2's zone, in a different biome. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
+| Z7 | Fresh going down | Clear part of the zone, go back to town and down the hole again: the zone's packs are back. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
+
+**Notes from the hw2cg_61 play (2026-12-14):**
+- The boss arenas are dark and hard to see. To do: light them (more lights, or a brighter env than the theme's `grotto.env`). ROADMAP M4.
+- Idea: port some of the stock towns now and then, so the town looks nicer than our hedge-and-cobble square. ROADMAP M4.

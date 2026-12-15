@@ -8,7 +8,7 @@ import { applyInstallPatches, newestUnpackedAssets } from '../src/main/packer'
 import { HW2_ROOT, assetFile } from './hw2Install'
 
 function gen(params: Partial<CampaignParameters> = {}, seed = 42) {
-  const r = generateCampaign({ ...DEFAULT_PARAMETERS, acts: 2, floorsPerAct: 2, ...params }, seed)
+  const r = generateCampaign({ ...DEFAULT_PARAMETERS, acts: 2, floorsPerAct: 2, start: 'road', actZones: false, ...params }, seed)
   if (!r.ok) throw new Error(r.errors.join('\n'))
   return r
 }

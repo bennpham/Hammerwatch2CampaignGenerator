@@ -1,16 +1,13 @@
 import { Hw2Level, P } from '../hw2/model'
 import type { ExitTarget } from './caveFloor'
-import { EVENT_CREATED_CHARACTER, QUEST_ACTIVE, QUEST_INACTIVE, addGuidance, addLight, paintWalledArea, px, rect } from './common'
+import { addFirstQuestStart, addGuidance, addLight, paintWalledArea, px, rect } from './common'
 
 /**
  * The "town" start (DESIGN.md start zones): a short walled road outside the
  * town. A new game spawns at its south end; a gap in the hedge at the north
  * end leads into town. A few easy enemies stand on the road.
  *
- * It starts the first main quest: on `PlayerCreatedCharacter` (event 10, P1),
- * and on entry as well, because with persistent characters an existing
- * character never fires event 10. Both go through `CheckQuest{Inactive}`, so
- * a quest already under way is never restarted. Pure, no RNG.
+ * It starts the first main quest (`addFirstQuestStart`). Pure, no RNG.
  */
 
 export interface StartZoneSpec {
@@ -57,22 +54,13 @@ export function buildStartZone(spec: StartZoneSpec): Hw2Level {
   )
   for (const dx of [-GAP - 1, GAP + 2]) addLight(lvl, px(cx + dx), px(3), [0.55, 0.42, 0.25, 0], 180)
 
-  const { entered } = addGuidance(
+  addGuidance(
     lvl,
     { title: spec.title, text: spec.text, reveal: { x: px(cx), y: px(H / 2), radius: 1200 }, forward: { x: gate.x, y: gate.y + 16 } },
     { x: spawn.x - 160, y: spawn.y }
   )
 
-  // --- the first main quest ---------------------------------------------------------------
-  const start = lvl.addScript('SetQuest', spawn.x - 96, spawn.y + 64, [P.str('QuestID', spec.firstQuest), P.int('State', QUEST_ACTIVE), P.bool('ForceSet', true)])
-  const ifNew = lvl.addScript('CheckQuest', spawn.x - 128, spawn.y + 64, [
-    P.str('QuestID', spec.firstQuest),
-    P.int('State', QUEST_INACTIVE),
-    P.ids('OnTrue', [start.id])
-  ])
-  const created = lvl.addScript('GameEventTrigger', spawn.x - 160, spawn.y + 64, [P.int('Event', EVENT_CREATED_CHARACTER)], { label: 'created character' })
-  lvl.link(created, ifNew)
-  lvl.link(entered, ifNew, 250)
+  addFirstQuestStart(lvl, spec.firstQuest, { x: spawn.x - 160, y: spawn.y + 64 })
 
   // --- a few easy fights on the road ----------------------------------------------------------
   for (const [tx, ty] of [

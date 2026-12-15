@@ -13,7 +13,7 @@ import { ValueNoise } from '../outdoor/noise'
 import { carveTrails } from '../outdoor/paths'
 import { pick, scatterProps } from '../outdoor/scatter'
 import type { ExitTarget } from './caveFloor'
-import { addGuidance, addLight, px } from './common'
+import { FLAG_RUN, addFirstQuestStart, addGuidance, addLight, px } from './common'
 
 /**
  * A compact outdoor zone (outdoor-levels.md, Our build): raised land rimmed
@@ -25,11 +25,18 @@ import { addGuidance, addLight, px } from './common'
  *   running into the sea, no cliff, for the shipwreck start), or a `cave`
  *   (the mouth of a rock outcrop, for arrivals from below).
  * - Exit: a `neck` off the north edge, or a `cave` mouth in an outcrop.
+ * - Optionally: the arrival's cave mouth leads back (`back`), the exit's cave
+ *   mouth is also an arrival from below (`exitStartId`), Run flags are set on
+ *   entry, the first main quest starts here, and wreckage lies on the beach.
  *
  * All randomness comes from `rand`. Bounded: at most `MAX_ATTEMPTS` masks are
  * drawn; a zone whose exit can't be reached from its arrival is thrown away.
  * Returns null when every attempt fails.
  */
+
+/** StartIDs of an act's outdoor zone: arriving from the town (or the arena above), and coming back up from the act's first floor */
+export const ZONE_FROM_ABOVE = 'zone_arrival'
+export const ZONE_FROM_BELOW = 'zone_from_below'
 
 export type ZoneArrival = 'neck' | 'beach' | 'cave'
 export type ZoneExit = 'neck' | 'cave'
@@ -38,7 +45,18 @@ export interface OutdoorZoneSpec {
   biome: BiomeDef
   arrival: ZoneArrival
   exit: ZoneExit
-  target: ExitTarget
+  /** where the exit leads; `resetLevel` enters it fresh (going down) */
+  target: ExitTarget & { resetLevel?: boolean }
+  /** a `cave` arrival's mouth leads back here (the way up) */
+  back?: ExitTarget
+  /** a `cave` exit's mouth is also an arrival, with this StartID (coming back up) */
+  exitStartId?: string
+  /** Run flags set on every entry */
+  setFlags?: readonly string[]
+  /** the first main quest, started here (a campaign's start level) */
+  firstQuest?: string
+  /** a beached rowboat and flotsam by a `beach` arrival (the shipwreck start) */
+  wreck?: boolean
   /** StartID of the arrival point */
   arrivalStartId: string
   /** also a default (StartID-less) LevelStart there: a campaign's start level needs one */
@@ -197,6 +215,7 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   for (const p of packs) grid.markDisc(p, 2, WorldGrid.RESERVED)
 
   const props: Array<{ path: string; x: number; y: number }> = []
+  if (spec.wreck === true && !placeWreck(rand, grid, arrival, props)) return null
   scatterProps(rand, grid, biome, spec.density ?? 60, (path, x, y) => props.push({ path, x, y }))
   if (grid.reach(arrival)[exit.y * W + exit.x] !== 1) return null
 
@@ -214,6 +233,20 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   const at = { x: px(arrival.x) + 8, y: px(arrival.y) + 8 }
   if (spec.defaultStart === true) lvl.addScript('LevelStart', at.x, at.y, [], { label: 'new game' })
   lvl.addScript('LevelStart', at.x, at.y, [P.str('StartID', spec.arrivalStartId)], { label: spec.arrivalStartId })
+  if (spec.back !== undefined && arrivalCrop !== null) {
+    const door = doorOf(arrivalCrop)!
+    const sensor = lvl.addCircleSensor(door.x + 16, door.y - 12, 12)
+    lvl.addScript(
+      'AllPlayersLevelExit',
+      door.x + 64,
+      door.y + 32,
+      [P.ids('Areas', [sensor.id]), P.str('Level', spec.back.level), P.str('StartID', spec.back.startId), P.float('TimeTravelHours', 0)],
+      { label: 'back' }
+    )
+  }
+  if (spec.exitStartId !== undefined && exitCrop !== null) {
+    lvl.addScript('LevelStart', px(exit.x) + 8, px(exit.y) + 8, [P.str('StartID', spec.exitStartId)], { label: spec.exitStartId })
+  }
 
   // exit
   let way: { x: number; y: number }
@@ -230,15 +263,28 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
     'AllPlayersLevelExit',
     way.x + 48,
     way.y + 32,
-    [P.ids('Areas', [area]), P.str('Level', spec.target.level), P.str('StartID', spec.target.startId), P.float('TimeTravelHours', 0)],
+    [
+      P.ids('Areas', [area]),
+      P.str('Level', spec.target.level),
+      P.str('StartID', spec.target.startId),
+      P.float('TimeTravelHours', 0),
+      ...(spec.target.resetLevel === true ? [P.bool('ResetLevel', true)] : [])
+    ],
     { label: 'onward' }
   )
 
-  addGuidance(
+  const { entered } = addGuidance(
     lvl,
     { title: spec.title, text: spec.text, reveal: { x: px(cx), y: px(cy), radius: px(Math.max(W, H)) }, forward: way },
     { x: at.x - 160, y: at.y }
   )
+
+  let flagY = at.y + 48
+  for (const flag of spec.setFlags ?? []) {
+    lvl.link(entered, lvl.addScript('SetFlag', at.x - 128, flagY, [P.str('Flag', flag), P.int('State', FLAG_RUN)], { label: flag }))
+    flagY += 48
+  }
+  if (spec.firstQuest !== undefined) addFirstQuestStart(lvl, spec.firstQuest, { x: at.x - 224, y: at.y + 96 })
 
   // enemies: `_autostart` comes from level_setup.pfb, which we don't place, so start them here (as the start road does)
   for (const p of packs) lvl.addScript('EnemyPlacement', px(p.x) + 8, px(p.y) + 8, [P.int('Spread', 24), P.str('Type', spec.packType ?? 'few')], { label: 'pack' })
@@ -251,6 +297,49 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
     for (const t of [arrival, exit, ...packs]) addLight(lvl, px(t.x) + 8, px(t.y) + 8, [0.55, 0.5, 0.4, 0], 220)
   }
   return lvl
+}
+
+const BOAT = 'doodads/generic/boat.unit'
+const FLOTSAM = [
+  'doodads/generic/containers/barrel_wood.unit',
+  'doodads/generic/containers/crate_wood_16x16.unit',
+  'doodads/terrain/plank_burried.unit',
+  'doodads/terrain/plank_burried_small.unit'
+]
+
+/** The boat's footprint in tiles round its anchor: its collision boxes span x -38…71, y -40…30 px. */
+const BOAT_FOOT = { x0: -3, x1: 4, y0: -3, y1: 1 }
+
+/**
+ * The shipwreck: a rowboat beached beside the arrival, on free sand, and
+ * flotsam strewn round it, all off the trail. Searches rows and columns
+ * outward from beside the arrival (bounded). False when the beach has no room.
+ */
+function placeWreck(rand: Rand, grid: WorldGrid, arrival: Tile, props: Array<{ path: string; x: number; y: number }>): boolean {
+  const side = rand.nextFloat() < 0.5 ? -1 : 1
+  const fits = (t: Tile) => {
+    for (let y = t.y + BOAT_FOOT.y0; y <= t.y + BOAT_FOOT.y1; y++) for (let x = t.x + BOAT_FOOT.x0; x <= t.x + BOAT_FOOT.x1; x++) if (!grid.free(x, y)) return false
+    return true
+  }
+  let boat: Tile | null = null
+  for (let dy = 0; dy <= 8 && boat === null; dy++) {
+    for (let dx = 0; dx <= 12 && boat === null; dx++) {
+      for (const s of [side, -side]) {
+        const t = { x: arrival.x + s * (6 + dx), y: arrival.y - dy }
+        if (boat === null && fits(t)) boat = t
+      }
+    }
+  }
+  if (boat === null) return false
+  props.push({ path: BOAT, x: boat.x, y: boat.y })
+  for (let y = boat.y + BOAT_FOOT.y0; y <= boat.y + BOAT_FOOT.y1; y++) for (let x = boat.x + BOAT_FOOT.x0; x <= boat.x + BOAT_FOOT.x1; x++) grid.set(x, y, WorldGrid.SOLID)
+  for (let k = 0; k < 24 && props.length < 8; k++) {
+    const t = { x: arrival.x + rand.iRand(-8, 9), y: arrival.y + rand.iRand(-6, 4) }
+    if (!grid.discAll(t, 1, (x, y) => grid.free(x, y))) continue
+    props.push({ path: FLOTSAM[rand.iRand(0, FLOTSAM.length)], x: t.x + 0.5, y: t.y + 0.5 })
+    grid.markDisc(t, 1, WorldGrid.SOLID)
+  }
+  return true
 }
 
 /** The walkable tile nearest `t` (rings outward, bounded by the grid), or null. */

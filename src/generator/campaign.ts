@@ -6,10 +6,14 @@ import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomC
 import type { RoomSize, SecondExit } from './catalog/randomCave'
 import { FLOOR_THEMES, TIERS, floorTheme, racesForTier, sizeForPosition, themeRooms, themeSizes } from './catalog/themes'
 import type { FloorTheme, Tier } from './catalog/themes'
-import type { CampaignParameters } from './config/parameters'
+import { START_KINDS } from './config/parameters'
+import type { CampaignParameters, StartKind } from './config/parameters'
 import { npcTextures } from './hw2/textFiles'
 import { FROM_ACT_FLOOR } from './levels/bossArena'
 import { FROM_ACT } from './levels/town'
+import { ZONE_FROM_ABOVE, ZONE_FROM_BELOW } from './levels/outdoorZone'
+import { BIOME_IDS } from './outdoor/biomes'
+import type { BiomeId } from './outdoor/biomes'
 
 /**
  * The campaign's shape, decided before any level is built. Pure function of
@@ -31,6 +35,16 @@ import { FROM_ACT } from './levels/town'
  *   boss too. Each is a waystone destination, unlocked on first arrival.
  * - **Fresh floors**: going down (deeper exits, the town's hole, onward holes,
  *   waystone destinations) enters a floor with ResetLevel; going up never does.
+ *
+ * - **Start** (DESIGN.md, Start zones): the road, a beach, a prison escape
+ *   (a prison floor, then the surface) or the desert, chosen or drawn.
+ * - **Act zones**: optionally an outdoor zone before each act's first floor,
+ *   entered out of a cave mouth and left down another; biomes drawn with no
+ *   immediate repeat. Zones are built from `zoneSeed`, drawn from the same
+ *   stream, so the outdoor builder's own draws never shift the plan's.
+ *
+ * The start and zone draws come after every older draw, so adding them left
+ * the rest of each seed's plan as it was.
  *
  * Main quests: "Find <town>" (handed in at the quest giver), then per act
  * "Act N: <name>" (taken from the giver for act 1; finished on arrival) and
@@ -87,7 +101,21 @@ export interface ActPlan {
   reachedFlag: string
   /** `tier`: the hidden catch-up quest for a character created inside the act (a late joiner) */
   quests: { reach: string; boss: string; tier: string }
+  /** the outdoor zone before the first floor, or null */
+  zone: { path: string; biome: BiomeId } | null
 }
+
+/** How the campaign opens. The level a new game starts in is `paths.start`. */
+export interface StartPlan {
+  kind: StartKind
+  /** the outdoor zone's biome: the beach and desert starts, and the escape's surface */
+  biome: BiomeId | null
+  /** the escape: a prison floor (at `paths.start`), then the surface zone */
+  escape: { room: string; size: RoomSize; exit: SecondExit; surface: string } | null
+}
+
+/** Biomes the escape can surface into. */
+const ESCAPE_BIOMES: readonly BiomeId[] = ['highlands', 'woods', 'snow']
 
 export interface CampaignPlan {
   id: string
@@ -105,6 +133,9 @@ export interface CampaignPlan {
   flags: { townReached: string; victory: string; startKit: string }
   waystone: string
   freshFloors: boolean
+  start: StartPlan
+  /** seeds the outdoor zones' builder (one `Rand` for all of them, in level order) */
+  zoneSeed: number
 }
 
 function pick<T>(rand: Rand, xs: readonly T[]): T {
@@ -194,9 +225,30 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       floors,
       arena: `${dir}/act${a}_boss.lvl`,
       reachedFlag: `${id}_act${a}_reached`,
-      quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss`, tier: `${id}_tier_act${a}` }
+      quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss`, tier: `${id}_tier_act${a}` },
+      zone: null
     })
   }
+
+  // --- drawn last, so older draws keep their place ---------------------------------------
+  const kind: StartKind = params.start === 'random' ? pick(rand, START_KINDS) : params.start
+  let start: StartPlan = { kind, biome: kind === 'beach' ? 'coast' : kind === 'desert' ? 'desert' : null, escape: null }
+  if (kind === 'escape') {
+    const prison = floorTheme('prison')!
+    const size = themeSizes(prison)[0]
+    const room = pick(rand, themeRooms(prison, size))
+    const exit = pick(rand, roomExits(room))
+    start = { kind, biome: pick(rand, ESCAPE_BIOMES), escape: { room, size, exit, surface: `${dir}/start_surface.lvl` } }
+  }
+  if (params.actZones) {
+    let prev: BiomeId | null = start.biome
+    for (const act of acts) {
+      const biome = pick(rand, BIOME_IDS.filter((b) => b !== prev))
+      act.zone = { path: `${dir}/act${act.number}_outside.lvl`, biome }
+      prev = biome
+    }
+  }
+  const zoneSeed = rand.nextInt(2 ** 31 - 1)
 
   return {
     id,
@@ -211,7 +263,9 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     quests: { town: `${id}_mq_town`, kit: `${id}_start_kit` },
     flags: { townReached: `${id}_town_reached`, victory: `${id}_victory`, startKit: `${id}_start_kit_given` },
     waystone: `${id}_waystone`,
-    freshFloors: params.freshFloors
+    freshFloors: params.freshFloors,
+    start,
+    zoneSeed
   }
 }
 
@@ -221,9 +275,17 @@ export interface Link {
   resetLevel: boolean
 }
 
-/** A floor's exits: up to the floor above (or town from an act's first floor), down to the next floor (or the act's arena). */
+/**
+ * A floor's exits: up to the floor above (from an act's first floor, its
+ * outdoor zone, or the town), down to the next floor (or the act's arena).
+ */
 export function floorLinks(plan: CampaignPlan, act: ActPlan, i: number): { up: Link; down: Link } {
-  const up: Link = i === 0 ? { level: plan.paths.town, startId: FROM_ACT, resetLevel: false } : { level: act.floors[i - 1].path, startId: START_FROM_BELOW, resetLevel: false }
+  const up: Link =
+    i > 0
+      ? { level: act.floors[i - 1].path, startId: START_FROM_BELOW, resetLevel: false }
+      : act.zone !== null
+        ? { level: act.zone.path, startId: ZONE_FROM_BELOW, resetLevel: false }
+        : { level: plan.paths.town, startId: FROM_ACT, resetLevel: false }
   const down: Link =
     i === act.floors.length - 1
       ? { level: act.arena, startId: FROM_ACT_FLOOR, resetLevel: true }
@@ -231,10 +293,17 @@ export function floorLinks(plan: CampaignPlan, act: ActPlan, i: number): { up: L
   return { up, down }
 }
 
-/** Where an act's arena leads onward: the next act's first floor, or nowhere after the final boss. */
+/** Where an act's arena leads onward: into the next act, or nowhere after the final boss. */
 export function onwardFrom(plan: CampaignPlan, act: ActPlan): Link | null {
   const next = plan.acts[act.number]
-  return next === undefined ? null : { level: next.floors[0].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors }
+  return next === undefined ? null : actEntrance(plan, next)
+}
+
+/** The way into an act: its outdoor zone, else its first floor. Going down, so fresh when floors are. */
+export function actEntrance(plan: CampaignPlan, act: ActPlan): Link {
+  return act.zone !== null
+    ? { level: act.zone.path, startId: ZONE_FROM_ABOVE, resetLevel: plan.freshFloors }
+    : { level: act.floors[0].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors }
 }
 
 export function allFloors(plan: CampaignPlan): FloorPlan[] {

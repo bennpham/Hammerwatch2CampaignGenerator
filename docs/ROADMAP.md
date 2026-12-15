@@ -48,11 +48,16 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - [x] **Discovery** (2026-12-06): [discovery/outdoor-levels.md](discovery/outdoor-levels.md).
 - [x] Port the AE `world/` builder to HW2 output: `src/generator/outdoor/` (mask, cliffs, fence, trail, scatter) and `levels/outdoorZone.ts`.
 - [x] Biomes: coast, desert, highlands, woods, snow.
-- **Built (2026-12-06), awaiting play: probe 6, rows O1–O10.** Then wire the zones into the campaign:
-  - starts: beach, escape (prison/cave → surface), desert, town;
-  - an optional outdoor zone per act.
+- [x] Probe 6 (2026-12-14): O1–O3 and O6 pass; O4, O5 and the desert re-test after fixes.
+- [x] **Wired into the campaign (2026-12-14), awaiting play: rows Z1–Z7.**
+  - starts (`start`, default random): road, beach (a wreck), escape (a prison floor, then a surface zone), desert;
+  - an outdoor zone before each act (`actZones`, default on), in and out by cave mouths.
+- [ ] The desert start's oasis.
 
 ## M4: quests and guidance polish
+
+- **Brighter boss arenas** (play note, 2026-12-14): they are dark and hard to see. More lights, or a brighter env than the theme's.
+- **Nicer towns** (user idea, 2026-12-14): sometimes port a stock town (e.g. Haart's Landing, Scalem, Aventurine) instead of our generated square. Needs discovery: which towns are self-contained, how to retarget their exits, NPCs and quests, and the user's own install as the source (invariant 8: never copy game files into the repo).
 
 - Side quests (kill, collect, find) with a density option.
 - Quest-gated shops, a trainer, and the tier-up option.

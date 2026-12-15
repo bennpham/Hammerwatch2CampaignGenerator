@@ -95,6 +95,16 @@ export function App(): React.JSX.Element {
             <input value={seed} inputMode="numeric" onChange={(e) => setSeed(e.target.value.replace(/[^0-9]/g, ''))} />
           </label>
           <label>
+            Start
+            <select value={params.start} onChange={(e) => set('start', e.target.value as CampaignParameters['start'])}>
+              <option value="random">Random</option>
+              <option value="road">The road into town</option>
+              <option value="beach">Shipwrecked on a beach</option>
+              <option value="escape">Prison escape</option>
+              <option value="desert">Lost in the desert</option>
+            </select>
+          </label>
+          <label>
             Act look
             <select value={params.theme} onChange={(e) => set('theme', e.target.value)}>
               <option value="random">Random</option>
@@ -130,6 +140,10 @@ export function App(): React.JSX.Element {
         <label className="check">
           <input type="checkbox" checked={params.checkpointBeforeBoss} onChange={(e) => set('checkpointBeforeBoss', e.target.checked)} />
           Checkpoint on the floor before each boss
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={params.actZones} onChange={(e) => set('actZones', e.target.checked)} />
+          Outdoor zones: an outdoor area before each act's floors
         </label>
         <label className="check">
           <input type="checkbox" checked={params.tierUps} onChange={(e) => set('tierUps', e.target.checked)} />

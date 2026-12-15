@@ -58,7 +58,19 @@ export interface CampaignParameters {
    * `startTier` (a master start meets master enemies), or a tier of its own
    */
   firstActTier: 'start' | Tier
+  /**
+   * how the campaign opens (DESIGN.md, Start zones): `road` (a walled road into town),
+   * `beach` (shipwrecked on a coast), `escape` (a prison floor, then the surface),
+   * `desert`, or `random` (one of them, from the seed)
+   */
+  start: StartChoice
+  /** an outdoor zone before each act's first floor: down the town's hole, out of a cave mouth, along a trail, into the act */
+  actZones: boolean
 }
+
+export const START_KINDS = ['road', 'beach', 'escape', 'desert'] as const
+export type StartKind = (typeof START_KINDS)[number]
+export type StartChoice = StartKind | 'random'
 
 export const DEFAULT_PARAMETERS: CampaignParameters = {
   name: 'Hammerwatch 2 Campaign',
@@ -78,7 +90,9 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   startTier: 'apprentice',
   startGold: 0,
   startGear: 'none',
-  firstActTier: 'start'
+  firstActTier: 'start',
+  start: 'random',
+  actZones: true
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
@@ -121,7 +135,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('acts', p.acts)
   intIn('floorsPerAct', p.floorsPerAct)
   intIn('checkpointEvery', p.checkpointEvery)
-  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps'] as const) bool(b)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones'] as const) bool(b)
   if (p.theme !== 'random' && !FLOOR_THEMES.some((t) => t.id === p.theme)) {
     errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
   }
@@ -139,6 +153,9 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   }
   if (p.firstActTier !== 'start' && !(TIERS as readonly string[]).includes(p.firstActTier)) {
     errors.push(`firstActTier must be start or one of ${TIERS.join(', ')} (got "${p.firstActTier}")`)
+  }
+  if (p.start !== 'random' && !(START_KINDS as readonly string[]).includes(p.start)) {
+    errors.push(`start must be random or one of ${START_KINDS.join(', ')} (got "${p.start}")`)
   }
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }

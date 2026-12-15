@@ -35,15 +35,15 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 
 | Start | Feel | Build | Stock reference |
 |---|---|---|---|
-| **Town** | Classic | You start in the hub | Haart's Landing |
-| **Shipwreck beach** | Washed up on a shore, as in many ARPG openings | Coast biome; wreckage; a trail to town | `summer_shore@boat` |
-| **Cave or prison escape** | Climbing out of the dark, like HW2's own Castle Hammerwatch start | A short prison or cave floor, then a surface clearing, then a trail to town | `prison_hw.lvl` |
-| **Desert** | Lost in the sand, like HW1's desert | Desert biome; an oasis; a trail to town | `aridara@lz` |
+| **Road** (`road`) | Classic | A short walled road into the hub | Haart's Landing |
+| **Shipwreck beach** (`beach`) | Washed up on a shore, as in many ARPG openings | Coast zone: a beached rowboat and flotsam, a trail inland, a road off the north edge into town | `summer_shore@boat` |
+| **Prison escape** (`escape`) | Climbing out of the dark, like HW2's own Castle Hammerwatch start | A small prison floor with no way back up; its deeper exit leads out of a cave mouth into a surface zone (highlands, woods or snow), then a road into town | `prison_hw.lvl` |
+| **Desert** (`desert`) | Lost in the sand, like HW1's desert | Desert zone, a trail between basalt mesas, a road into town. An oasis is still to do. | `aridara@lz` |
 
   Every start has an intro announcement (an optional slideshow later), a **single obvious trail** with an arrow, and a few easy fights. The first main quest starts automatically: "Find the town".
 - **Town:** shops, potion refill, trainer or tier-up, the quest giver, and the shortcut device. A Town-type respawn point.
 - **Act:** a themed band (biome + enemy races + tier):
-  - an optional outdoor zone;
+  - an optional outdoor zone (`actZones`, on by default): the town's hole, or the arena above, leads out of a cave mouth into it; a trail and four packs lead to the cave mouth into the first floor. Its arrival mouth leads back to town; the first floor leads back up into it. Biomes are drawn with no immediate repeat;
   - 2–4 dungeon floors;
   - an **act boss**.
 
@@ -123,14 +123,14 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Option | Default | Notes |
 |---|---|---|
 | Max players | **8** | 1–16. L1 checks 8 in play. |
-| Start zone | random | town / beach / escape / desert / random |
+| Start zone (`start`, `--start`) | random | road / beach / escape / desert / random |
 | Hub model | A | A / B |
 | Acts | 4 | 1–8. Tier rises apprentice → adept → expert → master across the acts. |
 | Floors per act | 3 | 1–5 |
 | Checkpoint every | 3 floors | 1–6. Waystone checkpoints along the whole descent; see [Checkpoint spacing](#checkpoint-spacing) |
 | Checkpoint before bosses | off | on: the floor before each boss arena is always a checkpoint |
 | Fresh floors | on | Downward exits and waystone destinations reset the floor (see [Checkpoint spacing](#checkpoint-spacing)). Off: floors stay cleared. |
-| Outdoor zone per act | on | on / off |
+| Outdoor zone per act (`actZones`, `--no-act-zones`) | on | on / off |
 | Biomes and themes | all | Per act, drawn without immediate repeats |
 | Enemy races per tier | all | The same tier/race picker as the archived generator |
 | Bosses | auto | Act bosses from the stock boss ladder (E1) or mini-boss encounters. The final boss is the strongest available. |

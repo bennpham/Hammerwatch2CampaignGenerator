@@ -155,3 +155,19 @@ export function addStartKit(lvl: Hw2Level, questId: string, at: Point, label = '
   // a beat later, so the Inactive sync reaches every machine first
   lvl.link(reset, finish, 100)
 }
+
+/**
+ * Start the first main quest in a campaign's start level: on
+ * `PlayerCreatedCharacter` (event 10, P1), and on entry as well, because with
+ * persistent characters an existing character never fires event 10. Both go
+ * through `CheckQuest{Inactive}`, so a quest already under way is never
+ * restarted (M2, IN-GAME).
+ */
+export function addFirstQuestStart(lvl: Hw2Level, questId: string, at: Point): void {
+  const start = lvl.addScript('SetQuest', at.x + 64, at.y, [P.str('QuestID', questId), P.int('State', QUEST_ACTIVE), P.bool('ForceSet', true)])
+  const ifNew = lvl.addScript('CheckQuest', at.x + 32, at.y, [P.str('QuestID', questId), P.int('State', QUEST_INACTIVE), P.ids('OnTrue', [start.id])])
+  const created = lvl.addScript('GameEventTrigger', at.x, at.y, [P.int('Event', EVENT_CREATED_CHARACTER)], { label: 'created character' })
+  const entered = lvl.addScript('GameEventTrigger', at.x, at.y + 48, [P.int('Event', EVENT_LEVEL_ENTERED)], { label: 'first quest' })
+  lvl.link(created, ifNew)
+  lvl.link(entered, ifNew, 250)
+}

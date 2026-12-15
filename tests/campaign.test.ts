@@ -9,8 +9,9 @@ import { bossById } from '../src/generator/catalog/bosses'
 import { floorTheme } from '../src/generator/catalog/themes'
 import { buildBossArena, renderTestKitBuffs } from '../src/generator/levels/bossArena'
 
+/** The M1/M2 layout (the road start, no act zones) unless a test asks otherwise; outdoor.test.ts covers the rest. */
 function gen(params: Partial<CampaignParameters> = {}, seed = 42) {
-  const r = generateCampaign({ ...DEFAULT_PARAMETERS, ...params }, seed)
+  const r = generateCampaign({ ...DEFAULT_PARAMETERS, start: 'road', actZones: false, ...params }, seed)
   if (!r.ok) throw new Error(r.errors.join('\n'))
   return r
 }

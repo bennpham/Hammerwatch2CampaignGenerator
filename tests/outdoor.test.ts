@@ -2,7 +2,12 @@ import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it } from 'vitest'
 import { hw2AssetExists } from '../src/generator/catalog/assets'
-import { checkScenario } from '../src/generator/check'
+import { DEFAULT_PARAMETERS, generateCampaign } from '../src/generator'
+import type { CampaignParameters } from '../src/generator'
+import { planCampaign } from '../src/generator/campaign'
+import { checkScenario, exitTargets, levelStarts } from '../src/generator/check'
+import { readLevel } from '../src/generator/hw2/levelReader'
+import type { Hw2Level } from '../src/generator/hw2/model'
 import { Rand } from '../src/generator/core/rand'
 import { renderLevel } from '../src/generator/hw2/levelWriter'
 import { buildOutdoorZone } from '../src/generator/levels/outdoorZone'
@@ -27,6 +32,7 @@ const spec = (biome: BiomeId, arrival: ZoneArrival, exit: ZoneExit): OutdoorZone
 
 const KINDS: Array<[ZoneArrival, ZoneExit]> = [
   ['neck', 'neck'],
+  ['cave', 'cave'],
   ['neck', 'cave'],
   ['cave', 'neck'],
   ['beach', 'neck'],
@@ -162,4 +168,91 @@ describe.skipIf(HW2_ROOT === null)('biome scatter (the game install)', () => {
     }
     expect([...wanted].filter((p) => !seen.has(p))).toEqual([])
   }, 60000)
+})
+
+describe('the campaign: starts and act zones', () => {
+  const run = (params: Partial<CampaignParameters>, seed = 42) => {
+    const r = generateCampaign({ ...DEFAULT_PARAMETERS, acts: 2, floorsPerAct: 2, ...params }, seed)
+    if (!r.ok) throw new Error(r.errors.join('\n'))
+    const levels = new Map(r.files.filter((f) => f.path.endsWith('.lvl')).map((f) => [f.path.replace('levels/hw2cg_42/', '').replace('.lvl', ''), readLevel(f.content).level]))
+    const info = r.files.find((f) => f.path === 'info.xml')!.content
+    return { r, levels, info }
+  }
+  const targets = (l: Hw2Level | undefined) => exitTargets(l!).map((t) => `${t.level.replace('levels/hw2cg_42/', '')}@${t.startId}`)
+  const starts = (l: Hw2Level | undefined) => [...levelStarts(l!)].sort()
+  const startsQuest = (l: Hw2Level | undefined) => l!.scripts.some((s) => s.cls === 'CheckQuest' && s.params.some((p) => p.kind === 'string' && p.value === 'hw2cg_42_mq_town'))
+
+  it('opens each start the right way, into the town, starting "Find <town>"', () => {
+    const beach = run({ start: 'beach', actZones: false })
+    expect(beach.info).toContain('Shipwrecked near')
+    expect(beach.levels.get('start')!.gameMode?.cls).toBe('WorldGameMode')
+    expect(beach.levels.get('start')!.units.some((u) => u.path === 'doodads/generic/boat.unit')).toBe(true)
+    expect(targets(beach.levels.get('start'))).toEqual(['town.lvl@from_start'])
+    expect(startsQuest(beach.levels.get('start'))).toBe(true)
+
+    const desert = run({ start: 'desert', actZones: false })
+    expect(desert.info).toContain('Lost in the desert')
+    expect(desert.levels.get('start')!.environment).toBe(BIOMES.desert.env)
+    expect(startsQuest(desert.levels.get('start'))).toBe(true)
+
+    const escape = run({ start: 'escape', actZones: false })
+    expect(escape.info).toContain('Escape from the cells')
+    const cells = escape.levels.get('start')!
+    expect(cells.gameMode?.cls).toBe('DungeonGameMode')
+    expect(starts(cells)).toContain('')
+    expect(startsQuest(cells)).toBe(true)
+    // no way back up: only the deeper exit, out to the surface
+    expect(targets(cells)).toEqual(['start_surface.lvl@zone_arrival'])
+    const surface = escape.levels.get('start_surface')!
+    expect(surface.gameMode?.cls).toBe('WorldGameMode')
+    expect(targets(surface).sort()).toEqual(['start.lvl@random_secondary-instance', 'town.lvl@from_start'])
+  })
+
+  it('draws every start over the seeds when random, and keeps the rest of the plan as it was', () => {
+    const kinds = new Set<string>()
+    for (let seed = 0; seed < 40; seed++) kinds.add(planCampaign({ ...DEFAULT_PARAMETERS, start: 'random' }, seed).start.kind)
+    expect([...kinds].sort()).toEqual(['beach', 'desert', 'escape', 'road'])
+    // the start and zone draws come last: acts, rooms and bosses don't move
+    const strip = (p: ReturnType<typeof planCampaign>) => JSON.stringify(p.acts.map((a) => ({ ...a, zone: null })))
+    for (const seed of [1, 42, 777]) {
+      const a = planCampaign({ ...DEFAULT_PARAMETERS, start: 'road', actZones: false }, seed)
+      const b = planCampaign({ ...DEFAULT_PARAMETERS, start: 'random', actZones: true }, seed)
+      expect(strip(b)).toBe(strip(a))
+      expect(b.townName).toBe(a.townName)
+    }
+  })
+
+  it('puts an outdoor zone before each act: in and out by cave mouths, and back the way you came', () => {
+    const { levels } = run({ start: 'road', actZones: true, startTier: 'adept' })
+    expect(targets(levels.get('town')).filter((t) => t.startsWith('act'))).toEqual(['act1_outside.lvl@zone_arrival'])
+    const zone = levels.get('act1_outside')!
+    expect(zone.gameMode?.cls).toBe('WorldGameMode')
+    expect(targets(zone).sort()).toEqual(['act1_floor1.lvl@random-instance', 'town.lvl@from_act'])
+    expect(starts(zone)).toEqual(['zone_arrival', 'zone_from_below'])
+    // going down into the act is fresh, as the town's hole was
+    const down = zone.scripts.find((s) => s.cls === 'AllPlayersLevelExit' && s.params.some((p) => p.kind === 'string' && p.value.endsWith('act1_floor1.lvl')))!
+    expect(down.params.some((p) => p.name === 'ResetLevel' && p.kind === 'bool' && p.value)).toBe(true)
+    // the act's first floor leads back up to the zone; the arena onward to the next act's zone
+    expect(targets(levels.get('act1_floor1'))).toContain('act1_outside.lvl@zone_from_below')
+    expect(targets(levels.get('act1_boss'))).toContain('act2_outside.lvl@zone_arrival')
+    // the act is reached in its zone; a late joiner there catches up to the act's tier
+    expect(zone.scripts.some((s) => s.cls === 'SetFlag' && s.params.some((p) => p.kind === 'string' && p.value === 'hw2cg_42_act1_reached'))).toBe(true)
+    expect(zone.scripts.some((s) => s.label === 'tier catch-up')).toBe(true)
+    // no biome twice in a row
+    const plan = planCampaign({ ...DEFAULT_PARAMETERS, acts: 8, actZones: true }, 42)
+    for (let i = 1; i < plan.acts.length; i++) expect(plan.acts[i].zone!.biome).not.toBe(plan.acts[i - 1].zone!.biome)
+  })
+
+  it('is deterministic with zones and every start', () => {
+    for (const start of ['road', 'beach', 'escape', 'desert'] as const) {
+      const a = generateCampaign({ ...DEFAULT_PARAMETERS, start, actZones: true }, 9)
+      const b = generateCampaign({ ...DEFAULT_PARAMETERS, start, actZones: true }, 9)
+      expect(a.ok && b.ok).toBe(true)
+      if (a.ok && b.ok) expect(b.files).toEqual(a.files)
+    }
+  })
+
+  it('rejects an unknown start', () => {
+    expect(generateCampaign({ ...DEFAULT_PARAMETERS, start: 'volcano' as never }, 1).ok).toBe(false)
+  })
 })

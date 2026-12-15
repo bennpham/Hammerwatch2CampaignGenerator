@@ -3,7 +3,7 @@ import type { Hw2Script } from '../hw2/model'
 import { RANDOM_CAVE_EXIT_SETUP, secondExitSpots } from '../catalog/randomCave'
 import type { RoomSize, SecondExit } from '../catalog/randomCave'
 import type { FloorTheme, Tier } from '../catalog/themes'
-import { FLAG_RUN, addGuidance } from './common'
+import { FLAG_RUN, addFirstQuestStart, addGuidance } from './common'
 import type { Guidance } from './common'
 
 /**
@@ -42,8 +42,14 @@ export interface CaveFloorSpec {
   race: string
   /** chance the room's reward and secret spots fire at all (stock: 0.75) */
   lootChance: number
-  up: ExitTarget
+  /**
+   * where the main exits at the arrival point lead; null leaves them shut (the
+   * prison-escape start, which has no way back up)
+   */
+  up: ExitTarget | null
   down: ExitTarget & { resetLevel?: boolean }
+  /** a campaign's start level: a default LevelStart on the stock arrival point, and the first main quest */
+  start?: { firstQuest: string }
   /** Run flags set on every entry (act reached) */
   setFlags: string[]
   announce: { title: string; text: string }
@@ -125,6 +131,41 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
   lvl.link(on('start_option', 128, -608), secretChance)
 
   // --- main exits (arrival point): enable all four, point them back up -------
+  if (spec.up !== null) addMainExits(lvl, spec.up, on)
+  if (spec.start !== undefined) {
+    // randomcave_exit_setup.pfb's own LevelStart (random-instance) is at its origin, which is ours
+    lvl.addScript('LevelStart', 0, 0, [], { label: 'new game' })
+    addFirstQuestStart(lvl, spec.start.firstQuest, { x: -480, y: 96 })
+  }
+
+  // --- the deeper exit: reveal the chosen one, point every one down ------------
+  addDeeperExit(lvl, spec)
+
+  // --- guidance and progress flags ---------------------------------------------
+  const spots = secondExitSpots(spec.exit)
+  const { entered } = addGuidance(
+    lvl,
+    {
+      title: spec.announce.title,
+      text: spec.announce.text,
+      reveal: { x: 0, y: 0, radius: REVEAL_MINIMAP },
+      forward: { x: spots.door[0], y: spots.door[1] }
+    },
+    { x: -304, y: 96 }
+  )
+  let y = 144
+  for (const flag of spec.setFlags) {
+    const set = lvl.addScript('SetFlag', -272, y, [P.str('Flag', flag), P.int('State', FLAG_RUN)], { label: flag })
+    lvl.link(entered, set)
+    y += 48
+  }
+
+  lvl.prefabs.push({ path: 'prefabs/system/level_setup.pfb', x: 0, y: -544 }, { path: RANDOM_CAVE_EXIT_SETUP, x: 0, y: 0 })
+  return lvl
+}
+
+/** The main exits at the arrival point: enabled (they start shut), and pointed at `up`. */
+function addMainExits(lvl: Hw2Level, up: ExitTarget, on: (event: string, x: number, y: number) => Hw2Script): void {
   const enableAll = on('_autostart', 896, -608)
   for (const [dir, x, y] of [
     ['s', 960, -544],
@@ -138,17 +179,19 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
     lvl.link(enableAll, ex)
   }
   const mainExits = lvl.addScript('QueryWorldScriptsRange', -80, 0, [P.int('Radius', 9999), P.str('Type', 'AllPlayersLevelExit'), P.bool('IncludeDisabled', true)])
-  const upLevel = lvl.addScript('SetScriptParamString', -208, -16, [P.str('Param', 'Level'), P.str('Value', spec.up.level), P.target('#Scripts', mainExits.id, 'Query')], {
+  const upLevel = lvl.addScript('SetScriptParamString', -208, -16, [P.str('Param', 'Level'), P.str('Value', up.level), P.target('#Scripts', mainExits.id, 'Query')], {
     label: 'exit out to level'
   })
-  const upStart = lvl.addScript('SetScriptParamString', -208, 32, [P.str('Param', 'StartID'), P.str('Value', spec.up.startId), P.target('#Scripts', mainExits.id, 'Query')], {
+  const upStart = lvl.addScript('SetScriptParamString', -208, 32, [P.str('Param', 'StartID'), P.str('Value', up.startId), P.target('#Scripts', mainExits.id, 'Query')], {
     label: 'exit out id'
   })
   const retarget = lvl.addScript('GameEventTrigger', -304, 16, [P.int('Event', 9)], { triggerTimes: 1 })
   lvl.link(retarget, upLevel)
   lvl.link(retarget, upStart)
+}
 
-  // --- the deeper exit: reveal the chosen one, point every one down ------------
+/** The deeper exit: the chosen one revealed, every one pointed at `down`. */
+function addDeeperExit(lvl: Hw2Level, spec: CaveFloorSpec): void {
   const spots = secondExitSpots(spec.exit)
   const showable = lvl.addScript('QueryWorldScriptsRange', 272, -128, [P.str('ScriptComment', 'show_secondary_exit'), P.bool('RequireComment', true), P.int('Radius', 9999)])
   const randomReveal = lvl.addScript('RandomCount', 272, -224, [P.target('#ToExecute', showable.id, 'Query')], { label: 'fallback: stock random reveal' })
@@ -181,25 +224,4 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
   const runRandomContent = lvl.addScript('ExecuteScriptsGlobal', 400, -384, [P.str('ScriptComment', 'autoscript_random_content')])
   const kick = lvl.addScript('ScriptLink', 512, -384, [], { executeOnStart: true })
   lvl.link(kick, runRandomContent, 150)
-
-  // --- guidance and progress flags ---------------------------------------------
-  const { entered } = addGuidance(
-    lvl,
-    {
-      title: spec.announce.title,
-      text: spec.announce.text,
-      reveal: { x: 0, y: 0, radius: REVEAL_MINIMAP },
-      forward: { x: spots.door[0], y: spots.door[1] }
-    },
-    { x: -304, y: 96 }
-  )
-  let y = 144
-  for (const flag of spec.setFlags) {
-    const set = lvl.addScript('SetFlag', -272, y, [P.str('Flag', flag), P.int('State', FLAG_RUN)], { label: flag })
-    lvl.link(entered, set)
-    y += 48
-  }
-
-  lvl.prefabs.push({ path: 'prefabs/system/level_setup.pfb', x: 0, y: -544 }, { path: RANDOM_CAVE_EXIT_SETUP, x: 0, y: 0 })
-  return lvl
 }

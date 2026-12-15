@@ -1,6 +1,11 @@
-import { allFloors, floorLinks, onwardFrom, planCampaign, TOWN_SHOP } from './campaign'
+import { actEntrance, allFloors, firstActTierOf, floorLinks, onwardFrom, planCampaign, TOWN_SHOP } from './campaign'
 import type { ActPlan, CampaignPlan } from './campaign'
-import { START_FROM_ABOVE } from './catalog/randomCave'
+import { START_FROM_ABOVE, START_FROM_BELOW } from './catalog/randomCave'
+import { Rand } from './core/rand'
+import type { Hw2Level } from './hw2/model'
+import { buildOutdoorZone, ZONE_FROM_ABOVE, ZONE_FROM_BELOW } from './levels/outdoorZone'
+import type { OutdoorZoneSpec } from './levels/outdoorZone'
+import { BIOMES } from './outdoor/biomes'
 import { shopRef } from './catalog/assets'
 import { checkScenario } from './check'
 import type { LevelFile } from './check'
@@ -17,7 +22,8 @@ import { buildBossArena } from './levels/bossArena'
 import { buildCaveFloor } from './levels/caveFloor'
 import { addStartKit } from './levels/common'
 import { buildStartZone } from './levels/startZone'
-import { buildTown, FROM_START, TOWN_RETURN_START } from './levels/town'
+import { buildTown, FROM_ACT, FROM_START, TOWN_RETURN_START } from './levels/town'
+import { floorTheme } from './catalog/themes'
 
 export type { CampaignParameters } from './config/parameters'
 export type { GeneratedFile, InstallPatch } from './files'
@@ -26,6 +32,8 @@ export { FLOOR_THEMES } from './catalog/themes'
 export { scenarioIdFor } from './campaign'
 
 export interface CampaignSummary {
+  /** how the campaign opens, and the start zone's biome */
+  start: { kind: string; biome: string | null }
   town: string
   questGiver: string
   acts: Array<{
@@ -35,6 +43,8 @@ export interface CampaignSummary {
     tier: string
     race: string
     boss: string
+    /** the outdoor zone's biome, or null */
+    zone: string | null
     floors: Array<{ depth: number; room: string; size: string; exit: string; checkpoint: boolean }>
   }>
   progression: {
@@ -67,6 +77,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
 
   const plan = planCampaign(params, s)
   const out = buildFiles(plan, params)
+  if (out.problems.length > 0) return { ok: false, errors: out.problems.map((p) => `internal: ${p}`) }
 
   const problems = checkScenario(out.levels, {
     ownFiles: out.files.map((f) => f.path),
@@ -85,6 +96,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
     files: out.files,
     patches: xpPatch === null ? [] : [xpPatch],
     summary: {
+      start: { kind: plan.start.kind, biome: plan.start.biome },
       town: plan.townName,
       questGiver: plan.giverName,
       acts: plan.acts.map((a) => ({
@@ -94,6 +106,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
         tier: a.tier,
         race: a.race,
         boss: a.boss.name,
+        zone: a.zone?.biome ?? null,
         floors: a.floors.map((f) => ({ depth: f.depth, room: f.room, size: f.size, exit: f.exit.dir, checkpoint: f.checkpoint !== null }))
       })),
       progression: {
@@ -118,6 +131,8 @@ export function hasStartKit(params: CampaignParameters): boolean {
 export const START_GEAR_SLOTS = ['main', 'offhand', 'head', 'chest', 'hands', 'feet', 'accessory', 'accessory'] as const
 
 interface BuiltFiles {
+  /** levels the generator couldn't build (an outdoor zone out of attempts) */
+  problems: string[]
   files: GeneratedFile[]
   levels: LevelFile[]
   lang: LangTable
@@ -260,16 +275,16 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   const giverUnit = `actors/npcs/${id}_giver.unit`
   const keeperUnit = `actors/npcs/${id}_keeper.unit`
   const levels: LevelFile[] = []
-  levels.push({
-    path: plan.paths.start,
-    level: buildStartZone({
-      title: `The Road to ${townName}`,
-      text: `Follow the road north into ${townName}.`,
-      firstQuest: plan.quests.town,
-      exit: { level: plan.paths.town, startId: FROM_START },
-      race: plan.roadRace
-    })
-  })
+  // outdoor zones draw from their own seeded stream, in level order (campaign.ts, zoneSeed)
+  const zoneRand = new Rand(plan.zoneSeed)
+  const problems: string[] = []
+  const zone = (path: string, spec: OutdoorZoneSpec): Hw2Level => {
+    const z = buildOutdoorZone(zoneRand, spec)
+    if (z !== null) return z.level
+    problems.push(`${path}: no outdoor zone after every attempt`)
+    return buildStartZone({ title: '', text: '', firstQuest: plan.quests.town, exit: { level: plan.paths.town, startId: FROM_START }, race: plan.roadRace })
+  }
+  levels.push(...startLevels(plan, params, zone))
   levels.push({
     path: plan.paths.town,
     level: buildTown({
@@ -280,10 +295,30 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       questGiver: { unit: giverUnit, label: giverName, markWhileInactive: first.quests.reach },
       shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnit, tiers: shopTiers.map((t) => ({ shopId: t.shopId, flag: t.flag })) },
       waystoneAgency: plan.waystone,
-      entrance: { level: first.floors[0].path, startId: START_FROM_ABOVE, label: actLabel(first), resetLevel: plan.freshFloors }
+      entrance: { ...actEntrance(plan, first), label: actLabel(first) }
     })
   })
   for (const a of acts) {
+    if (a.zone !== null) {
+      levels.push({
+        path: a.zone.path,
+        level: zone(a.zone.path, {
+          biome: BIOMES[a.zone.biome],
+          arrival: 'cave',
+          exit: 'cave',
+          target: { level: a.floors[0].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors },
+          back: { level: plan.paths.town, startId: FROM_ACT },
+          arrivalStartId: ZONE_FROM_ABOVE,
+          exitStartId: ZONE_FROM_BELOW,
+          setFlags: [a.reachedFlag],
+          title: a.name,
+          text: `Find the cave mouth into ${a.name}.`,
+          race: a.race,
+          packs: 4,
+          packType: 'several'
+        })
+      })
+    }
     a.floors.forEach((f, i) => {
       const links = floorLinks(plan, a, i)
       const lastOfAct = i === a.floors.length - 1
@@ -332,7 +367,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   // a late joiner creates its character wherever the party is, so the kit trigger is in every level
   if (kit) for (const l of levels) addStartKit(l.level, plan.quests.kit, { x: 32, y: 32 })
   for (const a of tierCatchUps(params, acts)) {
-    const mine = new Set([...a.floors.map((f) => f.path), a.arena])
+    const mine = new Set([...a.floors.map((f) => f.path), a.arena, ...(a.zone !== null ? [a.zone.path] : [])])
     for (const l of levels) if (mine.has(l.path)) addStartKit(l.level, a.quests.tier, { x: 32, y: 64 }, 'tier catch-up')
   }
 
@@ -344,10 +379,10 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       content: renderInfoXml({
         name: `${params.name} #${plan.seed}${params.debugTools ? ' (debug)' : ''}`,
         description:
-          `Start on the road to ${townName}. ${acts.length} act${acts.length === 1 ? '' : 's'} of ${params.floorsPerAct} floor${params.floorsPerAct === 1 ? '' : 's'}, ` +
+          `${START_TEXT[plan.start.kind].blurb(townName)} ${acts.length} act${acts.length === 1 ? '' : 's'} of ${params.floorsPerAct} floor${params.floorsPerAct === 1 ? '' : 's'}, ` +
           `${first.tier} to ${last.tier}, down to ${last.boss.called}.${progressionBlurb(params)} Seed ${plan.seed}.`,
         tags: ['Campaign'],
-        starts: [{ name: `The road to ${townName}`, level: plan.paths.start }],
+        starts: [{ name: START_TEXT[plan.start.kind].name(townName), level: plan.paths.start }],
         persistentCharacters: params.persistentCharacters,
         maxPlayers: params.maxPlayers
       })
@@ -361,7 +396,111 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     { path: keeperUnit, content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialog}`, body: plan.keeperBody }) },
     ...levels.map((l) => ({ path: l.path, content: renderLevel(l.level) }))
   ]
-  return { files, levels, lang: L, travel }
+  return { problems, files, levels, lang: L, travel }
+}
+
+/** The lobby's start name and the description's opening line, per start. */
+const START_TEXT: Record<CampaignPlan['start']['kind'], { name: (town: string) => string; blurb: (town: string) => string }> = {
+  road: { name: (t) => `The road to ${t}`, blurb: (t) => `Start on the road to ${t}.` },
+  beach: { name: (t) => `Shipwrecked near ${t}`, blurb: (t) => `Wash up on a beach near ${t}.` },
+  escape: { name: () => 'Escape from the cells', blurb: (t) => `Break out of a prison and find your way to ${t}.` },
+  desert: { name: () => 'Lost in the desert', blurb: (t) => `Find your way out of the desert to ${t}.` }
+}
+
+/**
+ * The level(s) a new game opens in (DESIGN.md, Start zones). Each ends at the
+ * town's `FROM_START`, has the default LevelStart, and starts "Find <town>".
+ */
+function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path: string, spec: OutdoorZoneSpec) => Hw2Level): LevelFile[] {
+  const town = plan.townName
+  const intoTown = { level: plan.paths.town, startId: FROM_START }
+  const common = { arrivalStartId: 'arrival', defaultStart: true, firstQuest: plan.quests.town, race: plan.roadRace, packs: 3, packType: 'few' }
+  const { start } = plan
+  switch (start.kind) {
+    case 'road':
+      return [
+        {
+          path: plan.paths.start,
+          level: buildStartZone({
+            title: `The Road to ${town}`,
+            text: `Follow the road north into ${town}.`,
+            firstQuest: plan.quests.town,
+            exit: intoTown,
+            race: plan.roadRace
+          })
+        }
+      ]
+    case 'beach':
+      return [
+        {
+          path: plan.paths.start,
+          level: zone(plan.paths.start, {
+            ...common,
+            biome: BIOMES.coast,
+            arrival: 'beach',
+            exit: 'neck',
+            target: intoTown,
+            wreck: true,
+            title: 'Shipwrecked!',
+            text: `Follow the trail inland to ${town}.`
+          })
+        }
+      ]
+    case 'desert':
+      return [
+        {
+          path: plan.paths.start,
+          level: zone(plan.paths.start, {
+            ...common,
+            biome: BIOMES.desert,
+            arrival: 'neck',
+            exit: 'neck',
+            target: intoTown,
+            title: 'Lost in the Sands',
+            text: `Follow the old road north to ${town}.`
+          })
+        }
+      ]
+    case 'escape': {
+      const esc = start.escape!
+      const prison = floorTheme('prison')!
+      return [
+        {
+          path: plan.paths.start,
+          level: buildCaveFloor({
+            theme: prison,
+            room: esc.room,
+            size: esc.size,
+            exit: esc.exit,
+            tier: firstActTierOf(params),
+            race: plan.roadRace,
+            lootChance: params.lootChance,
+            up: null,
+            down: { level: esc.surface, startId: ZONE_FROM_ABOVE },
+            setFlags: [],
+            start: { firstQuest: plan.quests.town },
+            announce: { title: 'Escape!', text: 'Find the way out of the cells.' }
+          })
+        },
+        {
+          path: esc.surface,
+          level: zone(esc.surface, {
+            ...common,
+            defaultStart: false,
+            firstQuest: undefined,
+            biome: BIOMES[start.biome!],
+            arrival: 'cave',
+            exit: 'neck',
+            arrivalStartId: ZONE_FROM_ABOVE,
+            back: { level: plan.paths.start, startId: START_FROM_BELOW },
+            target: intoTown,
+            title: 'Free at Last',
+            text: `Follow the road north to ${town}.`
+          })
+        }
+      ]
+    }
+  }
 }
 
 /** The scenario description's progression note: empty at the defaults. */

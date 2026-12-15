@@ -2,6 +2,7 @@
 //   npm run gen -- [--seed N] [--acts N] [--floors N] [--checkpoint-every N] [--checkpoint-before-boss]
 //                  [--no-fresh-floors] [--theme random|cave_light|cave_dark|prison] [--players N]
 //                  [--no-persist] [--debug] [--xp N] [--start-level N] [--start-tier T] [--start-gold N] [--start-gear none|Q] [--endgame] [--first-act-tier start|T]
+//                  [--start road|beach|escape|desert|random] [--no-act-zones]
 //                  [--out DIR] [--install [--hw2 DIR] [--keep-source]]
 // Writes the unpacked scenario folder to DIR (default ./out-scenarios/<id>);
 // --install instead packs it into <HW2>/scenarios/<id>.hsc with PACKAGER (Steam must be running).
@@ -32,6 +33,8 @@ if (args.includes('--no-fresh-floors')) params.freshFloors = false
 if (args.includes('--no-persist')) params.persistentCharacters = false
 if (args.includes('--debug')) params.debugTools = true
 if (args.includes('--no-tier-ups')) params.tierUps = false
+if (args.includes('--no-act-zones')) params.actZones = false
+if (opt('start') !== undefined) params.start = opt('start') as CampaignParameters['start']
 if (args.includes('--endgame')) Object.assign(params, ENDGAME_START)
 params.xpMultiplier = num('xp') ?? params.xpMultiplier
 params.startLevel = num('start-level') ?? params.startLevel
@@ -48,11 +51,12 @@ if (!result.ok) {
 }
 const s = result.summary
 console.log(`${result.scenarioId} (seed ${result.seed}): ${s.town}, quest giver ${s.questGiver}`)
+console.log(`  start: ${s.start.kind}${s.start.biome !== null ? ` (${s.start.biome})` : ''}`)
 const kit = s.progression.startKit
 if (kit !== null) console.log(`  start kit, once per character: level ${kit.level}, ${kit.tier}, ${kit.gold} gold${kit.gear !== 'none' ? `, ${kit.gear} gear` : ''}`)
 for (const p of result.patches) console.log(`  install-time patch: ${p.file}, ${p.note}`)
 for (const a of s.acts) {
-  console.log(`  act ${a.number}: ${a.name} (${a.theme}, ${a.tier}, ${a.race}), boss ${a.boss}`)
+  console.log(`  act ${a.number}: ${a.name} (${a.theme}, ${a.tier}, ${a.race}), boss ${a.boss}${a.zone !== null ? `, outdoors: ${a.zone}` : ''}`)
   for (const f of a.floors) {
     console.log(`    depth ${String(f.depth).padStart(2)}: ${f.room.split('/').pop()} (${f.size}), exit ${f.exit}${f.checkpoint ? '  [checkpoint]' : ''}`)
   }
