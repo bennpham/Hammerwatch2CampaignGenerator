@@ -183,8 +183,8 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 | Row | Check | Expected | Result |
 |---|---|---|---|
 | Z1 | Beach start | The lobby offers "Shipwrecked near <town>". "Shipwrecked!" shows; a rowboat and barrels, crates and planks lie on the sand by you. "Find <town>" is tracked. A trail leads to a road off the north edge, into the town. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
-| Z2 | Prison escape (**the floor's way up stays shut**: ASSUMED, the stock exits start disabled until a script enables them) | "Escape from the cells". You start in a small prison room; "Escape!" shows; the exits round the arrival point don't take you anywhere. The ping leads to the revealed deeper exit, which comes out of a cave mouth on the surface ("Free at Last"). That cave mouth leads back into the cells. A road north leads into town. | |
-| Z3 | Desert start | "Lost in the desert". "Lost in the Sands" shows; a trail between basalt cliffs, rocks on the sand beyond them; a road into town. | |
+| Z2 | Prison escape (**the floor's way up stays shut**: ASSUMED, the stock exits start disabled until a script enables them) | "Escape from the cells". You start in a small prison room; "Escape!" shows; the exits round the arrival point don't take you anywhere. The ping leads to the revealed deeper exit, which comes out of a cave mouth on the surface ("Free at Last"). That cave mouth leads back into the cells. A road north leads into town. | ✅ (2026-12-15, hw2cg_62: "seems fine on the prison"; then through act 1, the boss and on to the astral victory) |
+| Z3 | Desert start | "Lost in the desert". "Lost in the Sands" shows; a trail between basalt cliffs, rocks on the sand beyond them; a road into town. | ✅ (2026-12-15, hw2cg_63: "seems fine") |
 | Z4 | Act zone, the way in | The town's hole lands you in front of a cave mouth outdoors, in act 1's biome, with "<act name>" and "Find the cave mouth into <act>." The act quest finishes there. Four packs of the act's enemies line the trail; the cave mouth at the end leads to the first floor. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
 | Z5 | Act zone, the ways back | The cave mouth you came out of leads back to town. On the first floor, the exits round the arrival point lead up into the zone, in front of the cave mouth into the floor. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
 | Z6 | Into act 2 | Kill act 1's boss (the statue): its "Onward" hole leads into act 2's zone, in a different biome. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
@@ -193,3 +193,7 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 **Notes from the hw2cg_61 play (2026-12-14):**
 - The boss arenas are dark and hard to see. To do: light them (more lights, or a brighter env than the theme's `grotto.env`). ROADMAP M4.
 - Idea: port some of the stock towns now and then, so the town looks nicer than our hedge-and-cobble square. ROADMAP M4.
+- hw2cg_62 (2026-12-15): act 1's zone (coast) "some map art looks weird". From the screenshot, the likely culprits: the cave-mouth outcrop is a hard 10×6 box of silt cliff with flat sand on top; the grass_1_default patches sit on the beach as big green blocks with stepped edges; a thin sand strip runs between the water and the cliff rim; the desert_cobble trail reads as an orange smear. ROADMAP M3.
+- hw2cg_62: the full chain plays: prison, surface, town, act 1 zone, floor, boss, victory (the astral place).
+- Idea: random dialogue for the NPCs. ROADMAP M4.
+- Idea, later: bigger open-world maps; the zones feel a bit small. ROADMAP M3.
