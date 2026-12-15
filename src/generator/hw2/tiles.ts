@@ -76,7 +76,12 @@ export class TileLayers {
 
   constructor(private sizeOf: (tileset: string) => number) {}
 
-  paint16(tileset: string, tiles: Iterable<[number, number]>, grow?: Grow): void {
+  /**
+   * `except`: tiles kept clear even after growing (another tileset's, on a
+   * lower layer, that this one would hide). A coarser tile is then skipped
+   * where at least half of it is excepted.
+   */
+  paint16(tileset: string, tiles: Iterable<[number, number]>, grow?: Grow, except?: (x: number, y: number) => boolean): void {
     let cells: Array<[number, number]> = [...tiles]
     if (grow !== undefined) {
       const [l, u, r, d] = grow
@@ -94,6 +99,7 @@ export class TileLayers {
       }
       cells = grown
     }
+    if (except !== undefined) cells = cells.filter(([x, y]) => !except(x, y))
 
     const s = this.sizeOf(tileset)
     let layer = this.layers.get(tileset)
@@ -115,7 +121,16 @@ export class TileLayers {
         const key = `${Math.floor(tx / k)},${Math.floor(ty / k)}`
         counts.set(key, (counts.get(key) ?? 0) + 1)
       }
-      for (const [key, c] of counts) if (c >= need) layer.add(key)
+      for (const [key, c] of counts) {
+        if (c < need) continue
+        if (except !== undefined) {
+          const [cx, cy] = key.split(',').map(Number)
+          let out = 0
+          for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) if (except(cx * k + a, cy * k + b)) out++
+          if (out * 2 >= k * k) continue
+        }
+        layer.add(key)
+      }
     }
   }
 

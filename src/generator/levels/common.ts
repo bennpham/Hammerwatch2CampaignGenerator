@@ -113,9 +113,12 @@ export function paintWalledArea(
   opts: { floor: string; walls: string; inner?: { tileset: string; tiles: Array<[number, number]> }; solid?: (x: number, y: number) => boolean }
 ): void {
   const tiles = new TileLayers(tilesetSize)
+  // the floor stays out from under the inner tiles: a higher layer draws over
+  // a lower one, so grass (-140) painted under cobbles (-226) hid them (M1)
+  const inner = new Set((opts.inner?.tiles ?? []).map(([x, y]) => `${x},${y}`))
   const all: Array<[number, number]> = []
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (opts.solid?.(x, y) !== true) all.push([x, y])
-  tiles.paint16(opts.floor, all, [2, 3, 2, 2])
+  tiles.paint16(opts.floor, all, [2, 3, 2, 2], (x, y) => inner.has(`${x},${y}`))
   if (opts.inner !== undefined) tiles.paint16(opts.inner.tileset, opts.inner.tiles)
   lvl.tileCells = tiles.cells()
   const grid = { width: w, height: h, solid: (x: number, y: number) => opts.solid?.(x, y) === true, reserved: () => false }
