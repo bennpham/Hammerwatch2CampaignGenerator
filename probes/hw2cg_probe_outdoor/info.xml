@@ -1,0 +1,23 @@
+<info>
+	<name>HW2CG Probe 6 - Outdoor</name>
+	<tag>Probe</tag>
+	<description>Campaign generator probe. One generated outdoor zone per biome, chained in a loop: cliffs, fences, water, trails, scatter, cave mouths.</description>
+
+	<players min="1" max="8" />
+	<saving>all</saving>
+
+	<start>
+		<level name="Palm coast (beach to road)" lvl="levels/hw2cg_probe_outdoor/coast.lvl" />
+		<level name="Highlands (road to cave)" lvl="levels/hw2cg_probe_outdoor/highlands.lvl" />
+		<level name="Night woods (cave to road)" lvl="levels/hw2cg_probe_outdoor/woods.lvl" />
+		<level name="Desert (road to cave)" lvl="levels/hw2cg_probe_outdoor/desert.lvl" />
+		<level name="Snowfields (cave to road)" lvl="levels/hw2cg_probe_outdoor/snow.lvl" />
+	</start>
+
+	<modifiers>
+		<modifier name=".menu.switches.limited_regen.name" id="NO_HP_REGEN" tooltip=".menu.switches.limited_regen.desc" />
+		<modifier name=".menu.switches.extra_regen.name" id="EXTRA_REGEN" tooltip=".menu.switches.extra_regen.desc" />
+		<modifier name=".menu.switches.extra_damage.name" id="EXTRA_DAMAGE" tooltip=".menu.switches.extra_damage.desc" />
+		<modifier name=".menu.switches.equipment_loss.name" id="EQUIPMENT_LOSS" tooltip=".menu.switches.equipment_loss.desc" />
+	</modifiers>
+</info>

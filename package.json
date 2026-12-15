@@ -16,6 +16,7 @@
     "scan": "node scripts/scan-hw2-assets.mjs",
     "gen": "node scripts/run-ts.mjs scripts/dev/gen.ts",
     "probe:bosses": "node scripts/run-ts.mjs scripts/dev/bossProbe.ts",
+    "probe:outdoor": "node scripts/run-ts.mjs scripts/dev/outdoorProbe.ts",
     "dist": "npm run build && electron-builder",
     "dist:win": "npm run build && electron-builder --win"
   },

@@ -38,6 +38,7 @@ When a probe confirms or refutes something, update the tag here and fill in the 
 | [shops-crafting-bosses-ending.md](shops-crafting-bosses-ending.md) | Shops, crafting, potions, sleep, bosses and boss bars, how to end a campaign |
 | [worldscript-catalogue.md](worldscript-catalogue.md) | The world-script nodes we expect to use, by purpose, with param shapes and enums |
 | [level-building-assets.md](level-building-assets.md) | Tilesets by biome, theme prefab pieces, random-cave rooms, doodads, start-zone candidates |
+| [outdoor-levels.md](outdoor-levels.md) | Outdoor zones: fences, cliff pieces, cave mouths, water and beaches, tile layers, scatter, the biomes |
 
 ## How to look things up
 

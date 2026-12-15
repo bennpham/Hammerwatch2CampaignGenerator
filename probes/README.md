@@ -86,3 +86,21 @@ Generated, not hand-written: `npm run probe:bosses` writes it with the campaign'
 3. Step past the middle of the arena: the boss spawns.
 4. Watch it fight for a bit, then use the angel statue (right of the arrival point) to kill it.
 5. Note the result in its B row, then start a new game for the next boss.
+
+## Probe 6: `hw2cg_probe_outdoor` (rows O1–O9)
+
+Generated: `npm run probe:outdoor` writes it with the campaign's own outdoor-zone builder (`src/generator/levels/outdoorZone.ts`). Then `node probes/install.mjs hw2cg_probe_outdoor`.
+
+Five zones, one per biome. Each is its own start, and they're chained in a loop, so walking the trail from the coast visits every one:
+
+| Zone | Arrives by | Leaves by |
+|---|---|---|
+| Palm coast | a beach | a road north |
+| Highlands | a road from the south | a cave mouth |
+| Night woods | a cave mouth | a road north |
+| Desert | a road from the south | a cave mouth |
+| Snowfields | a cave mouth | a road north (back to the coast) |
+
+1. Start a new game at the Palm coast. Look round the beach first: walk into the water, along the cliffs, into the trees.
+2. Follow the ping marker along the trail. Fight the three packs on the way.
+3. Leave by the road or the cave. Repeat in each zone, and note anything odd in the O rows.

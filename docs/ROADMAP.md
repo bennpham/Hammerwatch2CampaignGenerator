@@ -45,10 +45,12 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 ## M3: start zones and outdoor levels
 
-- Port the AE `world/` builder to HW2 output.
-- Biomes: coast, desert, highlands, woods, snow.
-- Starts: beach, escape (prison/cave → surface), desert, town.
-- An optional outdoor zone per act.
+- [x] **Discovery** (2026-12-06): [discovery/outdoor-levels.md](discovery/outdoor-levels.md).
+- [x] Port the AE `world/` builder to HW2 output: `src/generator/outdoor/` (mask, cliffs, fence, trail, scatter) and `levels/outdoorZone.ts`.
+- [x] Biomes: coast, desert, highlands, woods, snow.
+- **Built (2026-12-06), awaiting play: probe 6, rows O1–O10.** Then wire the zones into the campaign:
+  - starts: beach, escape (prison/cave → surface), desert, town;
+  - an optional outdoor zone per act.
 
 ## M4: quests and guidance polish
 

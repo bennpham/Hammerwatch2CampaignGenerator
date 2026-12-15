@@ -1,0 +1,431 @@
+import type { Rand } from '../core/rand'
+import { tilesetSize } from '../catalog/assets'
+import { Hw2Level, P } from '../hw2/model'
+import { TileLayers } from '../hw2/tiles'
+import type { BiomeDef } from '../outdoor/biomes'
+import { coastPiece, coastUnits, fenceRuns } from '../outdoor/coast'
+import type { CoastUnit } from '../outdoor/coast'
+import { WorldGrid } from '../outdoor/grid'
+import type { Tile } from '../outdoor/grid'
+import { buildIsland, maskAt } from '../outdoor/island'
+import type { IslandMask } from '../outdoor/island'
+import { ValueNoise } from '../outdoor/noise'
+import { carveTrails } from '../outdoor/paths'
+import { pick, scatterProps } from '../outdoor/scatter'
+import type { ExitTarget } from './caveFloor'
+import { addGuidance, addLight, px } from './common'
+
+/**
+ * A compact outdoor zone (outdoor-levels.md, Our build): raised land rimmed
+ * with cliffs over the biome's low ground, one trail from the arrival at the
+ * south end to the exit at the north end, scatter, and a few enemy packs on
+ * the way.
+ *
+ * - Arrival: a `neck` (a road in from the map's south edge), a `beach` (sand
+ *   running into the sea, no cliff, for the shipwreck start), or a `cave`
+ *   (the mouth of a rock outcrop, for arrivals from below).
+ * - Exit: a `neck` off the north edge, or a `cave` mouth in an outcrop.
+ *
+ * All randomness comes from `rand`. Bounded: at most `MAX_ATTEMPTS` masks are
+ * drawn; a zone whose exit can't be reached from its arrival is thrown away.
+ * Returns null when every attempt fails.
+ */
+
+export type ZoneArrival = 'neck' | 'beach' | 'cave'
+export type ZoneExit = 'neck' | 'cave'
+
+export interface OutdoorZoneSpec {
+  biome: BiomeDef
+  arrival: ZoneArrival
+  exit: ZoneExit
+  target: ExitTarget
+  /** StartID of the arrival point */
+  arrivalStartId: string
+  /** also a default (StartID-less) LevelStart there: a campaign's start level needs one */
+  defaultStart?: boolean
+  /** ≤ 30 characters */
+  title: string
+  /** ≤ 50 characters */
+  text: string
+  /** `actors/enemies.sval` race for the packs */
+  race: string
+  /** enemy packs along the trail */
+  packs: number
+  /** `EnemyPlacement` type: `few`, `some`, … */
+  packType?: string
+  /** scatter density, 0–100 */
+  density?: number
+  width?: number
+  height?: number
+}
+
+export interface OutdoorZone {
+  level: Hw2Level
+  /** masks drawn before one worked */
+  attempts: number
+  width: number
+  height: number
+}
+
+const MAX_ATTEMPTS = 8
+const MARGIN = 5
+/** a neck is 2*NECK+1 tiles wide */
+const NECK = 3
+/** the outcrop round a cave mouth, in tiles */
+const OUTCROP_W = 10
+const OUTCROP_H = 6
+/** rows of beach (no cliff) at the south end, for a beach arrival */
+const BEACH_ROWS = 16
+/** a beach's fence stands on this water row: 1, the first (O4: three rows out felt like walking on water) */
+const BEACH_WADE = 1
+/** share of low cells (three rows out and beyond) that get a `lowScatter` prop */
+const LOW_SCATTER_SHARE = 0.08
+/** tiles painted past the grid on every side, so the screen never shows the void */
+const PAD = 8
+
+interface Outcrop {
+  x0: number
+  y0: number
+  x1: number
+  y1: number
+}
+
+export function buildOutdoorZone(rand: Rand, spec: OutdoorZoneSpec): OutdoorZone | null {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const level = tryZone(rand, spec)
+    if (level !== null) return { level, attempts: attempt, width: spec.width ?? 60, height: spec.height ?? 84 }
+  }
+  return null
+}
+
+function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
+  const W = spec.width ?? 60
+  const H = spec.height ?? 84
+  const cx = Math.floor(W / 2)
+  const cy = Math.floor(H / 2)
+  const biome = spec.biome
+
+  // --- what the zone's ends need ----------------------------------------------------------
+  const exitCrop: Outcrop | null = spec.exit === 'cave' ? outcropAt(cx, MARGIN + 3) : null
+  const arrivalCrop: Outcrop | null = spec.arrival === 'cave' ? outcropAt(cx, H - MARGIN - 8 - OUTCROP_H) : null
+  const inCrop = (o: Outcrop | null, x: number, y: number) => o !== null && x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1
+  const nearCrop = (o: Outcrop | null, x: number, y: number) => o !== null && x >= o.x0 - 3 && x <= o.x1 + 3 && y >= o.y0 - 3 && y <= o.y1 + 6
+  const neckCol = (x: number) => Math.abs(x - cx) <= NECK
+  const northNeck = spec.exit === 'neck'
+  const southNeck = spec.arrival === 'neck'
+  const forced = (x: number, y: number): boolean =>
+    (neckCol(x) && ((northNeck && y <= cy) || (southNeck && y >= cy))) ||
+    nearCrop(exitCrop, x, y) ||
+    nearCrop(arrivalCrop, x, y) ||
+    // a strip joining each outcrop to the middle
+    (neckCol(x) && ((exitCrop !== null && y >= exitCrop.y1 && y <= cy) || (arrivalCrop !== null && y <= arrivalCrop.y0 && y >= cy)))
+
+  const mask = buildIsland(rand, W, H, MARGIN, 45, { forced })
+  if (mask === null) return null
+  const isLand = (x: number, y: number) => maskAt(mask, x, y)
+  const beachTop = H - MARGIN - BEACH_ROWS
+  const isBeach = (y: number) => spec.arrival === 'beach' && y >= beachTop
+  const rimmed = (_x: number, y: number) => !isBeach(y)
+
+  // --- the grid ----------------------------------------------------------------------------
+  const grid = new WorldGrid(W, H)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!isLand(x, y)) continue
+      grid.set(x, y, WorldGrid.LAND)
+      if (rimmed(x, y) && coastPiece(isLand, x, y) !== 'inland') grid.set(x, y, WorldGrid.CLIFF)
+    }
+  }
+  const crops = [exitCrop, arrivalCrop].filter((o): o is Outcrop => o !== null)
+  for (const o of crops) {
+    for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) grid.set(x, y, WorldGrid.HIGH)
+    // the south face hangs two rows over the ground below it
+    for (let y = o.y1 + 1; y <= o.y1 + 2; y++) for (let x = o.x0; x <= o.x1; x++) grid.set(x, y, WorldGrid.CLIFF)
+  }
+
+  // --- cliff pieces, and the cave mouths in the outcrops' south faces -------------------
+  const pieces: CoastUnit[] = coastUnits(biome.cliffs, W, H, isLand, rimmed)
+  const doors: Array<{ piece: CoastUnit; crop: Outcrop }> = []
+  for (const o of crops) {
+    const cropPieces = coastUnits(biome.cliffs, W, H, (x, y) => inCrop(o, x, y))
+    const face = cropPieces.filter((p) => p.piece === 's_32')
+    if (face.length === 0) return null
+    const door = face.reduce((best, p) => (Math.abs(p.x + 16 - px(cx)) < Math.abs(best.x + 16 - px(cx)) ? p : best))
+    door.path = `doodads/cliffs/${biome.cliffs}/_exit_s.unit`
+    door.piece = '_exit_s'
+    doors.push({ piece: door, crop: o })
+    pieces.push(...cropPieces)
+  }
+  const doorOf = (o: Outcrop | null) => doors.find((d) => d.crop === o)?.piece
+  /** the tile in front of a cave mouth, where an arrival stands and the trail ends */
+  const before = (door: CoastUnit): Tile => ({ x: door.x / 16 + 1, y: door.y / 16 + 1 })
+
+  // --- the arrival and the exit ------------------------------------------------------------------
+  let arrival: Tile
+  if (spec.arrival === 'neck') arrival = { x: cx, y: H - 4 }
+  else if (spec.arrival === 'cave') arrival = before(doorOf(arrivalCrop)!)
+  else {
+    let shore = cy
+    while (shore + 1 < H && isLand(cx, shore + 1)) shore++
+    arrival = { x: cx, y: shore - 3 }
+  }
+  const exit: Tile = spec.exit === 'neck' ? { x: cx, y: 1 } : before(doorOf(exitCrop)!)
+  for (const t of [arrival, exit]) {
+    if (!grid.walkable(t.x, t.y)) return null
+    grid.markDisc(t, 2, WorldGrid.RESERVED)
+  }
+  // the trail winds through two bends, one to each side
+  const side = rand.nextFloat() < 0.5 ? -1 : 1
+  const stops: Tile[] = [arrival]
+  for (const [k, s] of [
+    [1, side],
+    [2, -side]
+  ] as const) {
+    const bend = nearestWalkable(grid, {
+      x: cx + s * rand.iRand(6, 13),
+      y: Math.round(arrival.y + ((exit.y - arrival.y) * k) / 3)
+    })
+    if (bend === null) return null
+    stops.push(bend)
+  }
+  stops.push(exit)
+  for (let i = 0; i + 1 < stops.length; i++) if (!carveTrails(rand, grid, stops[i], [stops[i + 1]], true)) return null
+
+  // enemy packs: beside the trail, spread along it
+  const packs = placePacks(rand, grid, arrival, spec.packs)
+  if (packs === null) return null
+  for (const p of packs) grid.markDisc(p, 2, WorldGrid.RESERVED)
+
+  const props: Array<{ path: string; x: number; y: number }> = []
+  scatterProps(rand, grid, biome, spec.density ?? 60, (path, x, y) => props.push({ path, x, y }))
+  if (grid.reach(arrival)[exit.y * W + exit.x] !== 1) return null
+
+  // --- build the level -------------------------------------------------------------------------
+  const lvl = new Hw2Level(biome.env)
+  lvl.gameMode = { cls: 'WorldGameMode', defaultRegion: biome.region }
+  lvl.tileCells = paintTiles(rand, spec, mask, grid, isBeach).cells()
+
+  for (const p of pieces) lvl.addUnit(p.path, p.x, p.y)
+  for (const f of fences(mask, W, H, cx, isBeach, northNeck, southNeck)) lvl.addSolidRect(f.x, f.y, f.w, f.h)
+  for (const p of props) lvl.addUnit(p.path, Math.round(p.x * 16), Math.round(p.y * 16))
+  for (const p of lowProps(rand, spec, mask, isBeach)) lvl.addUnit(p.path, p.x, p.y)
+
+  // arrival
+  const at = { x: px(arrival.x) + 8, y: px(arrival.y) + 8 }
+  if (spec.defaultStart === true) lvl.addScript('LevelStart', at.x, at.y, [], { label: 'new game' })
+  lvl.addScript('LevelStart', at.x, at.y, [P.str('StartID', spec.arrivalStartId)], { label: spec.arrivalStartId })
+
+  // exit
+  let way: { x: number; y: number }
+  let area: number
+  if (spec.exit === 'neck') {
+    way = { x: px(cx) + 8, y: px(1) + 8 }
+    area = lvl.addRectSensor(way.x, way.y, px(2 * NECK + 1), px(3)).id
+  } else {
+    const door = doorOf(exitCrop)!
+    way = { x: door.x + 16, y: door.y - 12 }
+    area = lvl.addCircleSensor(way.x, way.y, 12).id
+  }
+  lvl.addScript(
+    'AllPlayersLevelExit',
+    way.x + 48,
+    way.y + 32,
+    [P.ids('Areas', [area]), P.str('Level', spec.target.level), P.str('StartID', spec.target.startId), P.float('TimeTravelHours', 0)],
+    { label: 'onward' }
+  )
+
+  addGuidance(
+    lvl,
+    { title: spec.title, text: spec.text, reveal: { x: px(cx), y: px(cy), radius: px(Math.max(W, H)) }, forward: way },
+    { x: at.x - 160, y: at.y }
+  )
+
+  // enemies: `_autostart` comes from level_setup.pfb, which we don't place, so start them here (as the start road does)
+  for (const p of packs) lvl.addScript('EnemyPlacement', px(p.x) + 8, px(p.y) + 8, [P.int('Spread', 24), P.str('Type', spec.packType ?? 'few')], { label: 'pack' })
+  const place = lvl.addScript('PlaceEnemies', px(cx), px(cy), [P.int('Radius', 9999), P.str('Race', spec.race)])
+  const onStart = lvl.addScript('ScriptLink', px(cx) + 32, px(cy), [], { executeOnStart: true, triggerTimes: 1, label: 'place enemies' })
+  lvl.link(onStart, place, 500)
+
+  // a dark biome lights its way
+  if (biome.env.includes('night')) {
+    for (const t of [arrival, exit, ...packs]) addLight(lvl, px(t.x) + 8, px(t.y) + 8, [0.55, 0.5, 0.4, 0], 220)
+  }
+  return lvl
+}
+
+/** The walkable tile nearest `t` (rings outward, bounded by the grid), or null. */
+function nearestWalkable(grid: WorldGrid, t: Tile): Tile | null {
+  const max = Math.max(grid.width, grid.height)
+  for (let r = 0; r < max; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue
+        const x = t.x + dx
+        const y = t.y + dy
+        if (grid.free(x, y) && grid.discAll({ x, y }, 1, (a, b) => grid.walkable(a, b))) return { x, y }
+      }
+    }
+  }
+  return null
+}
+
+/** An outcrop centred on column `cx`, its top row at `y0`. */
+function outcropAt(cx: number, y0: number): Outcrop {
+  const x0 = cx - OUTCROP_W / 2
+  return { x0, y0, x1: x0 + OUTCROP_W - 1, y1: y0 + OUTCROP_H - 1 }
+}
+
+/**
+ * `count` pack spots, each 4–7 tiles off the trail at an even share of the
+ * way from the arrival to the exit. Null when one finds no free ground.
+ */
+function placePacks(rand: Rand, grid: WorldGrid, arrival: Tile, count: number): Tile[] | null {
+  if (count <= 0) return []
+  const { width, height } = grid
+  // walking distance from the arrival, over the trail's corridor
+  const dist = new Int32Array(width * height).fill(-1)
+  const queue = [arrival.y * width + arrival.x]
+  dist[queue[0]] = 0
+  for (let head = 0; head < queue.length; head++) {
+    const i = queue[head]
+    const x = i % width
+    const y = (i - x) / width
+    for (const [nx, ny] of [
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1]
+    ]) {
+      if (!grid.has(nx, ny, WorldGrid.PATH) || !grid.walkable(nx, ny)) continue
+      const j = ny * width + nx
+      if (dist[j] !== -1) continue
+      dist[j] = dist[i] + 1
+      queue.push(j)
+    }
+  }
+  const far = Math.max(...dist)
+  const out: Tile[] = []
+  for (let k = 1; k <= count; k++) {
+    const want = Math.round((far * k) / (count + 1))
+    const on = queue.find((i) => dist[i] === want)
+    if (on === undefined) return null
+    const base = { x: on % width, y: Math.floor(on / width) }
+    let spot: Tile | null = null
+    for (let tries = 0; tries < 40 && spot === null; tries++) {
+      const angle = rand.nextFloat() * Math.PI * 2
+      const r = 4 + rand.iRand(0, 4)
+      const s = { x: Math.round(base.x + Math.cos(angle) * r), y: Math.round(base.y + Math.sin(angle) * r) }
+      if (grid.discAll(s, 1, (x, y) => grid.free(x, y))) spot = s
+    }
+    if (spot === null) return null
+    out.push(spot)
+  }
+  return out
+}
+
+function paintTiles(rand: Rand, spec: OutdoorZoneSpec, mask: IslandMask, grid: WorldGrid, isBeach: (y: number) => boolean): TileLayers {
+  const { width: W, height: H } = mask
+  const biome = spec.biome
+  const cx = Math.floor(W / 2)
+  const tiles = new TileLayers(tilesetSize)
+  const land: Array<[number, number]> = []
+  const low: Array<[number, number]> = []
+  const neckEnd = (x: number, y: number) =>
+    Math.abs(x - cx) <= NECK && ((spec.exit === 'neck' && y < 0) || (spec.arrival === 'neck' && y >= H))
+  for (let y = -PAD; y < H + PAD; y++) {
+    for (let x = -PAD; x < W + PAD; x++) {
+      const inside = x >= 0 && y >= 0 && x < W && y < H
+      if ((inside && grid.has(x, y, WorldGrid.LAND)) || neckEnd(x, y)) land.push([x, y])
+      else low.push([x, y])
+    }
+  }
+  tiles.paint16(biome.ground, land, [1, 1, 1, 1])
+  const free = (x: number, y: number) => grid.has(x, y, WorldGrid.LAND) && !grid.has(x, y, WorldGrid.TRAIL | WorldGrid.CLIFF)
+  if (biome.ground2 !== undefined) {
+    const noise = new ValueNoise(rand, W, H, 12, 2)
+    tiles.paint16(biome.ground2, land.filter(([x, y]) => free(x, y) && noise.at(x, y) > 0.58))
+  }
+  for (const patch of biome.patches) {
+    const noise = new ValueNoise(rand, W, H, 6, 2)
+    tiles.paint16(patch, land.filter(([x, y]) => free(x, y) && noise.at(x, y) > 0.68))
+  }
+  const trail: Array<[number, number]> = []
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (grid.has(x, y, WorldGrid.TRAIL)) trail.push([x, y])
+  // the trail runs on out of a neck
+  for (const [x, y] of land) if (neckEnd(x, y) && Math.abs(x - cx) <= 1) trail.push([x, y])
+  tiles.paint16(biome.trail, trail)
+  tiles.paint16(biome.low, low)
+  if (biome.foam !== undefined) {
+    const d = lowDistance(mask)
+    tiles.paint16(
+      biome.foam,
+      low.filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H && isBeach(y) && d[y * W + x] === 1)
+    )
+  }
+  return tiles
+}
+
+/** 8-neighbour distance from land for every low cell in the grid, up to 4; 0 on land, 5 beyond. */
+function lowDistance(mask: IslandMask): Uint8Array {
+  const { width: W, height: H } = mask
+  const d = new Uint8Array(W * H).fill(5)
+  for (let i = 0; i < d.length; i++) if (mask.land[i] === 1) d[i] = 0
+  for (let step = 1; step <= 4; step++) {
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (d[y * W + x] !== 5) continue
+        let near = false
+        for (let dy = -1; dy <= 1 && !near; dy++) {
+          for (let dx = -1; dx <= 1 && !near; dx++) {
+            const nx = x + dx
+            const ny = y + dy
+            if (nx >= 0 && ny >= 0 && nx < W && ny < H && d[ny * W + nx] === step - 1) near = true
+          }
+        }
+        if (near) d[y * W + x] = step
+      }
+    }
+  }
+  return d
+}
+
+/**
+ * The biome's `lowScatter` over the low ground, from the third row out (a
+ * south cliff face hangs over the first two) to the grid's edge.
+ */
+function lowProps(rand: Rand, spec: OutdoorZoneSpec, mask: IslandMask, isBeach: (y: number) => boolean): Array<{ path: string; x: number; y: number }> {
+  const entries = spec.biome.lowScatter
+  if (entries === undefined || entries.length === 0) return []
+  const { width: W, height: H } = mask
+  const d = lowDistance(mask)
+  const out: Array<{ path: string; x: number; y: number }> = []
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (d[y * W + x] < 3 || isBeach(y) || rand.nextFloat() >= LOW_SCATTER_SHARE) continue
+      const e = pick(rand, entries)
+      out.push({ path: e.path, x: x * 16 + 8, y: y * 16 + 8 })
+    }
+  }
+  return out
+}
+
+/**
+ * The fence: on the first low row round the cliffs, `BEACH_WADE` tiles out
+ * along a beach (closed off where the beach meets the cliffs), and across
+ * the far end of each neck.
+ */
+function fences(mask: IslandMask, W: number, H: number, cx: number, isBeach: (y: number) => boolean, northNeck: boolean, southNeck: boolean) {
+  const d = lowDistance(mask)
+  const beachTop = H - MARGIN - BEACH_ROWS
+  const isFence = (x: number, y: number) => {
+    const v = d[y * W + x]
+    if (v === 0 || v === 5) return false
+    if (!isBeach(y)) return v === 1 || (isBeach(y + 1) && y === beachTop - 1 && v <= BEACH_WADE)
+    return v === BEACH_WADE
+  }
+  const out = fenceRuns(W, H, isFence)
+  const across = { x: px(cx) + 8, w: px(2 * NECK + 7), h: 32 }
+  if (northNeck) out.push({ ...across, y: -16 })
+  if (southNeck) out.push({ ...across, y: px(H) + 16 })
+  return out
+}

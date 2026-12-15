@@ -16,7 +16,8 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 |---|---|
 | `src/generator/index.ts` | `generateCampaign(params, seed)`: builds every file, runs the checks, refuses to ship a problem |
 | `src/generator/campaign.ts` | The plan: names, rooms, quest ids, flags, paths. All randomness, in one `Rand` |
-| `src/generator/levels/` | `startZone`, `town`, `caveFloor`, `bossArena`, and `common` (guidance, lights, walled areas) |
+| `src/generator/levels/` | `startZone`, `town`, `caveFloor`, `bossArena`, `outdoorZone`, and `common` (guidance, lights, walled areas) |
+| `src/generator/outdoor/` | The outdoor builder ported from AE `world/`: land mask, cliff rim and fence, trails, scatter, biomes |
 | `src/generator/hw2/` | SVAL, level model/writer/reader, tiles, walls, logo, `info.xml`, the text files (`.lang`, quests, NPC, travel) |
 | `src/generator/check.ts` | The scenario checks behind the invariants below |
 | `src/generator/catalog/` | The asset snapshot (`npm run scan`), random-cave rooms, act themes |
@@ -77,6 +78,7 @@ Every HW2 fact in the docs is tagged:
 - `npm run typecheck && npm test`: the gate before every commit. Tests that need the game skip without it.
 - `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--acts N`, `--floors N`, `--checkpoint-every N`, `--checkpoint-before-boss`, `--no-fresh-floors`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue in every arena), `--no-tier-ups` (no tier rewards from the town and act bosses), `--keep-source`. Progression: `--xp N` (kill XP ×N via an install-time `Player.as` patch, quest XP scaled too), `--start-level N`, `--start-tier apprentice|adept|expert|master`, `--start-gold N`, `--start-gear none|common|…|legendary`, `--endgame` (level 50, master, 100,000 gold, epic gear; later `--start-*` flags still apply), `--first-act-tier start|apprentice|…` (act 1's enemy tier; `start` follows the start tier).
 - `npm run probe:bosses`: regenerate the boss probe `probes/hw2cg_probe_bosses/` (one bare arena per stock boss).
+- `npm run probe:outdoor [seed]`: regenerate the outdoor probe `probes/hw2cg_probe_outdoor/` (one zone per biome, chained).
 - `npm run dev`: the app.
 - `npm run scan`: refresh the asset snapshot from `unpacked_assets_<n>` (a test fails when it is stale).
 - `node probes/install.mjs --check | --all | <id> | --remove <id>`: static checks, or install and pack the probes. Steam must be running for packing.

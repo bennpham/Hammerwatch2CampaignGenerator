@@ -179,6 +179,18 @@ export class Hw2Level {
     })
   }
 
+  /**
+   * A solid, invisible rectangle that lets shots and aim through: a fence, as
+   * the stock outdoor maps use (outdoor-levels.md). Centred, as sensors are.
+   */
+  addSolidRect(cx: number, cy: number, w: number, h: number): Hw2Unit {
+    return this.addUnit(':Physics_Rectangle', cx, cy, {
+      ...sensorFlags(),
+      sensor: { kind: 'bool', value: false },
+      size: { kind: 'vec2', value: [w, h] }
+    })
+  }
+
   addCircleSensor(cx: number, cy: number, radius: number): Hw2Unit {
     return this.addUnit(':Physics_Circle', cx, cy, {
       ...sensorFlags(),
