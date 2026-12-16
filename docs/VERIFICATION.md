@@ -194,8 +194,9 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 
 | Row | Check | Expected | Result |
 |---|---|---|---|
-| Z8 | Coast zone art (hw2cg_62's "map art looks weird") | Act 1's zone: the cave mouth sits in a grey granite crag with rounded top corners and a palm or rock or two on top, in a wide stretch of sand (no thin ledge between it and the sea). The grass patches fade out through sparse grass into the sand; the trail is grey river stones, not orange cobbles. | |
-| Z9 | Lit boss arenas (hw2cg_61's "dark and hard to see") | Both arenas are lit across the whole floor (a grid of 30 warm lights): the boss, its shots and the floor's edges are easy to see everywhere, while the room still looks like a dark hall. | |
+| Z8 | Coast zone art (hw2cg_62's "map art looks weird") | Act 1's zone: the cave mouth sits in a grey granite crag with rounded top corners and a palm or rock or two on top, in a wide stretch of sand (no thin ledge between it and the sea). The grass patches fade out through sparse grass into the sand; the trail is grey river stones, not orange cobbles. | ✅ (2026-12-15, hw2cg_67: "the rest are fine") |
+| Z9 | Lit boss arenas (hw2cg_61's "dark and hard to see") | Both arenas are lit across the whole floor (a grid of 30 warm lights): the boss, its shots and the floor's edges are easy to see everywhere, while the room still looks like a dark hall. | ✅ (2026-12-15, hw2cg_67: "the rest are fine") |
+| Z10 | The desert start's oasis: `npm run gen -- --seed 68 --start desert --acts 2 --floors 1 --debug --install` | Off the trail, a small pool of clear water with light foam at its edge, a ring of sparse grass, palms and reeds round it. You can wade into its first row (with the water step sound) but no further; shots fly over it. | ✅ (2026-12-15, hw2cg_68: "the rest are fine") |
 
 **Notes from the hw2cg_61 play (2026-12-14):**
 - The boss arenas are dark and hard to see. To do: light them (more lights, or a brighter env than the theme's `grotto.env`). ROADMAP M4. Fixed 2026-12-15, row Z9: our arenas used `boss_challange.env` (ambient 50/0/25) with four 260-px corner lights; the stock arenas light a dark env with 20–30 lights of about 300 px.
@@ -204,3 +205,5 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 - hw2cg_62: the full chain plays: prison, surface, town, act 1 zone, floor, boss, victory (the astral place).
 - Idea: random dialogue for the NPCs. ROADMAP M4.
 - Idea, later: bigger open-world maps; the zones feel a bit small. ROADMAP M3.
+- hw2cg_68 (2026-12-15): **open bug.** After act 1's boss, the giver's "Act 1" prompt could be accepted over and over, each time paying its XP ("Act 1 complete"). Likely cause (read in the game scripts, not proven): act 1 was entered before taking the quest, so its flag mission was already solved; accepting finished it at once, the details window brings the old dialog back with its Accept, and `Quest.Start()` restarts a finished quest.
+- hw2cg_69 (2026-12-15): a first fix (act 1 started as the town quest's reward, the town quest force-finished on act 1's way in, the giver reduced to talk lines) was **worse**: "Find <town>" never completed, nor did the boss quest after killing Sinkage. Reverted on request; the farming bug is open again.

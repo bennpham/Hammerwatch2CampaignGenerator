@@ -456,6 +456,7 @@ function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path
             arrival: 'neck',
             exit: 'neck',
             target: intoTown,
+            oasis: true,
             title: 'Lost in the Sands',
             text: `Follow the old road north to ${town}.`
           })

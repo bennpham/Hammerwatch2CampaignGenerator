@@ -38,7 +38,7 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 | **Road** (`road`) | Classic | A short walled road into the hub | Haart's Landing |
 | **Shipwreck beach** (`beach`) | Washed up on a shore, as in many ARPG openings | Coast zone: a beached rowboat and flotsam, a trail inland, a road off the north edge into town | `summer_shore@boat` |
 | **Prison escape** (`escape`) | Climbing out of the dark, like HW2's own Castle Hammerwatch start | A small prison floor with no way back up; its deeper exit leads out of a cave mouth into a surface zone (highlands, woods or snow), then a road into town | `prison_hw.lvl` |
-| **Desert** (`desert`) | Lost in the sand, like HW1's desert | Desert zone, a trail between basalt mesas, a road into town. An oasis is still to do. | `aridara@lz` |
+| **Desert** (`desert`) | Lost in the sand, like HW1's desert | Desert zone, a trail between basalt mesas, an oasis off the trail, a road into town. | `aridara@lz` |
 
   Every start has an intro announcement (an optional slideshow later), a **single obvious trail** with an arrow, and a few easy fights. The first main quest starts automatically: "Find the town".
 - **Town:** shops, potion refill, trainer or tier-up, the quest giver, and the shortcut device. A Town-type respawn point.

@@ -52,7 +52,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - [x] **Wired into the campaign (2026-12-14), awaiting play: rows Z1–Z7.**
   - starts (`start`, default random): road, beach (a wreck), escape (a prison floor, then a surface zone), desert;
   - an outdoor zone before each act (`actZones`, default on), in and out by cave mouths.
-- [ ] The desert start's oasis.
+- [x] The desert start's oasis. **Built 2026-12-15, awaiting play: row Z10.** A pool off the trail, ringed with grass, palms and reeds, fenced past its first row.
 - [x] **Coast zone art** (play note, 2026-12-15, hw2cg_62): "some map art looks weird". **Built 2026-12-15, awaiting play: row Z8.** A rounded outcrop with props on top, in an ellipse of land; the stock coasts' palette (grass edged with `grass_1_sparse`, `stones_river` paths, granite cliffs).
 - [ ] **Bigger open-world zones** (user wish, later, 2026-12-15): the zones feel a bit small. The builder already takes `width`/`height` (default 60×84 tiles); bigger zones want more than one site (AE's multi-site worlds: plateaus, side clearings, a camp or shrine), longer trails with branches, and more packs, so the extra space isn't empty.
 

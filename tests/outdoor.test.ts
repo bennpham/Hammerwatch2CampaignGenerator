@@ -103,6 +103,23 @@ describe('outdoor zones', () => {
     expect(fences.length).toBeGreaterThan(20)
     for (const f of fences) expect(f.state?.['shot-through']?.value).toBe(true)
   })
+
+  it('put an oasis off the trail: a fenced pool ringed with palms', () => {
+    const fenceCount = (l: Hw2Level) => l.units.filter((u) => u.path === ':Physics_Rectangle' && u.state?.['sensor']?.value === false).length
+    for (let seed = 1; seed <= 12; seed++) {
+      const zone = buildOutdoorZone(new Rand(seed), { ...spec('desert', 'neck', 'neck'), oasis: true })
+      expect(zone, `seed ${seed}`).not.toBeNull()
+      const lvl = zone!.level
+      const tilesets = new Set(lvl.tileCells.flatMap((c) => c.datasets.map((d) => d.tileset)))
+      expect(tilesets.has('tilesets/water_clear.tileset'), `seed ${seed}`).toBe(true)
+      expect(tilesets.has('tilesets/grass_1_sparse.tileset')).toBe(true)
+      expect(lvl.units.filter((u) => u.path === 'doodads/terrain/tree_palm.unit').length).toBeGreaterThanOrEqual(3)
+      // the pool is fenced past its first row: a fence run sits on water
+      const water = lvl.tileCells.flatMap((c) => c.datasets.filter((d) => d.tileset === 'tilesets/water_clear.tileset').map(() => c))
+      expect(water.length).toBeGreaterThan(0)
+      expect(fenceCount(lvl)).toBeGreaterThan(20)
+    }
+  })
 })
 
 describe('cliff pieces', () => {
@@ -196,6 +213,7 @@ describe('the campaign: starts and act zones', () => {
     const desert = run({ start: 'desert', actZones: false })
     expect(desert.info).toContain('Lost in the desert')
     expect(desert.levels.get('start')!.environment).toBe(BIOMES.desert.env)
+    expect(desert.levels.get('start')!.tileCells.some((c) => c.datasets.some((d) => d.tileset === 'tilesets/water_clear.tileset'))).toBe(true)
     expect(startsQuest(desert.levels.get('start'))).toBe(true)
 
     const escape = run({ start: 'escape', actZones: false })

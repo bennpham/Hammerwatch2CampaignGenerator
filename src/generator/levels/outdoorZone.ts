@@ -57,6 +57,8 @@ export interface OutdoorZoneSpec {
   firstQuest?: string
   /** a beached rowboat and flotsam by a `beach` arrival (the shipwreck start) */
   wreck?: boolean
+  /** a pool ringed with grass and palms, off the trail (the desert start) */
+  oasis?: boolean
   /** StartID of the arrival point */
   arrivalStartId: string
   /** also a default (StartID-less) LevelStart there: a campaign's start level needs one */
@@ -240,6 +242,8 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
 
   const props: Array<{ path: string; x: number; y: number }> = []
   if (spec.wreck === true && !placeWreck(rand, grid, arrival, props)) return null
+  const oasis = spec.oasis === true ? placeOasis(rand, grid, props) : null
+  if (spec.oasis === true && oasis === null) return null
   scatterProps(rand, grid, biome, spec.density ?? 60, (path, x, y) => props.push({ path, x, y }))
   for (const o of crops) props.push(...cropTop(rand, biome, (x, y) => inCrop(o, x, y), o))
   if (grid.reach(arrival)[exit.y * W + exit.x] !== 1) return null
@@ -247,10 +251,15 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   // --- build the level -------------------------------------------------------------------------
   const lvl = new Hw2Level(biome.env)
   lvl.gameMode = { cls: 'WorldGameMode', defaultRegion: biome.region }
-  lvl.tileCells = paintTiles(rand, spec, mask, grid, isBeach).cells()
+  lvl.tileCells = paintTiles(rand, spec, mask, grid, isBeach, oasis).cells()
 
   for (const p of pieces) lvl.addUnit(p.path, p.x, p.y)
   for (const f of fences(mask, W, H, cx, isBeach, northNeck, southNeck)) lvl.addSolidRect(f.x, f.y, f.w, f.h)
+  // water blocks nothing: fence the pool past its first row, as the beach (O4)
+  if (oasis !== null) {
+    const deep = (x: number, y: number) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => oasis.pool.has((y + dy) * W + x + dx))
+    for (const f of fenceRuns(W, H, deep)) lvl.addSolidRect(f.x, f.y, f.w, f.h)
+  }
   for (const p of props) lvl.addUnit(p.path, Math.round(p.x * 16), Math.round(p.y * 16))
   for (const p of lowProps(rand, spec, mask, isBeach)) lvl.addUnit(p.path, p.x, p.y)
 
@@ -322,6 +331,92 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
     for (const t of [arrival, exit, ...packs]) addLight(lvl, px(t.x) + 8, px(t.y) + 8, [0.55, 0.5, 0.4, 0], 220)
   }
   return lvl
+}
+
+/**
+ * The oasis's pieces. HW2's desert (aridara) has no water; these are the stock
+ * coasts' (outdoor-levels.md, The stock coasts' palette): clear water over the
+ * sand, light foam on its first row, the water step sound, a ring of
+ * `grass_1_sparse` (which draws over the desert grounds; `grass_1_default`
+ * would draw under them), palms and reeds.
+ */
+const OASIS = {
+  water: 'tilesets/water_clear.tileset',
+  foam: 'tilesets/_splash_less_32.tileset',
+  step: 'tilesets/_____step_water_dummy.tileset',
+  grass: 'tilesets/grass_1_sparse.tileset',
+  palm: 'doodads/terrain/tree_palm.unit',
+  cover: ['doodads/terrain/grass_reed.unit', 'doodads/terrain/grass_1_thin.unit', 'doodads/terrain/bush_trimmed.unit']
+} as const
+
+interface Oasis {
+  /** row-major grid indices */
+  pool: Set<number>
+  /** the grass round the pool */
+  ring: Set<number>
+}
+
+/**
+ * The oasis: an elliptical pool on free ground well off the trail, a grass
+ * ring two tiles wide round it, palms on the ring's outer row and reeds on
+ * its inner one. The pool is `SOLID` and the ring `RESERVED`, so the
+ * scatter leaves them be. Null when no spot has room (every free tile is
+ * tried once: bounded).
+ */
+function placeOasis(rand: Rand, grid: WorldGrid, props: Array<{ path: string; x: number; y: number }>): Oasis | null {
+  const { width: W, height: H } = grid
+  const rx = 3 + rand.nextFloat() * 1.5
+  const ry = 2.2 + rand.nextFloat()
+  const inPool = (c: Tile, x: number, y: number) => ((x - c.x) / rx) ** 2 + ((y - c.y) / ry) ** 2 <= 1
+  // the pool and its ring, and a tile more, all on free ground
+  const reach = { x: Math.ceil(rx) + 3, y: Math.ceil(ry) + 3 }
+  const fits: Tile[] = []
+  for (let y = reach.y; y < H - reach.y; y++) {
+    for (let x = reach.x; x < W - reach.x; x++) {
+      let ok = true
+      for (let dy = -reach.y; dy <= reach.y && ok; dy++) for (let dx = -reach.x; dx <= reach.x && ok; dx++) if (!grid.free(x + dx, y + dy)) ok = false
+      if (ok) fits.push({ x, y })
+    }
+  }
+  if (fits.length === 0) return null
+  const c = fits[rand.iRand(0, fits.length)]
+  const pool = new Set<number>()
+  const ring = new Set<number>()
+  const ringRow = new Map<number, number>()
+  for (let y = c.y - reach.y; y <= c.y + reach.y; y++) {
+    for (let x = c.x - reach.x; x <= c.x + reach.x; x++) {
+      if (inPool(c, x, y)) {
+        pool.add(y * W + x)
+        continue
+      }
+      // rows out from the pool, by the widest ellipse that still holds the tile
+      for (let k = 1; k <= 2; k++) {
+        if (((x - c.x) / (rx + k)) ** 2 + ((y - c.y) / (ry + k)) ** 2 <= 1) {
+          ring.add(y * W + x)
+          ringRow.set(y * W + x, k)
+          break
+        }
+      }
+    }
+  }
+  for (const i of pool) grid.set(i % W, Math.floor(i / W), WorldGrid.SOLID)
+  const outer = [...ring].filter((i) => ringRow.get(i) === 2)
+  const inner = [...ring].filter((i) => ringRow.get(i) === 1)
+  const palms = rand.iRand(4, 8)
+  for (let k = 0; k < palms && outer.length > 0; k++) {
+    const [i] = outer.splice(rand.iRand(0, outer.length), 1)
+    const t = { x: i % W, y: Math.floor(i / W) }
+    if (!grid.discAll(t, 1, (x, y) => grid.free(x, y))) continue
+    props.push({ path: OASIS.palm, x: t.x + 0.5, y: t.y + 0.5 })
+    grid.markDisc(t, 1, WorldGrid.SOLID)
+  }
+  const tufts = rand.iRand(5, 10)
+  for (let k = 0; k < tufts && inner.length > 0; k++) {
+    const [i] = inner.splice(rand.iRand(0, inner.length), 1)
+    props.push({ path: OASIS.cover[rand.iRand(0, OASIS.cover.length)], x: (i % W) + rand.nextFloat(), y: Math.floor(i / W) + rand.nextFloat() })
+  }
+  for (const i of ring) if (grid.free(i % W, Math.floor(i / W))) grid.set(i % W, Math.floor(i / W), WorldGrid.RESERVED)
+  return { pool, ring }
 }
 
 const BOAT = 'doodads/generic/boat.unit'
@@ -471,7 +566,7 @@ function placePacks(rand: Rand, grid: WorldGrid, arrival: Tile, count: number): 
   return out
 }
 
-function paintTiles(rand: Rand, spec: OutdoorZoneSpec, mask: IslandMask, grid: WorldGrid, isBeach: (y: number) => boolean): TileLayers {
+function paintTiles(rand: Rand, spec: OutdoorZoneSpec, mask: IslandMask, grid: WorldGrid, isBeach: (y: number) => boolean, oasis: Oasis | null): TileLayers {
   const { width: W, height: H } = mask
   const biome = spec.biome
   const cx = Math.floor(W / 2)
@@ -513,6 +608,16 @@ function paintTiles(rand: Rand, spec: OutdoorZoneSpec, mask: IslandMask, grid: W
   for (const [x, y] of land) if (neckEnd(x, y) && Math.abs(x - cx) <= 1) trail.push([x, y])
   tiles.paint16(biome.trail, trail)
   tiles.paint16(biome.low, low)
+  if (oasis !== null) {
+    const cells = (set: Set<number>): Array<[number, number]> => [...set].map((i) => [i % W, Math.floor(i / W)])
+    const pool = cells(oasis.pool)
+    tiles.paint16(OASIS.grass, cells(oasis.ring))
+    tiles.paint16(OASIS.water, pool)
+    tiles.paint16(OASIS.step, pool)
+    // foam on the first water row
+    const shore = pool.filter(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !oasis.pool.has((y + dy) * W + x + dx)))
+    tiles.paint16(OASIS.foam, shore)
+  }
   if (biome.foam !== undefined) {
     const d = lowDistance(mask)
     tiles.paint16(

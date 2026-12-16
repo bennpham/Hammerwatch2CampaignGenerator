@@ -102,6 +102,7 @@ The probe `hw2cg_probe_outdoor` is built by the generator's own code, as the bos
 - O3: each biome's layers read well; the trail is visible. **IN-GAME ✅** (2026-12-14).
 - O4: the beach shoreline: sand into water, foam, fence.
 - O5: scatter density and collision; the trail stays clear.
+- The desert start's **oasis** (2026-12-15): aridara has no water, so it is built from the stock coasts' pieces: `water_clear` over the sand in an ellipse, `_splash_less_32` on its first row, `_____step_water_dummy` under it, a two-tile ring of `grass_1_sparse` (`grass_1_default`, layer -140, would draw under the desert grounds at -125/-127), palms on the ring's outer row and reeds inside. Water blocks nothing, so the pool is fenced past its first row, as the beach (O4). ASSUMED until row Z10.
 - O6: a cave mouth in an outcrop works as an exit, and as an arrival. **IN-GAME ✅** (2026-12-14).
 - O7: each biome's env (`_day`, `_night_bright`, `snow/_day_snow`).
 - O8: the minimap reveal shows the island, cliffs and water.
