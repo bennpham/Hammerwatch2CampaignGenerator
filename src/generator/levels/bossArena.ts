@@ -386,13 +386,29 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     }
   }
 
-  for (const [x, y] of [
-    [8, 8],
-    [W - 8, 8],
-    [8, H - 8],
-    [W - 8, H - 8]
-  ] as const) {
-    addLight(lvl, px(x), px(y), [0.6, 0.35, 0.25, 0], 260)
-  }
+  addArenaLights(lvl)
   return lvl
+}
+
+/** tiles between arena lights, both ways */
+const LIGHT_STEP = 7
+/**
+ * Light the whole floor (play note 2026-12-14: the arenas were dark). Stock
+ * arenas light their dark env with 20–30 `light_L` of about 300 px, 150–200 px
+ * apart (Archibald's: size 300, colour 0.66/0.47/0.47); four corner lights of
+ * 260 left the middle black. So: a grid 7 tiles (112 px) apart, size 320,
+ * off the clipped corners.
+ */
+function addArenaLights(lvl: Hw2Level): void {
+  const at = (span: number) => {
+    const k = Math.floor((span - 6) / LIGHT_STEP)
+    const first = (span - k * LIGHT_STEP) / 2
+    return Array.from({ length: k + 1 }, (_, i) => first + i * LIGHT_STEP)
+  }
+  for (const y of at(H)) {
+    for (const x of at(W)) {
+      if (Math.min(x, W - x) + Math.min(y, H - y) < 7) continue
+      addLight(lvl, px(x), px(y), [0.66, 0.52, 0.45, 0], 320)
+    }
+  }
 }

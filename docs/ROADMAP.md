@@ -53,12 +53,12 @@ Each milestone ends with something that boots in game and with its rows ticked i
   - starts (`start`, default random): road, beach (a wreck), escape (a prison floor, then a surface zone), desert;
   - an outdoor zone before each act (`actZones`, default on), in and out by cave mouths.
 - [ ] The desert start's oasis.
-- [ ] **Coast zone art** (play note, 2026-12-15, hw2cg_62): "some map art looks weird". Candidates: a less boxy cave-mouth outcrop (rough its outline, or grow it from the cliff rim); softer or no grass patches on the sand; the sand strip between the water and the cliff rim; a trail tileset that suits the beach.
+- [x] **Coast zone art** (play note, 2026-12-15, hw2cg_62): "some map art looks weird". **Built 2026-12-15, awaiting play: row Z8.** A rounded outcrop with props on top, in an ellipse of land; the stock coasts' palette (grass edged with `grass_1_sparse`, `stones_river` paths, granite cliffs).
 - [ ] **Bigger open-world zones** (user wish, later, 2026-12-15): the zones feel a bit small. The builder already takes `width`/`height` (default 60×84 tiles); bigger zones want more than one site (AE's multi-site worlds: plateaus, side clearings, a camp or shrine), longer trails with branches, and more packs, so the extra space isn't empty.
 
 ## M4: quests and guidance polish
 
-- **Brighter boss arenas** (play note, 2026-12-14): they are dark and hard to see. More lights, or a brighter env than the theme's.
+- [x] **Brighter boss arenas** (play note, 2026-12-14): they are dark and hard to see. **Built 2026-12-15, awaiting play: row Z9.** A grid of 30 lights of 320 px, as the stock arenas light theirs.
 - **Nicer towns** (user idea, 2026-12-14): sometimes port a stock town (e.g. Haart's Landing, Scalem, Aventurine) instead of our generated square. Needs discovery: which towns are self-contained, how to retarget their exits, NPCs and quests, and the user's own install as the source (invariant 8: never copy game files into the repo).
 - **Random NPC dialogue** (user idea, 2026-12-15): town NPCs say a random line from a pool, picked per seed.
 

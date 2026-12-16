@@ -190,10 +190,17 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 | Z6 | Into act 2 | Kill act 1's boss (the statue): its "Onward" hole leads into act 2's zone, in a different biome. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
 | Z7 | Fresh going down | Clear part of the zone, go back to town and down the hole again: the zone's packs are back. | ✅ (2026-12-14, hw2cg_61: "seems alright") |
 
+**Fixes after the play notes (2026-12-15).** One build: `npm run gen -- --seed 67 --start road --acts 2 --floors 1 --debug --install` (act 1's zone is coast, act 2's snow).
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| Z8 | Coast zone art (hw2cg_62's "map art looks weird") | Act 1's zone: the cave mouth sits in a grey granite crag with rounded top corners and a palm or rock or two on top, in a wide stretch of sand (no thin ledge between it and the sea). The grass patches fade out through sparse grass into the sand; the trail is grey river stones, not orange cobbles. | |
+| Z9 | Lit boss arenas (hw2cg_61's "dark and hard to see") | Both arenas are lit across the whole floor (a grid of 30 warm lights): the boss, its shots and the floor's edges are easy to see everywhere, while the room still looks like a dark hall. | |
+
 **Notes from the hw2cg_61 play (2026-12-14):**
-- The boss arenas are dark and hard to see. To do: light them (more lights, or a brighter env than the theme's `grotto.env`). ROADMAP M4.
+- The boss arenas are dark and hard to see. To do: light them (more lights, or a brighter env than the theme's `grotto.env`). ROADMAP M4. Fixed 2026-12-15, row Z9: our arenas used `boss_challange.env` (ambient 50/0/25) with four 260-px corner lights; the stock arenas light a dark env with 20–30 lights of about 300 px.
 - Idea: port some of the stock towns now and then, so the town looks nicer than our hedge-and-cobble square. ROADMAP M4.
-- hw2cg_62 (2026-12-15): act 1's zone (coast) "some map art looks weird". From the screenshot, the likely culprits: the cave-mouth outcrop is a hard 10×6 box of silt cliff with flat sand on top; the grass_1_default patches sit on the beach as big green blocks with stepped edges; a thin sand strip runs between the water and the cliff rim; the desert_cobble trail reads as an orange smear. ROADMAP M3.
+- hw2cg_62 (2026-12-15): act 1's zone (coast) "some map art looks weird". From the screenshot, the likely culprits: the cave-mouth outcrop is a hard 10×6 box of silt cliff with flat sand on top; the grass_1_default patches sit on the beach as big green blocks with stepped edges; a thin sand strip runs between the water and the cliff rim; the desert_cobble trail reads as an orange smear. ROADMAP M3. A render of the zone showed the thin strip: the arrival outcrop sat at the island's narrow south tip, and the box of land forced round it left one- to three-tile ledges rimmed by cliffs. Fixed 2026-12-15, row Z8.
 - hw2cg_62: the full chain plays: prison, surface, town, act 1 zone, floor, boss, victory (the astral place).
 - Idea: random dialogue for the NPCs. ROADMAP M4.
 - Idea, later: bigger open-world maps; the zones feel a bit small. ROADMAP M3.

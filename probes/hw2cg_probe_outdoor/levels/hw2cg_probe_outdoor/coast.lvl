@@ -33,6 +33,10 @@
 					<bytes name="data-rle">82f601f301ff01f301ff01f301ff01f105f504f802fd03f903f6</bytes>
 				</dict>
 				<dict>
+					<string name="tileset">tilesets/grass_1_sparse.tileset</string>
+					<bytes name="data-rle">82828282e901e402e10182c001f401ee02f501e202f002fc01f901ee01fc01f901ee01fc02fb02f402fc01fb07f503fb01ec</bytes>
+				</dict>
+				<dict>
 					<string name="tileset">tilesets/beach_spots.tileset</string>
 					<bytes name="data-rle">82c601ed01cd</bytes>
 				</dict>
@@ -41,7 +45,7 @@
 					<bytes name="data-rle">82828282828282828282828282828282c80aca0aca04fc02ca04fc02ca04fc02ca04fc02ca04c404c202c202c202fc02c802fc02c802fc02c802fc02828282828282828282d0</bytes>
 				</dict>
 				<dict>
-					<string name="tileset">tilesets/desert_cobble.tileset</string>
+					<string name="tileset">tilesets/stones_river.tileset</string>
 					<bytes name="data-rle">ba02f202f202f202f101f101f101f101f101f101f101f101f8</bytes>
 				</dict>
 				<dict>
@@ -71,6 +75,10 @@
 					<bytes name="data-rle">e101b301ff01f404f505f505f303f202f201e401f102fd</bytes>
 				</dict>
 				<dict>
+					<string name="tileset">tilesets/grass_1_sparse.tileset</string>
+					<bytes name="data-rle">e1018201e102e101e101c101e101e202e706e30182829a01e404a701e101e101e101fa</bytes>
+				</dict>
+				<dict>
 					<string name="tileset">tilesets/beach_spots.tileset</string>
 					<bytes name="data-rle">b301b301ee01f101f101f101f202f203</bytes>
 				</dict>
@@ -96,6 +104,10 @@
 					<bytes name="data-rle">06f606f607f707fa01fe06fe01fc01fe07fa07f706f908f906ff01f907ff01f806f405f404f303f201f101ff</bytes>
 				</dict>
 				<dict>
+					<string name="tileset">tilesets/grass_1_sparse.tileset</string>
+					<bytes name="data-rle">04f901e101e102e101e102d402ec02f801fb01f001f801fb01f001f801fb01f001f801eb02f801ec02f701f305f301f503ef01f602f509f601f502ef02f501ef02f502f002f401ef01e202e201e101f004f602ed02f701eb02e102e102e102e101e102e101e101fc</bytes>
+				</dict>
+				<dict>
 					<string name="tileset">tilesets/beach_spots.tileset</string>
 					<bytes name="data-rle">f705f606f303a101fb02f203f302f203f303f305f302ff01f9</bytes>
 				</dict>
@@ -104,7 +116,7 @@
 					<bytes name="data-rle">e006c606da10fc08dc10fc08dc10fc0ce010fc0ce010fc0ce010fc0cd808fc0cd808fc0cd602f80cd602f80cca08c808c606c606c606c606c202c202828282828282aa02c202c202c202ce02c202c202c20282c408c808c808c808c808c80882828282e204c404c60aca0aca0ece0ece18d818d8</bytes>
 				</dict>
 				<dict>
-					<string name="tileset">tilesets/desert_cobble.tileset</string>
+					<string name="tileset">tilesets/stones_river.tileset</string>
 					<bytes name="data-rle">f901f101f101f101f505f202f202f202f202f101f001f101f101f101f101f205fc</bytes>
 				</dict>
 				<dict>
@@ -142,6 +154,10 @@
 					<bytes name="data-rle">f502be01f101f101f101f10190</bytes>
 				</dict>
 				<dict>
+					<string name="tileset">tilesets/grass_1_sparse.tileset</string>
+					<bytes name="data-rle">e701e101e2029e03e101e203e201e101e101e101e101e101c201e101e101e102e102e10182829c</bytes>
+				</dict>
+				<dict>
 					<string name="tileset">tilesets/beach_spots.tileset</string>
 					<bytes name="data-rle">f201828d</bytes>
 				</dict>
@@ -171,6 +187,10 @@
 					<bytes name="data-rle">f201cf02f207f707f707f703fd01f702fa01f001f101ba</bytes>
 				</dict>
 				<dict>
+					<string name="tileset">tilesets/grass_1_sparse.tileset</string>
+					<bytes name="data-rle">e501e102e101e1029e03e103e10a82a605fb02ed02fd02fb01ed01fb02fc02f003fa02fc03f504f402e101e101e101e1018290</bytes>
+				</dict>
+				<dict>
 					<string name="tileset">tilesets/beach_spots.tileset</string>
 					<bytes name="data-rle">fa01ff02fc01f601ff03f203f303f201fa01f502ff02f101eb01c401c8</bytes>
 				</dict>
@@ -179,7 +199,7 @@
 					<bytes name="data-rle">1ada1ada1ada1ace10d010ce0ece0ec404c404c404c404c606ec02dc06ec02828282d202fc0ad002fc0ad002fc08ce02fc08d004fc08d004fc08ce02fc08ce02fc08ce02fc06cc02fc06cc02fc02c802fc02da04c404cc0cd80afe0cd80afe0eda0afe0eda0afe0cd608fe0cd608fe06c6068282828282828282828282b0</bytes>
 				</dict>
 				<dict>
-					<string name="tileset">tilesets/desert_cobble.tileset</string>
+					<string name="tileset">tilesets/stones_river.tileset</string>
 					<bytes name="data-rle">f901f101f101f101f101f101f101f101f101f101f101a8</bytes>
 				</dict>
 				<dict>
@@ -2196,7 +2216,7 @@
 				</dict>
 			</array>
 		</array>
-		<array name="doodads/cliffs/silt/e_16.unit">
+		<array name="doodads/cliffs/granite/e_16.unit">
 			<vec2>672 208</vec2>
 			<int>28</int>
 			<vec2>704 400</vec2>
@@ -2210,7 +2230,7 @@
 			<vec2>864 720</vec2>
 			<int>121</int>
 		</array>
-		<array name="doodads/cliffs/silt/e_32.unit">
+		<array name="doodads/cliffs/granite/e_32.unit">
 			<vec2>528 32</vec2>
 			<int>2</int>
 			<vec2>528 64</vec2>
@@ -2258,7 +2278,7 @@
 			<vec2>752 992</vec2>
 			<int>154</int>
 		</array>
-		<array name="doodads/cliffs/silt/n_16.unit">
+		<array name="doodads/cliffs/granite/n_16.unit">
 			<vec2>656 128</vec2>
 			<int>14</int>
 			<vec2>384 192</vec2>
@@ -2268,7 +2288,7 @@
 			<vec2>848 640</vec2>
 			<int>101</int>
 		</array>
-		<array name="doodads/cliffs/silt/n_32.unit">
+		<array name="doodads/cliffs/granite/n_32.unit">
 			<vec2>560 128</vec2>
 			<int>11</int>
 			<vec2>592 128</vec2>
@@ -2292,7 +2312,7 @@
 			<vec2>96 720</vec2>
 			<int>116</int>
 		</array>
-		<array name="doodads/cliffs/silt/ne.unit">
+		<array name="doodads/cliffs/granite/ne.unit">
 			<vec2>544 112</vec2>
 			<int>9</int>
 			<vec2>672 128</vec2>
@@ -2314,7 +2334,7 @@
 			<vec2>768 1008</vec2>
 			<int>159</int>
 		</array>
-		<array name="doodads/cliffs/silt/ne_i.unit">
+		<array name="doodads/cliffs/granite/ne_i.unit">
 			<vec2>528 112</vec2>
 			<int>8</int>
 			<vec2>544 128</vec2>
@@ -2336,7 +2356,7 @@
 			<vec2>752 1008</vec2>
 			<int>158</int>
 		</array>
-		<array name="doodads/cliffs/silt/nw.unit">
+		<array name="doodads/cliffs/granite/nw.unit">
 			<vec2>416 160</vec2>
 			<int>18</int>
 			<vec2>400 176</vec2>
@@ -2374,7 +2394,7 @@
 			<vec2>192 1008</vec2>
 			<int>156</int>
 		</array>
-		<array name="doodads/cliffs/silt/nw_i.unit">
+		<array name="doodads/cliffs/granite/nw_i.unit">
 			<vec2>432 160</vec2>
 			<int>19</int>
 			<vec2>416 176</vec2>
@@ -2412,7 +2432,7 @@
 			<vec2>208 1008</vec2>
 			<int>157</int>
 		</array>
-		<array name="doodads/cliffs/silt/s_16.unit">
+		<array name="doodads/cliffs/granite/s_16.unit">
 			<vec2>96 848</vec2>
 			<int>132</int>
 			<vec2>128 864</vec2>
@@ -2420,7 +2440,7 @@
 			<vec2>160 880</vec2>
 			<int>140</int>
 		</array>
-		<array name="doodads/cliffs/silt/s_32.unit">
+		<array name="doodads/cliffs/granite/s_32.unit">
 			<vec2>112 624</vec2>
 			<int>87</int>
 			<vec2>768 720</vec2>
@@ -2428,7 +2448,7 @@
 			<vec2>832 768</vec2>
 			<int>125</int>
 		</array>
-		<array name="doodads/cliffs/silt/se.unit">
+		<array name="doodads/cliffs/granite/se.unit">
 			<vec2>768 528</vec2>
 			<int>74</int>
 			<vec2>752 560</vec2>
@@ -2438,7 +2458,7 @@
 			<vec2>864 768</vec2>
 			<int>126</int>
 		</array>
-		<array name="doodads/cliffs/silt/se_i.unit">
+		<array name="doodads/cliffs/granite/se_i.unit">
 			<vec2>752 528</vec2>
 			<int>73</int>
 			<vec2>736 560</vec2>
@@ -2448,7 +2468,7 @@
 			<vec2>736 752</vec2>
 			<int>118</int>
 		</array>
-		<array name="doodads/cliffs/silt/sw.unit">
+		<array name="doodads/cliffs/granite/sw.unit">
 			<vec2>80 608</vec2>
 			<int>83</int>
 			<vec2>96 624</vec2>
@@ -2472,7 +2492,7 @@
 			<vec2>192 944</vec2>
 			<int>148</int>
 		</array>
-		<array name="doodads/cliffs/silt/sw_i.unit">
+		<array name="doodads/cliffs/granite/sw_i.unit">
 			<vec2>96 608</vec2>
 			<int>84</int>
 			<vec2>144 624</vec2>
@@ -2496,7 +2516,7 @@
 			<vec2>208 944</vec2>
 			<int>149</int>
 		</array>
-		<array name="doodads/cliffs/silt/w_16.unit">
+		<array name="doodads/cliffs/granite/w_16.unit">
 			<vec2>432 144</vec2>
 			<int>16</int>
 			<vec2>208 336</vec2>
@@ -2516,7 +2536,7 @@
 			<vec2>208 992</vec2>
 			<int>155</int>
 		</array>
-		<array name="doodads/cliffs/silt/w_32.unit">
+		<array name="doodads/cliffs/granite/w_32.unit">
 			<vec2>432 32</vec2>
 			<int>1</int>
 			<vec2>432 64</vec2>
@@ -2547,44 +2567,34 @@
 			<int>153</int>
 		</array>
 		<array name="doodads/terrain/beach_holes_small.unit">
-			<vec2>617 659</vec2>
-			<int>337</int>
-			<vec2>396 975</vec2>
-			<int>340</int>
-			<vec2>470 367</vec2>
-			<int>355</int>
-			<vec2>119 532</vec2>
-			<int>360</int>
-			<vec2>559 336</vec2>
-			<int>361</int>
-			<vec2>552 873</vec2>
-			<int>369</int>
-			<vec2>284 865</vec2>
-			<int>382</int>
+			<vec2>303 838</vec2>
+			<int>344</int>
+			<vec2>221 1099</vec2>
+			<int>348</int>
+			<vec2>538 1131</vec2>
+			<int>349</int>
+			<vec2>450 821</vec2>
+			<int>373</int>
+			<vec2>305 241</vec2>
+			<int>380</int>
+			<vec2>612 401</vec2>
+			<int>381</int>
 			<vec2>692 1037</vec2>
 			<int>384</int>
-			<vec2>414 703</vec2>
-			<int>395</int>
-			<vec2>540 823</vec2>
-			<int>397</int>
-			<vec2>571 789</vec2>
-			<int>398</int>
-			<vec2>203 1039</vec2>
-			<int>400</int>
-			<vec2>125 550</vec2>
-			<int>401</int>
-			<vec2>447 655</vec2>
-			<int>410</int>
-			<vec2>223 413</vec2>
-			<int>412</int>
+			<vec2>553 1069</vec2>
+			<int>385</int>
+			<vec2>607 339</vec2>
+			<int>391</int>
+			<vec2>596 722</vec2>
+			<int>396</int>
+			<vec2>735 1032</vec2>
+			<int>405</int>
 			<vec2>637 261</vec2>
 			<int>413</int>
-			<vec2>419 379</vec2>
-			<int>418</int>
-			<vec2>410 353</vec2>
-			<int>420</int>
-			<vec2>438 1065</vec2>
-			<int>426</int>
+			<vec2>305 1042</vec2>
+			<int>414</int>
+			<vec2>555 281</vec2>
+			<int>416</int>
 		</array>
 		<array name="doodads/terrain/beach_shells.unit">
 			<vec2>602 1052</vec2>
@@ -2597,10 +2607,6 @@
 			<int>351</int>
 			<vec2>366 610</vec2>
 			<int>352</int>
-			<vec2>351 636</vec2>
-			<int>354</int>
-			<vec2>615 1034</vec2>
-			<int>366</int>
 			<vec2>332 716</vec2>
 			<int>367</int>
 			<vec2>412 761</vec2>
@@ -2617,10 +2623,6 @@
 			<int>390</int>
 			<vec2>514 905</vec2>
 			<int>392</int>
-			<vec2>227 1007</vec2>
-			<int>399</int>
-			<vec2>383 860</vec2>
-			<int>404</int>
 			<vec2>447 1008</vec2>
 			<int>406</int>
 			<vec2>425 761</vec2>
@@ -2629,14 +2631,8 @@
 			<int>409</int>
 			<vec2>535 919</vec2>
 			<int>417</int>
-			<vec2>144 523</vec2>
-			<int>419</int>
 			<vec2>430 333</vec2>
 			<int>422</int>
-			<vec2>586 477</vec2>
-			<int>423</int>
-			<vec2>241 553</vec2>
-			<int>424</int>
 			<vec2>468 703</vec2>
 			<int>427</int>
 			<vec2>691 1066</vec2>
@@ -2651,14 +2647,10 @@
 			<int>338</int>
 			<vec2>478 1141</vec2>
 			<int>343</int>
-			<vec2>303 838</vec2>
-			<int>344</int>
-			<vec2>221 1099</vec2>
-			<int>348</int>
-			<vec2>538 1131</vec2>
-			<int>349</int>
 			<vec2>195 1055</vec2>
 			<int>353</int>
+			<vec2>351 636</vec2>
+			<int>354</int>
 			<vec2>376 973</vec2>
 			<int>356</int>
 			<vec2>661 296</vec2>
@@ -2667,26 +2659,20 @@
 			<int>363</int>
 			<vec2>434 556</vec2>
 			<int>364</int>
-			<vec2>450 821</vec2>
-			<int>373</int>
-			<vec2>305 241</vec2>
-			<int>380</int>
-			<vec2>612 401</vec2>
-			<int>381</int>
-			<vec2>553 1069</vec2>
-			<int>385</int>
+			<vec2>615 1034</vec2>
+			<int>366</int>
 			<vec2>606 199</vec2>
 			<int>388</int>
-			<vec2>607 339</vec2>
-			<int>391</int>
-			<vec2>596 722</vec2>
-			<int>396</int>
-			<vec2>735 1032</vec2>
-			<int>405</int>
-			<vec2>305 1042</vec2>
-			<int>414</int>
-			<vec2>555 281</vec2>
-			<int>416</int>
+			<vec2>227 1007</vec2>
+			<int>399</int>
+			<vec2>383 860</vec2>
+			<int>404</int>
+			<vec2>144 523</vec2>
+			<int>419</int>
+			<vec2>586 477</vec2>
+			<int>423</int>
+			<vec2>241 553</vec2>
+			<int>424</int>
 		</array>
 		<array name="doodads/terrain/bush_trimmed.unit">
 			<vec2>248 600</vec2>
@@ -2705,8 +2691,6 @@
 			<int>357</int>
 			<vec2>658 809</vec2>
 			<int>359</int>
-			<vec2>305 940</vec2>
-			<int>365</int>
 			<vec2>559 183</vec2>
 			<int>368</int>
 			<vec2>536 467</vec2>
@@ -2716,23 +2700,63 @@
 			<vec2>392 630</vec2>
 			<int>403</int>
 		</array>
+		<array name="doodads/terrain/grass_1_thin.unit">
+			<vec2>617 659</vec2>
+			<int>337</int>
+			<vec2>396 975</vec2>
+			<int>340</int>
+			<vec2>470 367</vec2>
+			<int>355</int>
+			<vec2>119 532</vec2>
+			<int>360</int>
+			<vec2>559 336</vec2>
+			<int>361</int>
+			<vec2>552 873</vec2>
+			<int>369</int>
+			<vec2>654 186</vec2>
+			<int>377</int>
+			<vec2>284 865</vec2>
+			<int>382</int>
+			<vec2>261 293</vec2>
+			<int>386</int>
+			<vec2>414 703</vec2>
+			<int>395</int>
+			<vec2>540 823</vec2>
+			<int>397</int>
+			<vec2>571 789</vec2>
+			<int>398</int>
+			<vec2>203 1039</vec2>
+			<int>400</int>
+			<vec2>125 550</vec2>
+			<int>401</int>
+			<vec2>447 655</vec2>
+			<int>410</int>
+			<vec2>223 413</vec2>
+			<int>412</int>
+			<vec2>433 299</vec2>
+			<int>415</int>
+			<vec2>419 379</vec2>
+			<int>418</int>
+			<vec2>410 353</vec2>
+			<int>420</int>
+			<vec2>438 1065</vec2>
+			<int>426</int>
+		</array>
 		<array name="doodads/terrain/grass_reed.unit">
 			<vec2>175 561</vec2>
 			<int>350</int>
 			<vec2>251 330</vec2>
 			<int>362</int>
+			<vec2>305 940</vec2>
+			<int>365</int>
 			<vec2>253 733</vec2>
 			<int>371</int>
 			<vec2>635 255</vec2>
 			<int>374</int>
-			<vec2>654 186</vec2>
-			<int>377</int>
 			<vec2>359 825</vec2>
 			<int>378</int>
 			<vec2>270 780</vec2>
 			<int>379</int>
-			<vec2>261 293</vec2>
-			<int>386</int>
 			<vec2>156 542</vec2>
 			<int>387</int>
 			<vec2>565 608</vec2>
@@ -2743,8 +2767,6 @@
 			<int>408</int>
 			<vec2>466 831</vec2>
 			<int>411</int>
-			<vec2>433 299</vec2>
-			<int>415</int>
 			<vec2>355 755</vec2>
 			<int>421</int>
 			<vec2>341 564</vec2>

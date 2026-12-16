@@ -92,20 +92,35 @@ const NECK = 3
 /** the outcrop round a cave mouth, in tiles */
 const OUTCROP_W = 10
 const OUTCROP_H = 6
+/** tiles of land round an outcrop, every way (more to the south) */
+const CROP_LAND = 5
+/** rows between the arrival outcrop and the south margin */
+const CROP_SOUTH = 10
 /** rows of beach (no cliff) at the south end, for a beach arrival */
 const BEACH_ROWS = 16
 /** a beach's fence stands on this water row: 1, the first (O4: three rows out felt like walking on water) */
 const BEACH_WADE = 1
 /** share of low cells (three rows out and beyond) that get a `lowScatter` prop */
 const LOW_SCATTER_SHARE = 0.08
+/** tiles of a second ground's fringe */
+const EDGE = 1
 /** tiles painted past the grid on every side, so the screen never shows the void */
 const PAD = 8
 
+/**
+ * A rock outcrop: a box of rows `y0..y1`, each row cut in from the left and
+ * right by its inset, so the top rounds off (hw2cg_62: a plain box looked
+ * odd). Insets shrink by at most one a row, and the two bottom rows (the
+ * south face, with the cave mouth) run the full width, so every edge cell
+ * takes a cliff piece.
+ */
 interface Outcrop {
   x0: number
   y0: number
   x1: number
   y1: number
+  left: number[]
+  right: number[]
 }
 
 export function buildOutdoorZone(rand: Rand, spec: OutdoorZoneSpec): OutdoorZone | null {
@@ -124,10 +139,19 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   const biome = spec.biome
 
   // --- what the zone's ends need ----------------------------------------------------------
-  const exitCrop: Outcrop | null = spec.exit === 'cave' ? outcropAt(cx, MARGIN + 3) : null
-  const arrivalCrop: Outcrop | null = spec.arrival === 'cave' ? outcropAt(cx, H - MARGIN - 8 - OUTCROP_H) : null
-  const inCrop = (o: Outcrop | null, x: number, y: number) => o !== null && x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1
-  const nearCrop = (o: Outcrop | null, x: number, y: number) => o !== null && x >= o.x0 - 3 && x <= o.x1 + 3 && y >= o.y0 - 3 && y <= o.y1 + 6
+  const exitCrop: Outcrop | null = spec.exit === 'cave' ? outcropAt(rand, cx, MARGIN + 3) : null
+  const arrivalCrop: Outcrop | null = spec.arrival === 'cave' ? outcropAt(rand, cx, H - MARGIN - CROP_SOUTH - OUTCROP_H) : null
+  const inCrop = (o: Outcrop | null, x: number, y: number) =>
+    o !== null && y >= o.y0 && y <= o.y1 && x >= o.x0 + o.left[y - o.y0] && x <= o.x1 - o.right[y - o.y0]
+  // land round an outcrop: an ellipse, set south of it to leave room before the face
+  // (hw2cg_62: a box of land hugging the rock left thin ledges in the sea)
+  const nearCrop = (o: Outcrop | null, x: number, y: number) =>
+    o !== null &&
+    x >= MARGIN &&
+    y >= MARGIN &&
+    x < W - MARGIN &&
+    y < H - MARGIN &&
+    ((x - (o.x0 + o.x1) / 2) / (OUTCROP_W / 2 + CROP_LAND)) ** 2 + ((y - (o.y0 + o.y1) / 2 - 2) / (OUTCROP_H / 2 + CROP_LAND + 1)) ** 2 <= 1
   const neckCol = (x: number) => Math.abs(x - cx) <= NECK
   const northNeck = spec.exit === 'neck'
   const southNeck = spec.arrival === 'neck'
@@ -156,7 +180,7 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   }
   const crops = [exitCrop, arrivalCrop].filter((o): o is Outcrop => o !== null)
   for (const o of crops) {
-    for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) grid.set(x, y, WorldGrid.HIGH)
+    for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) if (inCrop(o, x, y)) grid.set(x, y, WorldGrid.HIGH)
     // the south face hangs two rows over the ground below it
     for (let y = o.y1 + 1; y <= o.y1 + 2; y++) for (let x = o.x0; x <= o.x1; x++) grid.set(x, y, WorldGrid.CLIFF)
   }
@@ -217,6 +241,7 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   const props: Array<{ path: string; x: number; y: number }> = []
   if (spec.wreck === true && !placeWreck(rand, grid, arrival, props)) return null
   scatterProps(rand, grid, biome, spec.density ?? 60, (path, x, y) => props.push({ path, x, y }))
+  for (const o of crops) props.push(...cropTop(rand, biome, (x, y) => inCrop(o, x, y), o))
   if (grid.reach(arrival)[exit.y * W + exit.x] !== 1) return null
 
   // --- build the level -------------------------------------------------------------------------
@@ -358,10 +383,44 @@ function nearestWalkable(grid: WorldGrid, t: Tile): Tile | null {
   return null
 }
 
-/** An outcrop centred on column `cx`, its top row at `y0`. */
-function outcropAt(cx: number, y0: number): Outcrop {
+/** An outcrop centred on column `cx`, its top row at `y0`, its top corners rounded off at random. */
+function outcropAt(rand: Rand, cx: number, y0: number): Outcrop {
   const x0 = cx - OUTCROP_W / 2
-  return { x0, y0, x1: x0 + OUTCROP_W - 1, y1: y0 + OUTCROP_H - 1 }
+  const side = (): number[] => {
+    const out = [rand.iRand(1, 4)]
+    for (let r = 1; r < OUTCROP_H; r++) {
+      // rows left before the full-width face
+      const left = OUTCROP_H - 2 - r
+      const prev = out[r - 1]
+      out.push(prev > left ? Math.max(0, prev - 1) : Math.max(0, prev - (rand.nextFloat() < 0.5 ? 1 : 0)))
+    }
+    return out
+  }
+  return { x0, y0, x1: x0 + OUTCROP_W - 1, y1: y0 + OUTCROP_H - 1, left: side(), right: side() }
+}
+
+/**
+ * A few of the biome's clumps on an outcrop's top, off its rim, so it reads
+ * as a crag and not a flat slab. Out of reach, so they block nothing.
+ */
+function cropTop(rand: Rand, biome: BiomeDef, inCrop: (x: number, y: number) => boolean, o: Outcrop): Array<{ path: string; x: number; y: number }> {
+  if (biome.clumps.length === 0) return []
+  const spots: Tile[] = []
+  // the bottom row carries the face's lip
+  for (let y = o.y0; y < o.y1; y++) {
+    for (let x = o.x0; x <= o.x1; x++) {
+      let inner = true
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!inCrop(x + dx, y + dy)) inner = false
+      if (inner) spots.push({ x, y })
+    }
+  }
+  const out: Array<{ path: string; x: number; y: number }> = []
+  const want = Math.min(spots.length, rand.iRand(2, 5))
+  for (let k = 0; k < want; k++) {
+    const [t] = spots.splice(rand.iRand(0, spots.length), 1)
+    out.push({ path: pick(rand, biome.clumps).path, x: t.x + 0.5, y: t.y + 0.5 })
+  }
+  return out
 }
 
 /**
@@ -432,7 +491,17 @@ function paintTiles(rand: Rand, spec: OutdoorZoneSpec, mask: IslandMask, grid: W
   const free = (x: number, y: number) => grid.has(x, y, WorldGrid.LAND) && !grid.has(x, y, WorldGrid.TRAIL | WorldGrid.CLIFF)
   if (biome.ground2 !== undefined) {
     const noise = new ValueNoise(rand, W, H, 12, 2)
-    tiles.paint16(biome.ground2, land.filter(([x, y]) => free(x, y) && noise.at(x, y) > 0.58))
+    const second = land.filter(([x, y]) => free(x, y) && noise.at(x, y) > 0.58)
+    tiles.paint16(biome.ground2, second)
+    // a sparse fringe round it softens its stepped edge, as the stock coasts do
+    if (biome.ground2Edge !== undefined) {
+      const inSecond = new Set(second.map(([x, y]) => y * W + x))
+      const near = (x: number, y: number) => {
+        for (let dy = -EDGE; dy <= EDGE; dy++) for (let dx = -EDGE; dx <= EDGE; dx++) if (inSecond.has((y + dy) * W + x + dx) && x + dx >= 0 && x + dx < W) return true
+        return false
+      }
+      tiles.paint16(biome.ground2Edge, land.filter(([x, y]) => free(x, y) && !inSecond.has(y * W + x) && near(x, y)))
+    }
   }
   for (const patch of biome.patches) {
     const noise = new ValueNoise(rand, W, H, 6, 2)

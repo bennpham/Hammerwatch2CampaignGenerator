@@ -25,6 +25,8 @@ export interface BiomeDef {
   ground: string
   /** a second ground, in large noise patches (on a higher layer than `ground`) */
   ground2?: string
+  /** a sparse fringe round `ground2`'s patches (on a higher layer than both) */
+  ground2Edge?: string
   /** small noise patches over the ground */
   patches: readonly string[]
   trail: string
@@ -60,18 +62,22 @@ export const BIOMES: Readonly<Record<BiomeId, BiomeDef>> = {
   coast: {
     id: 'coast',
     label: 'Palm coast',
+    // as the stock coasts (summer_shore, hammer_island): grass edged with
+    // grass_1_sparse, river-stone paths, granite cliffs (hw2cg_62: silt and an
+    // orange cobble trail on sand looked odd)
     ground: TS('beach'),
     ground2: TS('grass_1_default'),
+    ground2Edge: TS('grass_1_sparse'),
     patches: [TS('beach_spots'), TS('beach_noise_8')],
-    trail: TS('desert_cobble'),
+    trail: TS('stones_river'),
     low: TS('water_clear'),
     foam: TS('_splash_medium_32'),
-    cliffs: 'silt',
+    cliffs: 'granite',
     env: ENV('_day'),
     region: 'paradise_region',
     clumpDensity: 0.8,
     clumps: [T('tree_palm', 4, 1), T('rock_silt_cliff', 2, 2), T('rock_silt_cliff_small', 2, 1), T('bush_trimmed', 1, 1)],
-    cover: [T('beach_shells', 3, 0), T('beach_stars', 2, 0), T('beach_holes_small', 2, 0), T('grass_reed', 2, 0), T('flower_daisy', 1, 0)]
+    cover: [T('beach_shells', 3, 0), T('beach_stars', 2, 0), T('beach_holes_small', 2, 0), T('grass_1_thin', 3, 0), T('grass_reed', 2, 0), T('flower_daisy', 1, 0)]
   },
   highlands: {
     id: 'highlands',

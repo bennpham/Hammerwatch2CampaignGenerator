@@ -139,10 +139,13 @@ describe.skipIf(HW2_ROOT === null)('biome tile layers (the game install)', () =>
     for (const id of BIOME_IDS) {
       const b = BIOMES[id]
       const ground = layerOf(b.ground)
-      for (const t of [b.trail, ...b.patches, ...(b.ground2 === undefined ? [] : [b.ground2])]) {
+      for (const t of [b.trail, ...b.patches, ...(b.ground2 === undefined ? [] : [b.ground2]), ...(b.ground2Edge === undefined ? [] : [b.ground2Edge])]) {
         expect(layerOf(t), `${id}: ${t} over ${b.ground}`).toBeGreaterThan(ground)
       }
       if (b.ground2 !== undefined) expect(layerOf(b.trail), `${id}: trail over ${b.ground2}`).toBeGreaterThan(layerOf(b.ground2))
+      if (b.ground2 !== undefined && b.ground2Edge !== undefined) {
+        expect(layerOf(b.ground2Edge), `${id}: ${b.ground2Edge} over ${b.ground2}`).toBeGreaterThan(layerOf(b.ground2))
+      }
     }
   })
 })

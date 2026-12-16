@@ -17,6 +17,7 @@ Surveyed 2026-12-06: `S/summer_shore/_region.lvl`, `S/aridara/_region.lvl`, `TS/
 
   A rectangle takes `size` (centred, as for sensors); a freeform takes `points` (an array of vec2) and `decompose 2`. Our level model only writes rectangles and circles, which is enough: the AE coast fence is one solid rectangle per run of tiles.
 - **Water blocks nothing.** `tilesets/water_clear.tileset` (8 px, layer -36) has no collision, only `block-dig` and `prio-step-effect`. The stock beach paints, from the bottom up: `beach` everywhere, `water_clear` over the sea, `_splash_*_32/64` foam along the shore, `_____step_water_dummy` for the step sound, and the minimap helpers `____minimap_waterline`/`____minimap_shoreline`. It also hand-places 167 `doodads/terrain/water_coastline.unit` (a wave edge with per-angle scenes) and 68 `wave_ripple.unit`.
+- **The stock coasts' palette** (VERIFIED 2026-12-15, tile areas and unit counts in `summer_shore/_region.lvl` and `hammer_island/_region.lvl`): `beach` under everything; grass is `grass_1_default` edged with `grass_1_sparse` (about half its area on hammer_island) and the `_noise_8` tiles, dotted with `grass_1_thin` doodads (1,037 on summer_shore); paths are `stones_river` and `mud_*`, no `desert_cobble`; the cliffs are granite (hammer_island: 101 `s_32`, 4 `_exit_s`), with `bend_32`/`bend_64` pieces to round corners.
 - **Cliffs.** aridara rims its mesas with `doodads/cliffs/basalt/` pieces: `s_32` ×35, `bend_64_se(_i)` ×75, `bend_32_se(_i)` ×17, `e_32` ×9, the ramps `s_cap_l_ramp`/`s_cap_r_ramp`, and one `_exit_s` (a cave mouth). Big `rock_cave_dark_cliff` boulders and hundreds of `stone_cave_basalt_small` pebbles dress it.
 
 ## Cliff pieces [VERIFIED]
@@ -42,7 +43,7 @@ So the AE placement maths (`world/coast.ts`, `ANCHOR_ROWS`) ports unchanged: eac
 
 `A/prefabs/system/randomcave_entrance_basalt_s_setup.pfb` holds a `doodads/cliffs/basalt/_exit_s.unit` next to an `s_32`, a `:Physics_Circle` sensor in the doorway, and an `AllPlayersLevelExit{Areas:[circle], StartID random-instance}` behind a `CheckFlag`. Sets `basalt`, `granite` and `silt`, each facing `n`, `e`, `s` or `w`.
 
-Our outdoor zones put a cave mouth in the south face of a small rock outcrop: a block of raised cells rimmed with cliff pieces on every side, so its top can't be reached, with `_exit_s` in the middle of the south face, a circle sensor in the doorway and a `LevelStart` just in front of it (for arrivals from below).
+Our outdoor zones put a cave mouth in the south face of a small rock outcrop: a block of raised cells rimmed with cliff pieces on every side, so its top can't be reached, with `_exit_s` in the middle of the south face, a circle sensor in the doorway and a `LevelStart` just in front of it (for arrivals from below). Its top corners are cut in a row at a time (by at most one tile a row, so every edge cell still takes a piece), a few of the biome's clumps stand on top, and an ellipse of land surrounds it, set south to leave room before the face. A plain 10×6 box on a box of land looked odd (hw2cg_62, row Z8).
 
 ## Tile layers [VERIFIED]
 
@@ -84,7 +85,7 @@ Solid radius in 16-px tiles (half the collision box, rounded up), measured with 
 
   | Biome | Ground (patches) | Trail | Low ground | Cliffs | Env |
   |---|---|---|---|---|---|
-  | Coast | `beach`, `grass_1_default` (`beach_spots`, `beach_noise_8`) | `desert_cobble` | `water_clear` | silt | `_day` |
+  | Coast | `beach`, `grass_1_default` edged with `grass_1_sparse` (`beach_spots`, `beach_noise_8`) | `stones_river` | `water_clear` | granite | `_day` |
   | Highlands | `grass_2_default`, `grass_3_default` (`grass_2_sparse`, `leaf_dry_highland`) | `desert_cobble` | `water_clear` | granite | `_day` |
   | Woods | `mud_2`, `mud_1` (`moss`, `coniferneedle`) | `stones_river` | `water_corrupt` | basalt | `_night_bright` |
   | Desert | `desert_rough` (`desert_waves`, `desert_grain`) | `stones_basalt` | `desert_fine` | basalt | `_day` |

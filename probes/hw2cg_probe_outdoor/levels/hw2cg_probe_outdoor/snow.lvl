@@ -22,19 +22,19 @@
 			<array name="datasets">
 				<dict>
 					<string name="tileset">tilesets/snow.tileset</string>
-					<bytes name="data-rle">cb05f505f505f505f505f505f505f505f505f505f707f707f709fc</bytes>
+					<bytes name="data-rle">cb05f505f505f505f505f505f505f808f808f808f90dfe0efe0efe</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/coniferneedle.tileset</string>
-					<bytes name="data-rle">828282828282c601e10182cd</bytes>
+					<bytes name="data-rle">82828282828282ae01e202e5</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/stones_river.tileset</string>
-					<bytes name="data-rle">ba02f202f202f202f101f001f101f101f101f101f101f101f9</bytes>
+					<bytes name="data-rle">ba02f202f202f202f101f101f101f101f404f502f202f202f5</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/water_clear.tileset</string>
-					<bytes name="data-rle">8282828282828282f016f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f22cec2cec2cec2cec2cec2cec2ce626e616</bytes>
+					<bytes name="data-rle">8282828282828282f016f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f232f22aea2aea28e828e826e626e626e626e626e626e626e626e624e408fa16e408fa16e408f814e408f812e206f612e206f610ce0ece0ccc0ccc0a</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -52,11 +52,19 @@
 			<array name="datasets">
 				<dict>
 					<string name="tileset">tilesets/snow.tileset</string>
-					<bytes name="data-rle">f101f101f101f202f202f202f303f404f404f404f404f404f404f404f404f505</bytes>
+					<bytes name="data-rle">f101f202f202f202f303f303f303f303f303f303f303f303f404f505f606f606</bytes>
+				</dict>
+				<dict>
+					<string name="tileset">tilesets/coniferneedle.tileset</string>
+					<bytes name="data-rle">8282828282ba02e202e202e20182e305e506e606fe</bytes>
+				</dict>
+				<dict>
+					<string name="tileset">tilesets/stones_granite.tileset</string>
+					<bytes name="data-rle">8201e001f101b0</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/water_clear.tileset</string>
-					<bytes name="data-rle">f030f030f030f030f030f030f030f030f030f030f030f030f030f030f02eee2eee2cec2cec2cec2cec2cec2cec2cec2cec2aea2aea2aea2aea28e828e826e626e624e424e424e424e424e424e424e424e424e424e424e424e424e424e422e222e222e222e222e222e224e424e424e424e424e424e424e424e422e222e220e020f0</bytes>
+					<bytes name="data-rle">f030f030f030f030f030f030f02cec2cec2cec2cec2cec2cec2cec2cec2cec2cec2cec2cec2cec2cec28e828e826e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e626e624e424e424e424e422e222e21ede1ede1ede1ede1cdc1cdc1cdc1cec</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -65,23 +73,23 @@
 			<array name="datasets">
 				<dict>
 					<string name="tileset">tilesets/snow.tileset</string>
-					<bytes name="data-rle">0cfc0fff7e62</bytes>
+					<bytes name="data-rle">0fff7e72</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/coniferneedle.tileset</string>
-					<bytes name="data-rle">ac01e101de03e701e401fe03ff03fe01ee02fe02fd02fe04ec01fd02fe04e404e603829301e101e101b603e304e404f201f402eb01f902ec04f901ec04f704f104f707e708e806fa</bytes>
+					<bytes name="data-rle">fe02e001e102e201ae02e304e704ff03e804fe02e803d901e102fe02f501f102fe01f501f001f302f001f403e304e505e506e507e606e707e705e605fc02eb05fd04f801f707fd04f801ec03f801f909fc03f801f802fc01fa02f801f801ea01f801e202f104fc</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/stones_granite.tileset</string>
-					<bytes name="data-rle">ef02f201e902f202a802de02f201f701e2</bytes>
+					<bytes name="data-rle">f901fe01f503f201d901bc01f501fe02f303f202f101e801f203ff</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/stones_river.tileset</string>
-					<bytes name="data-rle">f801f102f104f001f606f701f202f201f101f202f201f101f303f402f202f302f3</bytes>
+					<bytes name="data-rle">fd02f202f202f202f202f202f202f202f202f202f202f202f202f106f102f202fb</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/water_clear.tileset</string>
-					<bytes name="data-rle">10e424e420e020e014d212d212ca0aca0ac808c808828282828282828282828282828282a402c202c202c202c202c2028282828282b802c202c202c202c202c202c404c404</bytes>
+					<bytes name="data-rle">02cc0ccc0cca0aca08c606c606c404c404c404c404c202c202c202c20282828282828282828282828282828282828282828282828282ce</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -90,15 +98,19 @@
 			<array name="datasets">
 				<dict>
 					<string name="tileset">tilesets/snow.tileset</string>
-					<bytes name="data-rle">e003f303f303f303f303f303f302f202f201f101f101f101f101e1</bytes>
+					<bytes name="data-rle">d002f202f202f202f202f202f203f304f404f404f404f403f302f2</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/coniferneedle.tileset</string>
-					<bytes name="data-rle">829e01e101e101828282828297</bytes>
+					<bytes name="data-rle">828282da0182829d02e203e303e302e201e101a1</bytes>
+				</dict>
+				<dict>
+					<string name="tileset">tilesets/stones_granite.tileset</string>
+					<bytes name="data-rle">c001a101a1</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/water_clear.tileset</string>
-					<bytes name="data-rle">28e828e828e828e828e828e828e828e828e828e626e626e020e020de1ede1ede1ede1ede1ede1ede1ede1ede1ede1ee020e020e020e020e222e222e222e222e222e222e222e222e222e222e626e626e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e8</bytes>
+					<bytes name="data-rle">28e828e828e828e828e828e828e828e828e828e828e828e828e828e626e626e222e222e222e222e222e222e222e222e222e222e424e424e424e424e626e626e626e626e626e626e222e222e222e222e020e020de1ede1edc1cdc1cdc1cdc1cdc1cdc1cdc1cdc1cdc1cdc1ce020e020e222e222e424e424e424e424e828e828e8</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -107,19 +119,19 @@
 			<array name="datasets">
 				<dict>
 					<string name="tileset">tilesets/snow.tileset</string>
-					<bytes name="data-rle">f505f505f404f303f303f303f303f202f202f202f101b0</bytes>
+					<bytes name="data-rle">f606f606f505f505f505f505f505f505f505f404f303b0</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/coniferneedle.tileset</string>
-					<bytes name="data-rle">c70182fb03e404e403828282828282f3</bytes>
+					<bytes name="data-rle">e805e403828282fc02e306e50182828282f3</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/stones_granite.tileset</string>
-					<bytes name="data-rle">9101f10182fe</bytes>
+					<bytes name="data-rle">f20182ef019f</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/water_clear.tileset</string>
-					<bytes name="data-rle">f020e020e020e020e020e020e024e424e426e626e626e626e626e626e626e626e626e626e626e626e626e626e628e828e82aea2aea2aea2aea2aea2aea2aea2aea2aea2aea2aea2aea2cec2cec2eee2eee30f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030</bytes>
+					<bytes name="data-rle">f01cdc1cdc1cdc1cdc1cdc1cdc1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede1ede20e020e020e020e022e222e222e222e224e424e426e626e62aea2aea30f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030f030</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -128,23 +140,23 @@
 			<array name="datasets">
 				<dict>
 					<string name="tileset">tilesets/snow.tileset</string>
-					<bytes name="data-rle">7e31fd0afa0afa0afa0aec</bytes>
+					<bytes name="data-rle">6fff3dfd0dfb0afa0af908eb</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/coniferneedle.tileset</string>
-					<bytes name="data-rle">ed06e505e202dc01f103f301f103f302f203f303f303f303f404f202f403f102e202e101ef03f501ef02f401e201ee01f502ef03e404e505e505e603e404e404dc01e101e601fd02e901fe06e90982f3</bytes>
+					<bytes name="data-rle">f902ee02f501f10482fb01e2018282c804e404e404e404e202828293</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/stones_granite.tileset</string>
-					<bytes name="data-rle">dc01d501f203f801fc01ea02f203d601f001d5</bytes>
+					<bytes name="data-rle">f403f701fd02fd01fb01fc03ff03fd02fc03ff02f602ca02f202f301ed01f203f303d9</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/stones_river.tileset</string>
-					<bytes name="data-rle">ff01f101f101f101f101f101f103f202f102f202f101f101f103c7</bytes>
+					<bytes name="data-rle">fa07f702f202f402f201f101f101f101f101f101f101f101f002c7</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/water_clear.tileset</string>
-					<bytes name="data-rle">c404c404c404c404c202c202c202c20282828282828282828282828282a802c202f804d004f804d004fa06d206fa06d212dc1cdc1ce020e020e020e020e020e020e020e020e020e020e020e020e020e020e020e07e7e7e1a</bytes>
+					<bytes name="data-rle">8282828282828282b202c202c202c202c202c202ca0aca0aca0aca0aca0aca0ac808c808c606c606c404c404d004f804d004f804d006fa04d006fa04d010d010d010d012d212d218d818d81adc1cdc1cdc1cdc1ee020e022e424e426e828e82ef434f47e7e7e24</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -153,19 +165,11 @@
 			<array name="datasets">
 				<dict>
 					<string name="tileset">tilesets/snow.tileset</string>
-					<bytes name="data-rle">f001f101f101f103f303f303f302f20182ff</bytes>
-				</dict>
-				<dict>
-					<string name="tileset">tilesets/coniferneedle.tileset</string>
-					<bytes name="data-rle">8282bc02e203e3018282828282f7</bytes>
-				</dict>
-				<dict>
-					<string name="tileset">tilesets/stones_granite.tileset</string>
-					<bytes name="data-rle">b00182cf</bytes>
+					<bytes name="data-rle">01f101f101f101f10182bf</bytes>
 				</dict>
 				<dict>
 					<string name="tileset">tilesets/water_clear.tileset</string>
-					<bytes name="data-rle">28e828e828e828e828e828e828e828e828e828e626e626e626e626e626e626e626e626e020e020e020e020e020e020e020e020e424e424e626e626e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e8</bytes>
+					<bytes name="data-rle">28e828e828e828e828e828e626e626e626e626e626e626e626e626e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e828e8</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -201,7 +205,7 @@
 		<array name=":Physics_Rectangle">
 			<array>
 				<vec2>424 8</vec2>
-				<int>206</int>
+				<int>238</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -213,390 +217,6 @@
 			</array>
 			<array>
 				<vec2>552 8</vec2>
-				<int>207</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 24</vec2>
-				<int>208</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 24</vec2>
-				<int>209</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 40</vec2>
-				<int>210</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 40</vec2>
-				<int>211</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 56</vec2>
-				<int>212</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 56</vec2>
-				<int>213</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 72</vec2>
-				<int>214</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 72</vec2>
-				<int>215</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 88</vec2>
-				<int>216</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 88</vec2>
-				<int>217</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 104</vec2>
-				<int>218</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 104</vec2>
-				<int>219</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 120</vec2>
-				<int>220</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 120</vec2>
-				<int>221</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 136</vec2>
-				<int>222</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 136</vec2>
-				<int>223</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 152</vec2>
-				<int>224</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 152</vec2>
-				<int>225</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>424 168</vec2>
-				<int>226</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 168</vec2>
-				<int>227</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>400 184</vec2>
-				<int>228</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">64 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 184</vec2>
-				<int>229</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>376 200</vec2>
-				<int>230</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 200</vec2>
-				<int>231</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>376 216</vec2>
-				<int>232</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>552 216</vec2>
-				<int>233</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>376 232</vec2>
-				<int>234</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>576 232</vec2>
-				<int>235</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">64 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>376 248</vec2>
-				<int>236</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>608 248</vec2>
-				<int>237</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>360 264</vec2>
-				<int>238</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">48 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>616 264</vec2>
 				<int>239</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -608,7 +228,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>296 280</vec2>
+				<vec2>424 24</vec2>
 				<int>240</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -616,11 +236,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">112 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>624 280</vec2>
+				<vec2>552 24</vec2>
 				<int>241</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -628,11 +248,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>248 296</vec2>
+				<vec2>424 40</vec2>
 				<int>242</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -644,7 +264,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>664 296</vec2>
+				<vec2>552 40</vec2>
 				<int>243</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -652,11 +272,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">80 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>248 312</vec2>
+				<vec2>424 56</vec2>
 				<int>244</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -668,8 +288,44 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>704 312</vec2>
+				<vec2>552 56</vec2>
 				<int>245</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>392 72</vec2>
+				<int>246</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">80 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>552 72</vec2>
+				<int>247</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>352 88</vec2>
+				<int>248</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -680,43 +336,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>248 328</vec2>
-				<int>246</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>752 328</vec2>
-				<int>247</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">96 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>248 344</vec2>
-				<int>248</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>816 344</vec2>
+				<vec2>552 88</vec2>
 				<int>249</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -724,11 +344,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">64 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>240 360</vec2>
+				<vec2>336 104</vec2>
 				<int>250</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -740,7 +360,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>848 360</vec2>
+				<vec2>552 104</vec2>
 				<int>251</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -748,11 +368,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>224 376</vec2>
+				<vec2>328 120</vec2>
 				<int>252</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -760,11 +380,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>856 376</vec2>
+				<vec2>552 120</vec2>
 				<int>253</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -776,7 +396,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>216 392</vec2>
+				<vec2>328 136</vec2>
 				<int>254</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -788,7 +408,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>856 392</vec2>
+				<vec2>552 136</vec2>
 				<int>255</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -800,7 +420,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>216 408</vec2>
+				<vec2>328 152</vec2>
 				<int>256</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -812,7 +432,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>856 408</vec2>
+				<vec2>552 152</vec2>
 				<int>257</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -824,7 +444,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>216 424</vec2>
+				<vec2>320 168</vec2>
 				<int>258</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -832,11 +452,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>856 424</vec2>
+				<vec2>552 168</vec2>
 				<int>259</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -848,7 +468,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>208 440</vec2>
+				<vec2>632 168</vec2>
 				<int>260</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -856,11 +476,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">80 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>856 440</vec2>
+				<vec2>312 184</vec2>
 				<int>261</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -872,7 +492,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>200 456</vec2>
+				<vec2>552 184</vec2>
 				<int>262</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -884,7 +504,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>848 456</vec2>
+				<vec2>600 184</vec2>
 				<int>263</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -892,11 +512,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>192 472</vec2>
+				<vec2>672 184</vec2>
 				<int>264</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -908,20 +528,8 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>840 472</vec2>
+				<vec2>304 200</vec2>
 				<int>265</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>176 488</vec2>
-				<int>266</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -932,7 +540,19 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>832 488</vec2>
+				<vec2>552 200</vec2>
+				<int>266</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>592 200</vec2>
 				<int>267</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -944,8 +564,20 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>160 504</vec2>
+				<vec2>680 200</vec2>
 				<int>268</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>288 216</vec2>
+				<int>269</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -956,19 +588,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>824 504</vec2>
-				<int>269</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>152 520</vec2>
+				<vec2>568 216</vec2>
 				<int>270</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -976,11 +596,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">48 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>824 520</vec2>
+				<vec2>688 216</vec2>
 				<int>271</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -988,11 +608,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>152 536</vec2>
+				<vec2>272 232</vec2>
 				<int>272</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1000,11 +620,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>824 536</vec2>
+				<vec2>696 232</vec2>
 				<int>273</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1016,7 +636,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>152 552</vec2>
+				<vec2>264 248</vec2>
 				<int>274</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1028,7 +648,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>824 552</vec2>
+				<vec2>696 248</vec2>
 				<int>275</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1040,7 +660,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>152 568</vec2>
+				<vec2>264 264</vec2>
 				<int>276</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1052,7 +672,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>808 568</vec2>
+				<vec2>704 264</vec2>
 				<int>277</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1060,11 +680,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">48 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>152 584</vec2>
+				<vec2>256 280</vec2>
 				<int>278</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1072,12 +692,24 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>776 584</vec2>
+				<vec2>720 280</vec2>
 				<int>279</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>232 296</vec2>
+				<int>280</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -1088,19 +720,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>152 600</vec2>
-				<int>280</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>760 600</vec2>
+				<vec2>736 296</vec2>
 				<int>281</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1108,11 +728,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>144 616</vec2>
+				<vec2>216 312</vec2>
 				<int>282</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1120,11 +740,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>768 616</vec2>
+				<vec2>744 312</vec2>
 				<int>283</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1132,11 +752,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>136 632</vec2>
+				<vec2>216 328</vec2>
 				<int>284</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1148,7 +768,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>776 632</vec2>
+				<vec2>752 328</vec2>
 				<int>285</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1156,11 +776,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>136 648</vec2>
+				<vec2>216 344</vec2>
 				<int>286</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1172,7 +792,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>776 648</vec2>
+				<vec2>760 344</vec2>
 				<int>287</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1184,7 +804,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>136 664</vec2>
+				<vec2>216 360</vec2>
 				<int>288</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1196,7 +816,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>776 664</vec2>
+				<vec2>776 360</vec2>
 				<int>289</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1204,11 +824,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">48 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>144 680</vec2>
+				<vec2>216 376</vec2>
 				<int>290</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1216,11 +836,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>776 680</vec2>
+				<vec2>808 376</vec2>
 				<int>291</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1228,11 +848,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">48 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>152 696</vec2>
+				<vec2>216 392</vec2>
 				<int>292</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1244,7 +864,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>776 696</vec2>
+				<vec2>824 392</vec2>
 				<int>293</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1256,8 +876,20 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>152 712</vec2>
+				<vec2>200 408</vec2>
 				<int>294</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">48 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>824 408</vec2>
+				<int>295</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -1268,19 +900,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>768 712</vec2>
-				<int>295</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>144 728</vec2>
+				<vec2>176 424</vec2>
 				<int>296</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1292,7 +912,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>760 728</vec2>
+				<vec2>824 424</vec2>
 				<int>297</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1304,7 +924,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>128 744</vec2>
+				<vec2>168 440</vec2>
 				<int>298</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1312,11 +932,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>760 744</vec2>
+				<vec2>824 440</vec2>
 				<int>299</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1328,7 +948,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>120 760</vec2>
+				<vec2>168 456</vec2>
 				<int>300</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1340,7 +960,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>752 760</vec2>
+				<vec2>824 456</vec2>
 				<int>301</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1348,11 +968,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>120 776</vec2>
+				<vec2>168 472</vec2>
 				<int>302</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1364,7 +984,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>744 776</vec2>
+				<vec2>816 472</vec2>
 				<int>303</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1372,11 +992,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>120 792</vec2>
+				<vec2>168 488</vec2>
 				<int>304</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1388,7 +1008,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>752 792</vec2>
+				<vec2>808 488</vec2>
 				<int>305</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1396,11 +1016,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>120 808</vec2>
+				<vec2>168 504</vec2>
 				<int>306</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1412,8 +1032,20 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>760 808</vec2>
+				<vec2>800 504</vec2>
 				<int>307</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>168 520</vec2>
+				<int>308</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -1424,8 +1056,32 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>136 824</vec2>
-				<int>308</int>
+				<vec2>792 520</vec2>
+				<int>309</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>168 536</vec2>
+				<int>310</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>808 536</vec2>
+				<int>311</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -1436,43 +1092,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>768 824</vec2>
-				<int>309</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>160 840</vec2>
-				<int>310</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>784 840</vec2>
-				<int>311</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>168 856</vec2>
+				<vec2>168 552</vec2>
 				<int>312</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1484,7 +1104,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>792 856</vec2>
+				<vec2>824 552</vec2>
 				<int>313</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1496,7 +1116,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>168 872</vec2>
+				<vec2>168 568</vec2>
 				<int>314</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1508,7 +1128,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>792 872</vec2>
+				<vec2>832 568</vec2>
 				<int>315</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1516,11 +1136,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>168 888</vec2>
+				<vec2>168 584</vec2>
 				<int>316</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1532,7 +1152,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>792 888</vec2>
+				<vec2>848 584</vec2>
 				<int>317</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1540,11 +1160,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>168 904</vec2>
+				<vec2>168 600</vec2>
 				<int>318</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1556,7 +1176,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>816 904</vec2>
+				<vec2>864 600</vec2>
 				<int>319</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1564,11 +1184,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">64 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>168 920</vec2>
+				<vec2>168 616</vec2>
 				<int>320</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1580,7 +1200,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>840 920</vec2>
+				<vec2>872 616</vec2>
 				<int>321</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1592,7 +1212,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>168 936</vec2>
+				<vec2>168 632</vec2>
 				<int>322</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1604,7 +1224,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>840 936</vec2>
+				<vec2>872 632</vec2>
 				<int>323</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1616,7 +1236,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>176 952</vec2>
+				<vec2>160 648</vec2>
 				<int>324</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1628,7 +1248,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>840 952</vec2>
+				<vec2>872 648</vec2>
 				<int>325</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1640,7 +1260,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>192 968</vec2>
+				<vec2>152 664</vec2>
 				<int>326</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1648,11 +1268,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>840 968</vec2>
+				<vec2>872 664</vec2>
 				<int>327</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1664,44 +1284,8 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>200 984</vec2>
+				<vec2>144 680</vec2>
 				<int>328</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>824 984</vec2>
-				<int>329</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">48 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>200 1000</vec2>
-				<int>330</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>800 1000</vec2>
-				<int>331</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -1712,7 +1296,43 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>200 1016</vec2>
+				<vec2>872 680</vec2>
+				<int>329</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>120 696</vec2>
+				<int>330</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">48 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>856 696</vec2>
+				<int>331</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">48 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>104 712</vec2>
 				<int>332</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1724,7 +1344,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>784 1016</vec2>
+				<vec2>832 712</vec2>
 				<int>333</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1736,7 +1356,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>200 1032</vec2>
+				<vec2>96 728</vec2>
 				<int>334</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1744,11 +1364,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>776 1032</vec2>
+				<vec2>816 728</vec2>
 				<int>335</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1756,11 +1376,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>200 1048</vec2>
+				<vec2>88 744</vec2>
 				<int>336</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1772,104 +1392,8 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>768 1048</vec2>
+				<vec2>808 744</vec2>
 				<int>337</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>208 1064</vec2>
-				<int>338</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>336 1064</vec2>
-				<int>339</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>752 1064</vec2>
-				<int>340</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>224 1080</vec2>
-				<int>341</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>328 1080</vec2>
-				<int>342</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">48 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>736 1080</vec2>
-				<int>343</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">32 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>272 1096</vec2>
-				<int>344</int>
-				<dict>
-					<bool name="active">t</bool>
-					<bool name="jam-through">t</bool>
-					<bool name="sensor">f</bool>
-					<bool name="shot-through">t</bool>
-					<bool name="aim-through">t</bool>
-					<vec2 name="size">96 16</vec2>
-				</dict>
-			</array>
-			<array>
-				<vec2>344 1096</vec2>
-				<int>345</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -1880,7 +1404,103 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>688 1096</vec2>
+				<vec2>88 760</vec2>
+				<int>338</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>792 760</vec2>
+				<int>339</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">48 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>88 776</vec2>
+				<int>340</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>776 776</vec2>
+				<int>341</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>88 792</vec2>
+				<int>342</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>776 792</vec2>
+				<int>343</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>88 808</vec2>
+				<int>344</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>784 808</vec2>
+				<int>345</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>96 824</vec2>
 				<int>346</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1888,11 +1508,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">96 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>344 1112</vec2>
+				<vec2>792 824</vec2>
 				<int>347</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1904,7 +1524,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>632 1112</vec2>
+				<vec2>104 840</vec2>
 				<int>348</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1912,11 +1532,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">48 16</vec2>
+					<vec2 name="size">16 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>344 1128</vec2>
+				<vec2>792 840</vec2>
 				<int>349</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1928,7 +1548,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>616 1128</vec2>
+				<vec2>104 856</vec2>
 				<int>350</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1940,7 +1560,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>344 1144</vec2>
+				<vec2>792 856</vec2>
 				<int>351</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1952,7 +1572,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>616 1144</vec2>
+				<vec2>104 872</vec2>
 				<int>352</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1964,7 +1584,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>344 1160</vec2>
+				<vec2>792 872</vec2>
 				<int>353</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1976,7 +1596,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>616 1160</vec2>
+				<vec2>104 888</vec2>
 				<int>354</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1988,7 +1608,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>344 1176</vec2>
+				<vec2>784 888</vec2>
 				<int>355</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -1996,11 +1616,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>616 1176</vec2>
+				<vec2>104 904</vec2>
 				<int>356</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -2012,7 +1632,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>344 1192</vec2>
+				<vec2>768 904</vec2>
 				<int>357</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -2020,11 +1640,11 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">16 16</vec2>
+					<vec2 name="size">32 16</vec2>
 				</dict>
 			</array>
 			<array>
-				<vec2>616 1192</vec2>
+				<vec2>104 920</vec2>
 				<int>358</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -2036,7 +1656,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>344 1208</vec2>
+				<vec2>760 920</vec2>
 				<int>359</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -2048,7 +1668,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>616 1208</vec2>
+				<vec2>104 936</vec2>
 				<int>360</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -2060,7 +1680,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>344 1224</vec2>
+				<vec2>760 936</vec2>
 				<int>361</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -2072,7 +1692,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>616 1224</vec2>
+				<vec2>104 952</vec2>
 				<int>362</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -2084,7 +1704,7 @@
 				</dict>
 			</array>
 			<array>
-				<vec2>480 1240</vec2>
+				<vec2>728 952</vec2>
 				<int>363</int>
 				<dict>
 					<bool name="active">t</bool>
@@ -2092,12 +1712,468 @@
 					<bool name="sensor">f</bool>
 					<bool name="shot-through">t</bool>
 					<bool name="aim-through">t</bool>
-					<vec2 name="size">288 16</vec2>
+					<vec2 name="size">80 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>104 968</vec2>
+				<int>364</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>696 968</vec2>
+				<int>365</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>104 984</vec2>
+				<int>366</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>704 984</vec2>
+				<int>367</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>112 1000</vec2>
+				<int>368</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>720 1000</vec2>
+				<int>369</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>120 1016</vec2>
+				<int>370</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>736 1016</vec2>
+				<int>371</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>128 1032</vec2>
+				<int>372</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>744 1032</vec2>
+				<int>373</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>136 1048</vec2>
+				<int>374</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>656 1048</vec2>
+				<int>375</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>744 1048</vec2>
+				<int>376</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>144 1064</vec2>
+				<int>377</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>664 1064</vec2>
+				<int>378</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">48 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>744 1064</vec2>
+				<int>379</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>160 1080</vec2>
+				<int>380</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>648 1080</vec2>
+				<int>381</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>712 1080</vec2>
+				<int>382</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">80 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>184 1096</vec2>
+				<int>383</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">48 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>648 1096</vec2>
+				<int>384</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>232 1112</vec2>
+				<int>385</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">80 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>648 1112</vec2>
+				<int>386</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>288 1128</vec2>
+				<int>387</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">64 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>648 1128</vec2>
+				<int>388</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>320 1144</vec2>
+				<int>389</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>640 1144</vec2>
+				<int>390</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>328 1160</vec2>
+				<int>391</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>632 1160</vec2>
+				<int>392</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">16 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>336 1176</vec2>
+				<int>393</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>624 1176</vec2>
+				<int>394</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>352 1192</vec2>
+				<int>395</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>608 1192</vec2>
+				<int>396</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>368 1208</vec2>
+				<int>397</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>592 1208</vec2>
+				<int>398</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">32 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>400 1224</vec2>
+				<int>399</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">64 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>560 1224</vec2>
+				<int>400</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">64 16</vec2>
+				</dict>
+			</array>
+			<array>
+				<vec2>480 1240</vec2>
+				<int>401</int>
+				<dict>
+					<bool name="active">t</bool>
+					<bool name="jam-through">t</bool>
+					<bool name="sensor">f</bool>
+					<bool name="shot-through">t</bool>
+					<bool name="aim-through">t</bool>
+					<vec2 name="size">128 16</vec2>
 				</dict>
 			</array>
 			<array>
 				<vec2>488 -16</vec2>
-				<int>364</int>
+				<int>402</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -2109,7 +2185,7 @@
 			</array>
 			<array>
 				<vec2>488 24</vec2>
-				<int>473</int>
+				<int>533</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -2121,32 +2197,40 @@
 			</array>
 		</array>
 		<array name="doodads/cliffs/granite/_exit_s.unit">
-			<vec2>448 1168</vec2>
-			<int>202</int>
+			<vec2>448 1136</vec2>
+			<int>234</int>
 		</array>
 		<array name="doodads/cliffs/granite/e_16.unit">
-			<vec2>528 240</vec2>
-			<int>18</int>
-			<vec2>592 288</vec2>
-			<int>28</int>
-			<vec2>832 432</vec2>
+			<vec2>656 224</vec2>
+			<int>34</int>
+			<vec2>720 336</vec2>
 			<int>59</int>
-			<vec2>816 464</vec2>
-			<int>65</int>
-			<vec2>736 624</vec2>
+			<vec2>736 368</vec2>
+			<int>63</int>
+			<vec2>800 448</vec2>
+			<int>77</int>
+			<vec2>784 480</vec2>
+			<int>81</int>
+			<vec2>768 544</vec2>
 			<int>87</int>
-			<vec2>752 688</vec2>
-			<int>97</int>
-			<vec2>720 800</vec2>
-			<int>110</int>
-			<vec2>736 832</vec2>
-			<int>118</int>
-			<vec2>768 912</vec2>
-			<int>127</int>
-			<vec2>752 1024</vec2>
-			<int>145</int>
-			<vec2>592 1216</vec2>
-			<int>180</int>
+			<vec2>800 576</vec2>
+			<int>92</int>
+			<vec2>848 672</vec2>
+			<int>105</int>
+			<vec2>784 736</vec2>
+			<int>120</int>
+			<vec2>672 992</vec2>
+			<int>152</int>
+			<vec2>720 1056</vec2>
+			<int>171</int>
+			<vec2>624 1120</vec2>
+			<int>188</int>
+			<vec2>608 1152</vec2>
+			<int>194</int>
+			<vec2>512 1040</vec2>
+			<int>224</int>
+			<vec2>528 1072</vec2>
+			<int>228</int>
 		</array>
 		<array name="doodads/cliffs/granite/e_32.unit">
 			<vec2>528 32</vec2>
@@ -2156,646 +2240,746 @@
 			<vec2>528 96</vec2>
 			<int>6</int>
 			<vec2>528 128</vec2>
-			<int>8</int>
+			<int>13</int>
 			<vec2>528 160</vec2>
-			<int>10</int>
+			<int>17</int>
 			<vec2>528 192</vec2>
-			<int>12</int>
+			<int>19</int>
 			<vec2>528 224</vec2>
-			<int>16</int>
-			<vec2>832 416</vec2>
-			<int>57</int>
-			<vec2>800 512</vec2>
+			<int>26</int>
+			<vec2>672 272</vec2>
+			<int>45</int>
+			<vec2>800 432</vec2>
 			<int>71</int>
-			<vec2>800 544</vec2>
-			<int>76</int>
-			<vec2>736 608</vec2>
+			<vec2>768 528</vec2>
 			<int>85</int>
-			<vec2>752 672</vec2>
-			<int>93</int>
-			<vec2>736 736</vec2>
+			<vec2>848 656</vec2>
 			<int>101</int>
-			<vec2>720 784</vec2>
-			<int>108</int>
-			<vec2>768 896</vec2>
-			<int>125</int>
-			<vec2>816 960</vec2>
-			<int>133</int>
-			<vec2>592 1136</vec2>
-			<int>174</int>
-			<vec2>592 1168</vec2>
-			<int>176</int>
-			<vec2>592 1200</vec2>
-			<int>178</int>
-			<vec2>544 1088</vec2>
-			<int>197</int>
-			<vec2>544 1120</vec2>
-			<int>199</int>
+			<vec2>752 784</vec2>
+			<int>127</int>
+			<vec2>752 816</vec2>
+			<int>129</int>
+			<vec2>768 864</vec2>
+			<int>135</int>
+			<vec2>736 928</vec2>
+			<int>142</int>
+			<vec2>672 976</vec2>
+			<int>149</int>
+			<vec2>624 1072</vec2>
+			<int>168</int>
+			<vec2>624 1104</vec2>
+			<int>180</int>
 		</array>
 		<array name="doodads/cliffs/granite/n_16.unit">
-			<vec2>368 288</vec2>
-			<int>26</int>
-			<vec2>336 304</vec2>
-			<int>32</int>
-			<vec2>656 320</vec2>
+			<vec2>416 96</vec2>
+			<int>9</int>
+			<vec2>624 192</vec2>
+			<int>23</int>
+			<vec2>576 240</vec2>
 			<int>39</int>
+			<vec2>240 320</vec2>
+			<int>54</int>
+			<vec2>752 384</vec2>
+			<int>65</int>
+			<vec2>784 400</vec2>
+			<int>69</int>
+			<vec2>208 432</vec2>
+			<int>73</int>
+			<vec2>784 560</vec2>
+			<int>90</int>
+			<vec2>128 720</vec2>
+			<int>115</int>
+			<vec2>496 1024</vec2>
+			<int>220</int>
 		</array>
 		<array name="doodads/cliffs/granite/n_32.unit">
-			<vec2>400 208</vec2>
-			<int>14</int>
-			<vec2>544 256</vec2>
-			<int>21</int>
-			<vec2>272 304</vec2>
-			<int>30</int>
-			<vec2>304 304</vec2>
-			<int>31</int>
-			<vec2>624 320</vec2>
+			<vec2>384 96</vec2>
+			<int>8</int>
+			<vec2>544 240</vec2>
 			<int>38</int>
-			<vec2>704 352</vec2>
-			<int>45</int>
-			<vec2>736 352</vec2>
-			<int>46</int>
-			<vec2>784 368</vec2>
-			<int>49</int>
-			<vec2>784 928</vec2>
-			<int>129</int>
-			<vec2>416 1056</vec2>
-			<int>191</int>
-			<vec2>448 1056</vec2>
-			<int>192</int>
-			<vec2>480 1056</vec2>
-			<int>193</int>
-			<vec2>512 1056</vec2>
-			<int>194</int>
+			<vec2>432 1024</vec2>
+			<int>218</int>
+			<vec2>464 1024</vec2>
+			<int>219</int>
 		</array>
 		<array name="doodads/cliffs/granite/ne.unit">
-			<vec2>576 256</vec2>
-			<int>22</int>
-			<vec2>592 272</vec2>
+			<vec2>640 192</vec2>
 			<int>24</int>
-			<vec2>608 304</vec2>
-			<int>35</int>
-			<vec2>672 320</vec2>
-			<int>40</int>
-			<vec2>688 336</vec2>
+			<vec2>656 208</vec2>
+			<int>29</int>
+			<vec2>672 240</vec2>
 			<int>42</int>
-			<vec2>768 352</vec2>
-			<int>47</int>
-			<vec2>816 368</vec2>
-			<int>50</int>
-			<vec2>832 384</vec2>
-			<int>54</int>
-			<vec2>752 640</vec2>
+			<vec2>688 288</vec2>
+			<int>48</int>
+			<vec2>704 304</vec2>
+			<int>52</int>
+			<vec2>720 320</vec2>
+			<int>57</int>
+			<vec2>736 352</vec2>
+			<int>61</int>
+			<vec2>768 384</vec2>
+			<int>66</int>
+			<vec2>800 400</vec2>
+			<int>70</int>
+			<vec2>800 560</vec2>
 			<int>91</int>
-			<vec2>736 816</vec2>
-			<int>115</int>
-			<vec2>752 848</vec2>
-			<int>121</int>
-			<vec2>768 864</vec2>
-			<int>123</int>
-			<vec2>816 928</vec2>
-			<int>130</int>
-			<vec2>544 1056</vec2>
-			<int>195</int>
+			<vec2>816 592</vec2>
+			<int>95</int>
+			<vec2>832 608</vec2>
+			<int>97</int>
+			<vec2>848 624</vec2>
+			<int>100</int>
+			<vec2>768 832</vec2>
+			<int>134</int>
+			<vec2>688 1008</vec2>
+			<int>155</int>
+			<vec2>704 1024</vec2>
+			<int>159</int>
+			<vec2>720 1040</vec2>
+			<int>165</int>
+			<vec2>512 1024</vec2>
+			<int>221</int>
+			<vec2>528 1056</vec2>
+			<int>227</int>
+			<vec2>544 1088</vec2>
+			<int>231</int>
 		</array>
 		<array name="doodads/cliffs/granite/ne_i.unit">
-			<vec2>528 256</vec2>
-			<int>20</int>
-			<vec2>576 272</vec2>
-			<int>23</int>
-			<vec2>592 304</vec2>
-			<int>34</int>
-			<vec2>608 320</vec2>
+			<vec2>640 208</vec2>
+			<int>28</int>
+			<vec2>528 240</vec2>
 			<int>37</int>
-			<vec2>672 336</vec2>
+			<vec2>656 240</vec2>
 			<int>41</int>
-			<vec2>688 352</vec2>
-			<int>44</int>
-			<vec2>768 368</vec2>
-			<int>48</int>
-			<vec2>816 384</vec2>
-			<int>53</int>
-			<vec2>736 640</vec2>
-			<int>90</int>
-			<vec2>720 816</vec2>
-			<int>114</int>
-			<vec2>736 848</vec2>
-			<int>120</int>
-			<vec2>752 864</vec2>
-			<int>122</int>
-			<vec2>768 928</vec2>
-			<int>128</int>
+			<vec2>672 288</vec2>
+			<int>47</int>
+			<vec2>688 304</vec2>
+			<int>51</int>
+			<vec2>704 320</vec2>
+			<int>56</int>
+			<vec2>720 352</vec2>
+			<int>60</int>
+			<vec2>736 384</vec2>
+			<int>64</int>
+			<vec2>768 400</vec2>
+			<int>68</int>
+			<vec2>768 560</vec2>
+			<int>89</int>
+			<vec2>800 592</vec2>
+			<int>94</int>
+			<vec2>816 608</vec2>
+			<int>96</int>
+			<vec2>832 624</vec2>
+			<int>99</int>
+			<vec2>752 832</vec2>
+			<int>133</int>
+			<vec2>672 1008</vec2>
+			<int>154</int>
+			<vec2>688 1024</vec2>
+			<int>158</int>
+			<vec2>704 1040</vec2>
+			<int>164</int>
+			<vec2>512 1056</vec2>
+			<int>226</int>
+			<vec2>528 1088</vec2>
+			<int>230</int>
 		</array>
 		<array name="doodads/cliffs/granite/nw.unit">
-			<vec2>384 208</vec2>
-			<int>13</int>
-			<vec2>352 288</vec2>
-			<int>25</int>
+			<vec2>368 96</vec2>
+			<int>7</int>
+			<vec2>352 112</vec2>
+			<int>11</int>
+			<vec2>336 128</vec2>
+			<int>14</int>
+			<vec2>320 192</vec2>
+			<int>20</int>
+			<vec2>608 192</vec2>
+			<int>22</int>
+			<vec2>304 224</vec2>
+			<int>30</int>
+			<vec2>592 224</vec2>
+			<int>32</int>
+			<vec2>288 240</vec2>
+			<int>35</int>
+			<vec2>272 256</vec2>
+			<int>43</int>
 			<vec2>256 304</vec2>
-			<int>29</int>
-			<vec2>240 384</vec2>
-			<int>51</int>
-			<vec2>224 400</vec2>
-			<int>55</int>
-			<vec2>208 464</vec2>
-			<int>63</int>
-			<vec2>192 496</vec2>
-			<int>69</int>
-			<vec2>176 512</vec2>
+			<int>49</int>
+			<vec2>224 320</vec2>
+			<int>53</int>
+			<vec2>192 432</vec2>
 			<int>72</int>
-			<vec2>160 528</vec2>
-			<int>74</int>
-			<vec2>144 640</vec2>
-			<int>88</int>
-			<vec2>144 752</vec2>
-			<int>102</int>
-			<vec2>128 768</vec2>
-			<int>106</int>
-			<vec2>400 1056</vec2>
-			<int>190</int>
+			<vec2>176 448</vec2>
+			<int>75</int>
+			<vec2>160 672</vec2>
+			<int>103</int>
+			<vec2>144 704</vec2>
+			<int>110</int>
+			<vec2>112 720</vec2>
+			<int>114</int>
+			<vec2>96 752</vec2>
+			<int>121</int>
+			<vec2>416 1024</vec2>
+			<int>217</int>
+			<vec2>400 1040</vec2>
+			<int>222</int>
 		</array>
 		<array name="doodads/cliffs/granite/nw_i.unit">
-			<vec2>432 208</vec2>
+			<vec2>432 96</vec2>
+			<int>10</int>
+			<vec2>368 112</vec2>
+			<int>12</int>
+			<vec2>352 128</vec2>
 			<int>15</int>
-			<vec2>384 288</vec2>
-			<int>27</int>
-			<vec2>352 304</vec2>
+			<vec2>336 192</vec2>
+			<int>21</int>
+			<vec2>320 224</vec2>
+			<int>31</int>
+			<vec2>608 224</vec2>
 			<int>33</int>
-			<vec2>256 384</vec2>
-			<int>52</int>
-			<vec2>240 400</vec2>
-			<int>56</int>
-			<vec2>224 464</vec2>
-			<int>64</int>
-			<vec2>208 496</vec2>
-			<int>70</int>
-			<vec2>192 512</vec2>
-			<int>73</int>
-			<vec2>176 528</vec2>
-			<int>75</int>
-			<vec2>160 640</vec2>
-			<int>89</int>
-			<vec2>160 752</vec2>
-			<int>103</int>
-			<vec2>144 768</vec2>
-			<int>107</int>
+			<vec2>304 240</vec2>
+			<int>36</int>
+			<vec2>592 240</vec2>
+			<int>40</int>
+			<vec2>288 256</vec2>
+			<int>44</int>
+			<vec2>272 304</vec2>
+			<int>50</int>
+			<vec2>256 320</vec2>
+			<int>55</int>
+			<vec2>224 432</vec2>
+			<int>74</int>
+			<vec2>192 448</vec2>
+			<int>76</int>
+			<vec2>176 672</vec2>
+			<int>104</int>
+			<vec2>160 704</vec2>
+			<int>111</int>
+			<vec2>144 720</vec2>
+			<int>116</int>
+			<vec2>112 752</vec2>
+			<int>122</int>
+			<vec2>416 1040</vec2>
+			<int>223</int>
 		</array>
 		<array name="doodads/cliffs/granite/s_16.unit">
-			<vec2>784 592</vec2>
-			<int>79</int>
-			<vec2>752 608</vec2>
-			<int>83</int>
-			<vec2>144 848</vec2>
-			<int>112</int>
-			<vec2>800 1008</vec2>
-			<int>138</int>
-			<vec2>608 1136</vec2>
-			<int>172</int>
+			<vec2>832 720</vec2>
+			<int>108</int>
+			<vec2>768 784</vec2>
+			<int>124</int>
+			<vec2>720 976</vec2>
+			<int>146</int>
+			<vec2>704 1104</vec2>
+			<int>175</int>
+			<vec2>192 1120</vec2>
+			<int>178</int>
+			<vec2>256 1136</vec2>
+			<int>183</int>
 		</array>
 		<array name="doodads/cliffs/granite/s_32.unit">
-			<vec2>320 1088</vec2>
-			<int>152</int>
-			<vec2>256 1120</vec2>
-			<int>164</int>
-			<vec2>640 1120</vec2>
-			<int>167</int>
-			<vec2>672 1120</vec2>
-			<int>168</int>
-			<vec2>368 1264</vec2>
+			<vec2>688 976</vec2>
+			<int>145</int>
+			<vec2>640 1072</vec2>
+			<int>162</int>
+			<vec2>224 1136</vec2>
 			<int>182</int>
-			<vec2>400 1264</vec2>
-			<int>183</int>
-			<vec2>432 1264</vec2>
-			<int>184</int>
-			<vec2>464 1264</vec2>
-			<int>185</int>
-			<vec2>496 1264</vec2>
+			<vec2>288 1152</vec2>
 			<int>186</int>
-			<vec2>528 1264</vec2>
-			<int>187</int>
-			<vec2>560 1264</vec2>
-			<int>188</int>
-			<vec2>416 1168</vec2>
-			<int>201</int>
-			<vec2>480 1168</vec2>
-			<int>203</int>
-			<vec2>512 1168</vec2>
-			<int>204</int>
+			<vec2>400 1248</vec2>
+			<int>208</int>
+			<vec2>528 1248</vec2>
+			<int>211</int>
+			<vec2>448 1264</vec2>
+			<int>214</int>
+			<vec2>480 1264</vec2>
+			<int>215</int>
+			<vec2>416 1136</vec2>
+			<int>233</int>
+			<vec2>480 1136</vec2>
+			<int>235</int>
+			<vec2>512 1136</vec2>
+			<int>236</int>
 		</array>
 		<array name="doodads/cliffs/granite/se.unit">
-			<vec2>832 480</vec2>
-			<int>62</int>
-			<vec2>816 512</vec2>
-			<int>68</int>
-			<vec2>800 592</vec2>
+			<vec2>800 496</vec2>
 			<int>80</int>
-			<vec2>768 608</vec2>
+			<vec2>784 528</vec2>
 			<int>84</int>
-			<vec2>752 736</vec2>
-			<int>99</int>
-			<vec2>736 784</vec2>
-			<int>105</int>
-			<vec2>816 1008</vec2>
-			<int>139</int>
-			<vec2>784 1024</vec2>
+			<vec2>848 720</vec2>
+			<int>109</int>
+			<vec2>816 736</vec2>
+			<int>113</int>
+			<vec2>800 752</vec2>
+			<int>118</int>
+			<vec2>784 784</vec2>
+			<int>125</int>
+			<vec2>768 912</vec2>
+			<int>138</int>
+			<vec2>752 928</vec2>
 			<int>141</int>
-			<vec2>768 1040</vec2>
-			<int>144</int>
-			<vec2>752 1072</vec2>
-			<int>148</int>
-			<vec2>736 1088</vec2>
-			<int>155</int>
-			<vec2>304 1104</vec2>
-			<int>159</int>
+			<vec2>736 976</vec2>
+			<int>147</int>
 			<vec2>720 1104</vec2>
-			<int>162</int>
-			<vec2>288 1120</vec2>
-			<int>165</int>
-			<vec2>704 1120</vec2>
-			<int>169</int>
-			<vec2>624 1136</vec2>
-			<int>173</int>
-			<vec2>592 1264</vec2>
-			<int>189</int>
-			<vec2>544 1168</vec2>
-			<int>205</int>
+			<int>176</int>
+			<vec2>624 1168</vec2>
+			<int>192</int>
+			<vec2>608 1200</vec2>
+			<int>198</int>
+			<vec2>592 1216</vec2>
+			<int>202</int>
+			<vec2>576 1232</vec2>
+			<int>206</int>
+			<vec2>560 1248</vec2>
+			<int>212</int>
+			<vec2>512 1264</vec2>
+			<int>216</int>
+			<vec2>544 1136</vec2>
+			<int>237</int>
 		</array>
 		<array name="doodads/cliffs/granite/se_i.unit">
-			<vec2>816 480</vec2>
-			<int>61</int>
-			<vec2>800 512</vec2>
-			<int>67</int>
-			<vec2>768 592</vec2>
-			<int>78</int>
-			<vec2>736 608</vec2>
-			<int>82</int>
-			<vec2>736 736</vec2>
-			<int>98</int>
-			<vec2>720 784</vec2>
-			<int>104</int>
-			<vec2>784 1008</vec2>
+			<vec2>784 496</vec2>
+			<int>79</int>
+			<vec2>768 528</vec2>
+			<int>83</int>
+			<vec2>816 720</vec2>
+			<int>107</int>
+			<vec2>800 736</vec2>
+			<int>112</int>
+			<vec2>784 752</vec2>
+			<int>117</int>
+			<vec2>752 784</vec2>
+			<int>123</int>
+			<vec2>752 912</vec2>
 			<int>137</int>
-			<vec2>768 1024</vec2>
+			<vec2>736 928</vec2>
 			<int>140</int>
-			<vec2>752 1040</vec2>
-			<int>143</int>
-			<vec2>736 1072</vec2>
-			<int>147</int>
-			<vec2>304 1088</vec2>
-			<int>151</int>
-			<vec2>720 1088</vec2>
-			<int>154</int>
-			<vec2>288 1104</vec2>
-			<int>158</int>
-			<vec2>704 1104</vec2>
+			<vec2>672 976</vec2>
+			<int>144</int>
+			<vec2>624 1072</vec2>
 			<int>161</int>
-			<vec2>624 1120</vec2>
-			<int>166</int>
-			<vec2>592 1136</vec2>
-			<int>171</int>
+			<vec2>608 1168</vec2>
+			<int>191</int>
+			<vec2>592 1200</vec2>
+			<int>197</int>
+			<vec2>576 1216</vec2>
+			<int>201</int>
+			<vec2>560 1232</vec2>
+			<int>205</int>
+			<vec2>512 1248</vec2>
+			<int>210</int>
 		</array>
 		<array name="doodads/cliffs/granite/sw.unit">
-			<vec2>144 704</vec2>
-			<int>94</int>
-			<vec2>128 848</vec2>
-			<int>111</int>
-			<vec2>160 864</vec2>
-			<int>116</int>
-			<vec2>176 976</vec2>
-			<int>131</int>
-			<vec2>192 992</vec2>
-			<int>134</int>
-			<vec2>208 1088</vec2>
-			<int>149</int>
-			<vec2>224 1104</vec2>
+			<vec2>96 848</vec2>
+			<int>130</int>
+			<vec2>112 1024</vec2>
+			<int>150</int>
+			<vec2>128 1056</vec2>
 			<int>156</int>
-			<vec2>240 1120</vec2>
-			<int>163</int>
-			<vec2>352 1264</vec2>
+			<vec2>144 1088</vec2>
+			<int>166</int>
+			<vec2>672 1088</vec2>
+			<int>169</int>
+			<vec2>160 1104</vec2>
+			<int>172</int>
+			<vec2>688 1104</vec2>
+			<int>174</int>
+			<vec2>176 1120</vec2>
+			<int>177</int>
+			<vec2>208 1136</vec2>
 			<int>181</int>
-			<vec2>400 1168</vec2>
-			<int>200</int>
+			<vec2>272 1152</vec2>
+			<int>185</int>
+			<vec2>320 1168</vec2>
+			<int>189</int>
+			<vec2>336 1200</vec2>
+			<int>195</int>
+			<vec2>352 1216</vec2>
+			<int>199</int>
+			<vec2>368 1232</vec2>
+			<int>203</int>
+			<vec2>384 1248</vec2>
+			<int>207</int>
+			<vec2>432 1264</vec2>
+			<int>213</int>
+			<vec2>400 1136</vec2>
+			<int>232</int>
 		</array>
 		<array name="doodads/cliffs/granite/sw_i.unit">
-			<vec2>160 704</vec2>
-			<int>95</int>
-			<vec2>160 848</vec2>
-			<int>113</int>
-			<vec2>176 864</vec2>
-			<int>117</int>
-			<vec2>192 976</vec2>
-			<int>132</int>
-			<vec2>208 992</vec2>
-			<int>135</int>
-			<vec2>224 1088</vec2>
-			<int>150</int>
-			<vec2>352 1088</vec2>
-			<int>153</int>
-			<vec2>240 1104</vec2>
+			<vec2>112 848</vec2>
+			<int>131</int>
+			<vec2>128 1024</vec2>
+			<int>151</int>
+			<vec2>144 1056</vec2>
 			<int>157</int>
+			<vec2>672 1072</vec2>
+			<int>163</int>
+			<vec2>160 1088</vec2>
+			<int>167</int>
+			<vec2>688 1088</vec2>
+			<int>170</int>
+			<vec2>176 1104</vec2>
+			<int>173</int>
+			<vec2>208 1120</vec2>
+			<int>179</int>
+			<vec2>272 1136</vec2>
+			<int>184</int>
+			<vec2>320 1152</vec2>
+			<int>187</int>
+			<vec2>336 1168</vec2>
+			<int>190</int>
+			<vec2>352 1200</vec2>
+			<int>196</int>
+			<vec2>368 1216</vec2>
+			<int>200</int>
+			<vec2>384 1232</vec2>
+			<int>204</int>
+			<vec2>432 1248</vec2>
+			<int>209</int>
 		</array>
 		<array name="doodads/cliffs/granite/w_16.unit">
-			<vec2>224 448</vec2>
-			<int>60</int>
-			<vec2>208 480</vec2>
-			<int>66</int>
-			<vec2>144 656</vec2>
-			<int>92</int>
-			<vec2>208 1040</vec2>
-			<int>146</int>
+			<vec2>432 80</vec2>
+			<int>5</int>
+			<vec2>336 176</vec2>
+			<int>18</int>
+			<vec2>320 208</vec2>
+			<int>25</int>
+			<vec2>608 208</vec2>
+			<int>27</int>
+			<vec2>176 656</vec2>
+			<int>102</int>
+			<vec2>160 688</vec2>
+			<int>106</int>
+			<vec2>112 736</vec2>
+			<int>119</int>
+			<vec2>96 800</vec2>
+			<int>128</int>
+			<vec2>128 1008</vec2>
+			<int>153</int>
+			<vec2>144 1040</vec2>
+			<int>160</int>
+			<vec2>336 1152</vec2>
+			<int>193</int>
+			<vec2>400 1088</vec2>
+			<int>229</int>
 		</array>
 		<array name="doodads/cliffs/granite/w_32.unit">
 			<vec2>432 32</vec2>
 			<int>1</int>
 			<vec2>432 64</vec2>
 			<int>3</int>
-			<vec2>432 96</vec2>
-			<int>5</int>
-			<vec2>432 128</vec2>
-			<int>7</int>
-			<vec2>432 160</vec2>
-			<int>9</int>
-			<vec2>432 192</vec2>
-			<int>11</int>
-			<vec2>384 240</vec2>
-			<int>17</int>
-			<vec2>384 272</vec2>
-			<int>19</int>
-			<vec2>256 336</vec2>
-			<int>36</int>
-			<vec2>256 368</vec2>
-			<int>43</int>
-			<vec2>224 432</vec2>
+			<vec2>336 160</vec2>
+			<int>16</int>
+			<vec2>272 288</vec2>
+			<int>46</int>
+			<vec2>224 352</vec2>
 			<int>58</int>
-			<vec2>160 560</vec2>
-			<int>77</int>
-			<vec2>160 592</vec2>
-			<int>81</int>
-			<vec2>160 624</vec2>
+			<vec2>224 384</vec2>
+			<int>62</int>
+			<vec2>224 416</vec2>
+			<int>67</int>
+			<vec2>176 480</vec2>
+			<int>78</int>
+			<vec2>176 512</vec2>
+			<int>82</int>
+			<vec2>176 544</vec2>
 			<int>86</int>
-			<vec2>160 704</vec2>
-			<int>96</int>
-			<vec2>160 736</vec2>
-			<int>100</int>
-			<vec2>128 800</vec2>
-			<int>109</int>
-			<vec2>176 864</vec2>
-			<int>119</int>
-			<vec2>176 896</vec2>
-			<int>124</int>
-			<vec2>176 928</vec2>
+			<vec2>176 576</vec2>
+			<int>88</int>
+			<vec2>176 608</vec2>
+			<int>93</int>
+			<vec2>176 640</vec2>
+			<int>98</int>
+			<vec2>96 784</vec2>
 			<int>126</int>
-			<vec2>208 992</vec2>
+			<vec2>112 848</vec2>
+			<int>132</int>
+			<vec2>112 880</vec2>
 			<int>136</int>
-			<vec2>208 1024</vec2>
-			<int>142</int>
-			<vec2>352 1088</vec2>
-			<int>160</int>
-			<vec2>352 1120</vec2>
-			<int>170</int>
-			<vec2>352 1152</vec2>
-			<int>175</int>
-			<vec2>352 1184</vec2>
-			<int>177</int>
-			<vec2>352 1216</vec2>
-			<int>179</int>
-			<vec2>400 1088</vec2>
-			<int>196</int>
-			<vec2>400 1120</vec2>
-			<int>198</int>
+			<vec2>112 912</vec2>
+			<int>139</int>
+			<vec2>112 944</vec2>
+			<int>143</int>
+			<vec2>112 976</vec2>
+			<int>148</int>
+			<vec2>400 1072</vec2>
+			<int>225</int>
 		</array>
 		<array name="doodads/terrain/grass_2_thin.unit">
-			<vec2>449 690</vec2>
-			<int>395</int>
-			<vec2>564 443</vec2>
-			<int>399</int>
-			<vec2>618 507</vec2>
-			<int>400</int>
-			<vec2>599 646</vec2>
-			<int>403</int>
-			<vec2>292 1020</vec2>
-			<int>407</int>
-			<vec2>188 538</vec2>
-			<int>408</int>
-			<vec2>272 597</vec2>
-			<int>411</int>
-			<vec2>484 393</vec2>
-			<int>414</int>
-			<vec2>714 853</vec2>
-			<int>418</int>
-			<vec2>580 640</vec2>
-			<int>422</int>
-			<vec2>511 728</vec2>
-			<int>424</int>
-			<vec2>783 495</vec2>
-			<int>426</int>
-			<vec2>337 602</vec2>
-			<int>435</int>
-			<vec2>675 689</vec2>
-			<int>438</int>
-			<vec2>351 599</vec2>
-			<int>446</int>
-			<vec2>538 816</vec2>
+			<vec2>650 869</vec2>
 			<int>447</int>
-			<vec2>794 439</vec2>
+			<vec2>479 535</vec2>
 			<int>451</int>
-			<vec2>285 865</vec2>
-			<int>454</int>
-			<vec2>417 523</vec2>
-			<int>457</int>
-			<vec2>320 782</vec2>
-			<int>460</int>
-			<vec2>461 250</vec2>
-			<int>464</int>
-			<vec2>697 635</vec2>
-			<int>466</int>
-			<vec2>740 358</vec2>
-			<int>470</int>
+			<vec2>257 890</vec2>
+			<int>465</int>
+			<vec2>451 305</vec2>
+			<int>468</int>
+			<vec2>559 663</vec2>
+			<int>475</int>
+			<vec2>342 1042</vec2>
+			<int>476</int>
+			<vec2>244 747</vec2>
+			<int>479</int>
+			<vec2>653 804</vec2>
+			<int>481</int>
+			<vec2>145 789</vec2>
+			<int>482</int>
+			<vec2>477 129</vec2>
+			<int>483</int>
+			<vec2>289 555</vec2>
+			<int>486</int>
+			<vec2>529 252</vec2>
+			<int>490</int>
+			<vec2>700 822</vec2>
+			<int>493</int>
+			<vec2>569 1035</vec2>
+			<int>496</int>
+			<vec2>311 404</vec2>
+			<int>497</int>
+			<vec2>644 566</vec2>
+			<int>499</int>
+			<vec2>472 669</vec2>
+			<int>500</int>
+			<vec2>276 1000</vec2>
+			<int>509</int>
+			<vec2>630 643</vec2>
+			<int>518</int>
+			<vec2>495 905</vec2>
+			<int>521</int>
+			<vec2>743 691</vec2>
+			<int>522</int>
+			<vec2>420 630</vec2>
+			<int>523</int>
+			<vec2>301 472</vec2>
+			<int>528</int>
 		</array>
 		<array name="doodads/terrain/rock_snow_cliff.unit">
-			<vec2>776 408</vec2>
-			<int>374</int>
-			<vec2>456 920</vec2>
-			<int>385</int>
-			<vec2>392 392</vec2>
-			<int>388</int>
-			<vec2>328 520</vec2>
-			<int>390</int>
+			<vec2>584 520</vec2>
+			<int>412</int>
+			<vec2>568 648</vec2>
+			<int>416</int>
+			<vec2>472 360</vec2>
+			<int>424</int>
+			<vec2>424 408</vec2>
+			<int>426</int>
+			<vec2>312 648</vec2>
+			<int>427</int>
+			<vec2>232 696</vec2>
+			<int>429</int>
+			<vec2>248 584</vec2>
+			<int>437</int>
+			<vec2>232 824</vec2>
+			<int>440</int>
 		</array>
 		<array name="doodads/terrain/skulls.unit">
-			<vec2>613 566</vec2>
-			<int>391</int>
-			<vec2>572 534</vec2>
-			<int>394</int>
-			<vec2>326 424</vec2>
-			<int>396</int>
-			<vec2>566 637</vec2>
-			<int>398</int>
-			<vec2>552 845</vec2>
-			<int>404</int>
-			<vec2>404 277</vec2>
-			<int>405</int>
-			<vec2>345 622</vec2>
-			<int>409</int>
-			<vec2>308 563</vec2>
-			<int>413</int>
-			<vec2>317 981</vec2>
-			<int>417</int>
-			<vec2>271 748</vec2>
-			<int>423</int>
-			<vec2>560 654</vec2>
-			<int>434</int>
-			<vec2>684 708</vec2>
-			<int>440</int>
-			<vec2>338 765</vec2>
-			<int>445</int>
-			<vec2>572 349</vec2>
-			<int>448</int>
-			<vec2>203 530</vec2>
+			<vec2>125 757</vec2>
+			<int>446</int>
+			<vec2>367 220</vec2>
 			<int>452</int>
-			<vec2>615 385</vec2>
+			<vec2>553 997</vec2>
+			<int>453</int>
+			<vec2>717 537</vec2>
 			<int>455</int>
-			<vec2>623 678</vec2>
-			<int>458</int>
+			<vec2>308 449</vec2>
+			<int>461</int>
+			<vec2>776 584</vec2>
+			<int>462</int>
+			<vec2>783 413</vec2>
+			<int>463</int>
+			<vec2>572 900</vec2>
+			<int>470</int>
+			<vec2>674 445</vec2>
+			<int>474</int>
+			<vec2>476 653</vec2>
+			<int>477</int>
+			<vec2>629 255</vec2>
+			<int>478</int>
+			<vec2>535 833</vec2>
+			<int>484</int>
+			<vec2>378 932</vec2>
+			<int>487</int>
+			<vec2>474 78</vec2>
+			<int>492</int>
+			<vec2>622 557</vec2>
+			<int>495</int>
+			<vec2>522 302</vec2>
+			<int>512</int>
+			<vec2>496 370</vec2>
+			<int>517</int>
+			<vec2>552 844</vec2>
+			<int>520</int>
+			<vec2>255 683</vec2>
+			<int>524</int>
+			<vec2>749 406</vec2>
+			<int>526</int>
+			<vec2>401 279</vec2>
+			<int>527</int>
 		</array>
 		<array name="doodads/terrain/stone_granite_small.unit">
-			<vec2>723 919</vec2>
-			<int>392</int>
-			<vec2>707 1012</vec2>
-			<int>393</int>
-			<vec2>669 1049</vec2>
-			<int>397</int>
-			<vec2>703 549</vec2>
-			<int>401</int>
-			<vec2>488 577</vec2>
-			<int>402</int>
-			<vec2>378 612</vec2>
-			<int>406</int>
-			<vec2>451 147</vec2>
-			<int>410</int>
-			<vec2>585 557</vec2>
-			<int>412</int>
-			<vec2>198 850</vec2>
-			<int>415</int>
-			<vec2>687 1000</vec2>
-			<int>416</int>
-			<vec2>566 693</vec2>
-			<int>419</int>
-			<vec2>664 859</vec2>
-			<int>420</int>
-			<vec2>587 630</vec2>
-			<int>421</int>
-			<vec2>263 552</vec2>
-			<int>425</int>
-			<vec2>398 793</vec2>
-			<int>427</int>
-			<vec2>298 667</vec2>
-			<int>428</int>
-			<vec2>551 892</vec2>
-			<int>429</int>
-			<vec2>608 708</vec2>
-			<int>430</int>
-			<vec2>541 522</vec2>
-			<int>431</int>
-			<vec2>574 560</vec2>
-			<int>432</int>
-			<vec2>350 959</vec2>
-			<int>433</int>
-			<vec2>605 908</vec2>
-			<int>436</int>
-			<vec2>711 1002</vec2>
-			<int>437</int>
-			<vec2>609 1000</vec2>
-			<int>439</int>
-			<vec2>615 634</vec2>
+			<vec2>201 1005</vec2>
 			<int>441</int>
-			<vec2>655 509</vec2>
+			<vec2>202 863</vec2>
 			<int>442</int>
-			<vec2>357 409</vec2>
+			<vec2>530 339</vec2>
 			<int>443</int>
-			<vec2>547 340</vec2>
+			<vec2>742 546</vec2>
 			<int>444</int>
-			<vec2>538 903</vec2>
+			<vec2>335 520</vec2>
+			<int>445</int>
+			<vec2>262 709</vec2>
+			<int>448</int>
+			<vec2>248 923</vec2>
 			<int>449</int>
-			<vec2>195 766</vec2>
+			<vec2>241 755</vec2>
 			<int>450</int>
-			<vec2>215 791</vec2>
-			<int>453</int>
-			<vec2>667 624</vec2>
+			<vec2>572 390</vec2>
+			<int>454</int>
+			<vec2>574 249</vec2>
 			<int>456</int>
-			<vec2>213 779</vec2>
+			<vec2>570 859</vec2>
+			<int>457</int>
+			<vec2>194 985</vec2>
+			<int>458</int>
+			<vec2>585 1049</vec2>
 			<int>459</int>
-			<vec2>444 799</vec2>
-			<int>461</int>
-			<vec2>329 480</vec2>
-			<int>462</int>
-			<vec2>512 974</vec2>
-			<int>463</int>
-			<vec2>637 709</vec2>
-			<int>465</int>
-			<vec2>284 918</vec2>
+			<vec2>754 423</vec2>
+			<int>460</int>
+			<vec2>467 643</vec2>
+			<int>464</int>
+			<vec2>429 604</vec2>
+			<int>466</int>
+			<vec2>679 746</vec2>
 			<int>467</int>
-			<vec2>369 804</vec2>
-			<int>468</int>
-			<vec2>505 1031</vec2>
+			<vec2>737 536</vec2>
 			<int>469</int>
+			<vec2>135 810</vec2>
+			<int>471</int>
+			<vec2>511 349</vec2>
+			<int>472</int>
+			<vec2>309 857</vec2>
+			<int>473</int>
+			<vec2>410 727</vec2>
+			<int>480</int>
+			<vec2>491 192</vec2>
+			<int>485</int>
+			<vec2>731 469</vec2>
+			<int>488</int>
+			<vec2>409 441</vec2>
+			<int>489</int>
+			<vec2>310 268</vec2>
+			<int>491</int>
+			<vec2>633 870</vec2>
+			<int>494</int>
+			<vec2>451 311</vec2>
+			<int>498</int>
+			<vec2>320 776</vec2>
+			<int>501</int>
+			<vec2>318 951</vec2>
+			<int>502</int>
+			<vec2>529 667</vec2>
+			<int>503</int>
+			<vec2>783 689</vec2>
+			<int>504</int>
+			<vec2>586 286</vec2>
+			<int>505</int>
+			<vec2>687 688</vec2>
+			<int>506</int>
+			<vec2>265 840</vec2>
+			<int>507</int>
+			<vec2>185 924</vec2>
+			<int>508</int>
+			<vec2>485 902</vec2>
+			<int>510</int>
+			<vec2>489 512</vec2>
+			<int>511</int>
+			<vec2>649 806</vec2>
+			<int>513</int>
+			<vec2>489 292</vec2>
+			<int>514</int>
+			<vec2>128 796</vec2>
+			<int>515</int>
+			<vec2>549 864</vec2>
+			<int>516</int>
+			<vec2>608 503</vec2>
+			<int>519</int>
+			<vec2>419 120</vec2>
+			<int>525</int>
 		</array>
 		<array name="doodads/terrain/tree_fir.unit">
-			<vec2>376 472</vec2>
-			<int>368</int>
-			<vec2>360 568</vec2>
-			<int>369</int>
-			<vec2>696 952</vec2>
-			<int>370</int>
-			<vec2>712 472</vec2>
-			<int>375</int>
-			<vec2>648 456</vec2>
-			<int>377</int>
-			<vec2>600 968</vec2>
-			<int>378</int>
-			<vec2>536 952</vec2>
-			<int>382</int>
-			<vec2>408 936</vec2>
-			<int>383</int>
-			<vec2>344 376</vec2>
-			<int>387</int>
-			<vec2>248 616</vec2>
-			<int>389</int>
+			<vec2>616 824</vec2>
+			<int>404</int>
+			<vec2>504 952</vec2>
+			<int>405</int>
+			<vec2>552 584</vec2>
+			<int>413</int>
+			<vec2>488 424</vec2>
+			<int>421</int>
+			<vec2>440 456</vec2>
+			<int>422</int>
+			<vec2>280 520</vec2>
+			<int>435</int>
+			<vec2>248 472</vec2>
+			<int>436</int>
+			<vec2>472 1080</vec2>
+			<int>529</int>
 		</array>
 		<array name="doodads/terrain/tree_fir_stump.unit">
-			<vec2>440 312</vec2>
-			<int>367</int>
-			<vec2>440 424</vec2>
-			<int>371</int>
-			<vec2>696 888</vec2>
-			<int>379</int>
+			<vec2>584 888</vec2>
+			<int>403</int>
+			<vec2>536 920</vec2>
+			<int>406</int>
+			<vec2>648 360</vec2>
+			<int>409</int>
+			<vec2>168 856</vec2>
+			<int>417</int>
+			<vec2>536 440</vec2>
+			<int>423</int>
+			<vec2>216 760</vec2>
+			<int>430</int>
+			<vec2>648 904</vec2>
+			<int>432</int>
+			<vec2>712 776</vec2>
+			<int>434</int>
+			<vec2>424 1080</vec2>
+			<int>530</int>
 		</array>
 		<array name="doodads/terrain/tree_pine.unit">
-			<vec2>312 440</vec2>
-			<int>365</int>
-			<vec2>280 488</vec2>
-			<int>366</int>
-			<vec2>552 712</vec2>
-			<int>372</int>
-			<vec2>488 680</vec2>
-			<int>373</int>
-			<vec2>600 440</vec2>
-			<int>376</int>
-			<vec2>648 936</vec2>
-			<int>380</int>
-			<vec2>600 1032</vec2>
-			<int>381</int>
-			<vec2>488 984</vec2>
-			<int>384</int>
-			<vec2>456 392</vec2>
-			<int>386</int>
+			<vec2>456 968</vec2>
+			<int>407</int>
+			<vec2>552 312</vec2>
+			<int>408</int>
+			<vec2>568 344</vec2>
+			<int>410</int>
+			<vec2>648 472</vec2>
+			<int>411</int>
+			<vec2>696 664</vec2>
+			<int>414</int>
+			<vec2>616 616</vec2>
+			<int>415</int>
+			<vec2>216 1016</vec2>
+			<int>418</int>
+			<vec2>264 968</vec2>
+			<int>419</int>
+			<vec2>200 936</vec2>
+			<int>420</int>
+			<vec2>600 696</vec2>
+			<int>425</int>
+			<vec2>328 760</vec2>
+			<int>428</int>
+			<vec2>312 1064</vec2>
+			<int>431</int>
+			<vec2>696 872</vec2>
+			<int>433</int>
+			<vec2>696 360</vec2>
+			<int>438</int>
+			<vec2>312 600</vec2>
+			<int>439</int>
 		</array>
 	</dict>
 	<array name="scripts">
 		<array>
 			<string>LevelStart</string>
-			<int>471</int>
-			<vec3>472 1192 0</vec3>
+			<int>531</int>
+			<vec3>472 1160 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
@@ -2803,8 +2987,8 @@
 		</array>
 		<array>
 			<string>LevelStart</string>
-			<int>472</int>
-			<vec3>472 1192 0</vec3>
+			<int>532</int>
+			<vec3>472 1160 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
@@ -2815,7 +2999,7 @@
 		</array>
 		<array>
 			<string>AllPlayersLevelExit</string>
-			<int>474</int>
+			<int>534</int>
 			<vec3>536 56 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -2823,7 +3007,7 @@
 			<string>onward</string>
 			<dict>
 				<array name="Areas">
-					<int>473</int>
+					<int>533</int>
 				</array>
 				<string name="Level">levels/hw2cg_probe_outdoor/coast.lvl</string>
 				<string name="StartID">from_prev</string>
@@ -2832,8 +3016,8 @@
 		</array>
 		<array>
 			<string>GameEventTrigger</string>
-			<int>475</int>
-			<vec3>312 1192 0</vec3>
+			<int>535</int>
+			<vec3>312 1160 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
@@ -2842,18 +3026,18 @@
 				<int name="Event">9</int>
 			</dict>
 			<array>
-				<int>476</int>
+				<int>536</int>
 				<int>500</int>
-				<int>477</int>
+				<int>537</int>
 				<int>0</int>
-				<int>478</int>
+				<int>538</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>476</int>
-			<vec3>344 1192 0</vec3>
+			<int>536</int>
+			<vec3>344 1160 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
@@ -2864,7 +3048,7 @@
 		</array>
 		<array>
 			<string>ExploreMinimap</string>
-			<int>477</int>
+			<int>537</int>
 			<vec3>480 672 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -2876,7 +3060,7 @@
 		</array>
 		<array>
 			<string>WaypointAdd</string>
-			<int>478</int>
+			<int>538</int>
 			<vec3>488 24 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -2889,8 +3073,8 @@
 		</array>
 		<array>
 			<string>EnemyPlacement</string>
-			<int>479</int>
-			<vec3>344 824 0</vec3>
+			<int>539</int>
+			<vec3>376 872 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
@@ -2902,8 +3086,8 @@
 		</array>
 		<array>
 			<string>EnemyPlacement</string>
-			<int>480</int>
-			<vec3>504 632 0</vec3>
+			<int>540</int>
+			<vec3>440 744 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
@@ -2915,8 +3099,8 @@
 		</array>
 		<array>
 			<string>EnemyPlacement</string>
-			<int>481</int>
-			<vec3>728 392 0</vec3>
+			<int>541</int>
+			<vec3>456 264 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
@@ -2928,7 +3112,7 @@
 		</array>
 		<array>
 			<string>PlaceEnemies</string>
-			<int>482</int>
+			<int>542</int>
 			<vec3>480 672 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -2940,14 +3124,14 @@
 		</array>
 		<array>
 			<string>ScriptLink</string>
-			<int>483</int>
+			<int>543</int>
 			<vec3>512 672 0</vec3>
 			<bool>t</bool>
 			<int>1</int>
 			<bool>t</bool>
 			<string>place enemies</string>
 			<array>
-				<int>482</int>
+				<int>542</int>
 				<int>500</int>
 			</array>
 		</array>
