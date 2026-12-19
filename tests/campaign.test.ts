@@ -40,6 +40,26 @@ function num(s: Hw2Script, name: string): number | undefined {
   return p?.kind === 'int' || p?.kind === 'float' ? p.value : undefined
 }
 
+describe('prison lever gates', () => {
+  const opens = (l: Hw2Level) => scripts(l, 'ExecuteScriptsGlobal').filter((s) => str(s, 'Type') === 'GlobalEventTrigger')
+
+  it('open on arrival on prison floors only, after the pieces have spawned', () => {
+    const levels = (theme: string) =>
+      gen({ acts: 1, floorsPerAct: 2, theme })
+        .files.filter((f) => /\.lvl$/.test(f.path))
+        .map((f) => readLevel(f.content).level)
+    const prison = levels('prison').filter((l) => opens(l).length > 0)
+    expect(prison).toHaveLength(2)
+    for (const l of prison) {
+      expect(opens(l).map((s) => str(s, 'ScriptComment'))).toEqual(['on', 'left'])
+      const autostart = scripts(l, 'GlobalEventTrigger').find((s) => s.connections.some(([to]) => to === opens(l)[0].id))!
+      expect(str(autostart, 'EventName')).toBe('_autostart')
+      for (const s of opens(l)) expect(autostart.connections).toContainEqual([s.id, 700])
+    }
+    for (const l of levels('cave_light')) expect(opens(l)).toEqual([])
+  })
+})
+
 describe('generateCampaign', () => {
   it('is deterministic per seed', () => {
     expect(gen({}, 7).files).toEqual(gen({}, 7).files)

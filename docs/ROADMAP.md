@@ -64,7 +64,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
   - The stock popup's buttons throw `Null pointer access` when a script opens it, and the hole home opened before it did. Now a popup of our own, with the hole after it.
   - The waystone lists every open act as well as the checkpoints, and the town's hole leads to the furthest one. A boss's death opens the next act.
 - [x] **The Hookshot for everyone** (hw2cg_72, 2026-12-19): 5 of the game's random prison pieces are flooded or split and need it to cross, and it was never handed out. **Built 2026-12-19, played: row Z16.**
-- **Prison lever gates** (hw2cg_81, 2026-12-19): a cell block can leave the party facing only shut gates, with levers that must be shot through the bars (row Z17). Either open the gates on arrival, once it's clear what else listens to the levers' `on` event, or tell the player that levers can be shot.
+- **Prison lever gates** (hw2cg_81, 2026-12-19): a cell block could leave the party facing only shut gates, with levers that must be shot through the bars (row Z17). Built: every prison floor opens its lever gates on arrival; key doors stay locked. To confirm in play: row Z18.
 - **A total-war campaign** (user idea, later, 2026-12-19): the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
 - **Random NPC dialogue** (user idea, 2026-12-15): town NPCs say a random line from a pool, picked per seed.
 

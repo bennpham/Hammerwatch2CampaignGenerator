@@ -22,6 +22,7 @@ import type { Guidance } from './common'
  *   on its `show_secondary_exit` link (falling back to the stock random
  *   reveal if that finds nothing) and every `secondary_entrance_exit` is
  *   retargeted to `down`, with `ResetLevel` when `down` is a boss arena;
+ * - the lever gates of a prison floor opened on arrival;
  * - guidance: announcement, minimap reveal, and the waypoint on that exit's
  *   door.
  */
@@ -68,6 +69,11 @@ const LOOT_CAPS: Record<RoomSize, { rewards: number; secrets: number }> = {
 const REVEAL_RADIUS = 40
 /** Minimap reveal around the room origin: the biggest stock rooms stay within ~1500 px. */
 const REVEAL_MINIMAP = 3000
+/**
+ * When the lever gates open, after `_autostart` (500 ms): the pieces spawn from
+ * 25 ms on, and swap their unneeded key doors for plain ones at 1100 ms.
+ */
+const GATES_DELAY = 700
 
 export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
   const lvl = new Hw2Level(spec.theme.environment)
@@ -132,6 +138,8 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
   lvl.link(on('start_items', -640, -608), rewardChance)
   lvl.link(on('start_option', 128, -608), secretChance)
 
+  openLeverGates(lvl, spec.theme, autostart)
+
   // --- main exits (arrival point): enable all four, point them back up -------
   if (spec.up !== null) addMainExits(lvl, spec.up, on)
   if (spec.start !== undefined) {
@@ -168,6 +176,25 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
 
   lvl.prefabs.push({ path: 'prefabs/system/level_setup.pfb', x: 0, y: -544 }, { path: RANDOM_CAVE_EXIT_SETUP, x: 0, y: 0 })
   return lvl
+}
+
+/**
+ * Opens every lever gate. The game draws the pieces at run time, so a party can
+ * arrive facing only shut gates whose levers are behind bars (hw2cg_81). This
+ * runs the pieces' own listeners, which lead to nothing but `DoorHelper`s
+ * without a key (a test checks the game files); key doors stay locked.
+ */
+function openLeverGates(lvl: Hw2Level, theme: FloorTheme, autostart: Hw2Script): void {
+  theme.gateEvents.forEach((event, i) => {
+    const open = lvl.addScript(
+      'ExecuteScriptsGlobal',
+      64 + 64 * i,
+      -48,
+      [P.str('Type', 'GlobalEventTrigger'), P.str('ScriptComment', event)],
+      { label: `open lever gates: ${event}` }
+    )
+    lvl.link(autostart, open, GATES_DELAY)
+  })
 }
 
 /** The main exits at the arrival point: enabled (they start shut), and pointed at `up`. */

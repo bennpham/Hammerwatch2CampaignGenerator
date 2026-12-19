@@ -134,6 +134,9 @@ More in [../REFERENCE-CAMPAIGNS.md](../REFERENCE-CAMPAIGNS.md).
 - **Never fire `autoscript_spawn_secondary_door_*`.** It spawns a heart-key door, and heart keys never drop.
 - **Loot:** `start_items` → `RandomChance(0.75)` → `MinMaxRandomCount` over `spawn_level_random_reward`.
 - **Stock pairings:** `theme_cave_light` with cave_light rooms; `theme_cave_dark` with dark or light rooms; `theme_prison` with prison m rooms (region `prison2`). Env is always `grotto.env`.
+- **The theme event alone picks the pieces:** each `__base/__all_*` placeholder has one `GlobalEventTrigger` per theme, which spawns only that theme's pieces.
+- **Lever gates (prison only):** a lever fires `on` (the two-way lever also `left`/`right`) within 8 px of itself; a `GlobalEventTrigger` there, labelled with the event, runs the `DoorHelper`s of its gates. In the prison pieces and rooms these lead to nothing else, so `ExecuteScriptsGlobal{Type GlobalEventTrigger, ScriptComment on}` opens every lever gate (a test checks it). In `theme_hideout` and `theme_thievestower` the same event also fires traps. Opening an open gate does nothing, and the door saves its state.
+- **Key doors** (`DoorHelper` with `KeyItemID`) guard treasure. When a piece rolled no treasure, it swaps the key door for a plain one 1.1 s after it spawns.
 
 The archived generator rebuilt this as `randomCaveFloor.ts` (see [../REUSE.md](../REUSE.md)). It is a quick way to get dense dungeon floors. The rooms are the game's own, so they look and play like the official random caves.
 

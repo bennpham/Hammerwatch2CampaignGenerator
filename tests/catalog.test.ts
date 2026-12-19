@@ -1,10 +1,14 @@
 import { execFileSync } from 'child_process'
+import { readdirSync } from 'fs'
+import { join } from 'path'
 import { describe, expect, it } from 'vitest'
 import { HOOKSHOT_ITEM } from '../src/generator/levels/common'
 import { hw2AssetExists, regionExists, shopExists, tilesetSize } from '../src/generator/catalog/assets'
 import { roomExits, roomsWithExits, secondExitSpots } from '../src/generator/catalog/randomCave'
 import { HW2_ENEMY_RACES, HW2_SECOND_EXIT_OFFSETS } from '../src/generator/catalog/hw2Assets.generated'
-import { ALLIED_RACES, TIERS, racesForTier } from '../src/generator/catalog/themes'
+import { ALLIED_RACES, FLOOR_THEMES, TIERS, racesForTier, themeRooms, themeSizes } from '../src/generator/catalog/themes'
+import { readLevel } from '../src/generator/hw2/levelReader'
+import type { Hw2Script } from '../src/generator/hw2/model'
 import { HW2_ROOT, assetFile } from './hw2Install'
 
 describe('asset snapshot', () => {
@@ -45,6 +49,43 @@ describe.skipIf(HW2_ROOT === null)('scanner', () => {
   it('snapshot matches the installed game', () => {
     expect(() => execFileSync(process.execPath, ['scripts/scan-hw2-assets.mjs', '--check'], { stdio: 'pipe' })).not.toThrow()
   })
+})
+
+describe.skipIf(HW2_ROOT === null)('lever gates (the game install)', () => {
+  const value = (s: Hw2Script, name: string): unknown => (s.params.find((p) => p.name === name) as { value?: unknown } | undefined)?.value
+
+  it.each(FLOOR_THEMES.map((t) => [t.id, t] as const))('%s: the gate events open every keyless gate, and nothing else', (_id, theme) => {
+    const pieces = `prefabs/__levels/${theme.themeEvent}`
+    const files = [
+      ...readdirSync(join(HW2_ROOT!, 'unpacked_assets_137', pieces)).filter((f) => f.endsWith('.pfb')).map((f) => `${pieces}/${f}`),
+      ...themeSizes(theme).flatMap((size) => themeRooms(theme, size))
+    ]
+    expect(files.length).toBeGreaterThan(50)
+    let opened = 0
+    for (const f of files) {
+      const text = assetFile(f)
+      if (!text.includes('>DoorHelper<') && !theme.gateEvents.some((e) => text.includes(`"EventName">${e}<`))) continue
+      const { scripts } = readLevel(text).level
+      const byId = new Map(scripts.map((s) => [s.id, s]))
+      const reached = new Set<number>()
+      const stack = scripts.filter((s) => s.cls === 'GlobalEventTrigger' && theme.gateEvents.includes(s.label ?? '')).map((s) => s.id)
+      while (stack.length > 0) {
+        const id = stack.pop()!
+        if (reached.has(id)) continue
+        reached.add(id)
+        const s = byId.get(id)!
+        expect(['GlobalEventTrigger', 'ScriptLink', 'DoorHelper'], `${f} #${id}`).toContain(s.cls)
+        if (s.cls === 'DoorHelper') expect(value(s, 'KeyItemID'), `${f} #${id}`).toBeUndefined()
+        stack.push(...s.connections.map(([to]) => to))
+      }
+      for (const s of scripts) {
+        if (s.cls !== 'DoorHelper' || value(s, 'KeyItemID') !== undefined) continue
+        expect(reached.has(s.id), `${f}: gate #${s.id} stays shut`).toBe(true)
+        opened++
+      }
+    }
+    expect(opened > 0).toBe(theme.gateEvents.length > 0)
+  }, 120_000)
 })
 
 describe('enemy races', () => {

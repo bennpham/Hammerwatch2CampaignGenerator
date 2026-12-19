@@ -24,6 +24,11 @@ export interface FloorTheme {
   environment: string
   arenaTileset: string
   arenaWalls: string
+  /**
+   * events the levers of this theme's pieces fire to open their gates (see
+   * `openLeverGates` in caveFloor.ts); empty when the theme has no lever gates
+   */
+  gateEvents: readonly string[]
   /** act names that fit an announcement title (≤ 30 characters) */
   actNames: string[]
 }
@@ -38,6 +43,7 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     environment: 'effects/env/grotto.env',
     arenaTileset: 'tilesets/cave_light.tileset',
     arenaWalls: 'cave_light',
+    gateEvents: [],
     actNames: ['The Glimmering Caves', 'The Amber Hollows', 'The Sunken Grotto', 'The Echoing Deep']
   },
   {
@@ -49,6 +55,7 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     environment: 'effects/env/grotto.env',
     arenaTileset: 'tilesets/cave_dark.tileset',
     arenaWalls: 'cave_dark',
+    gateEvents: [],
     actNames: ['The Gloomdeep', 'The Shadow Warrens', 'The Black Hollows', 'The Lightless Depths']
   },
   {
@@ -60,6 +67,7 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     environment: 'effects/env/grotto.env',
     arenaTileset: 'tilesets/prison_dirt.tileset',
     arenaWalls: 'prison',
+    gateEvents: ['on', 'left'],
     actNames: ['The Old Oubliette', 'The Sunken Gaol', 'The Forgotten Cells', 'The Iron Warrens']
   }
 ]
