@@ -21,7 +21,7 @@ import type { BiomeId } from './outdoor/biomes'
  * invariant 1), in a fixed order.
  *
  *   start ──▶ town ──hole──▶ act 1: floor ⇄ floor ⇄ … ──▶ arena 1 ──onward──▶ act 2: … ──▶ final arena ──▶ victory
- *              ▲  └─waystone: one destination per checkpoint floor─▶
+ *              ▲  └─waystone: each act opened so far, and each checkpoint floor─▶
  *              └──── death (Town respawn point) / "To town" holes in arenas, and up from an act's first floor ──┘
  *
  * - **Tiers** rise across the acts (apprentice → master); each act draws a
@@ -33,6 +33,9 @@ import type { BiomeId } from './outdoor/biomes'
  *   floors along the whole descent, never the very first floor (the town's
  *   hole leads there) and never an arena; optionally the floor before each
  *   boss too. Each is a waystone destination, unlocked on first arrival.
+ * - **A killed boss is never in the way again**: it opens the next act's
+ *   entrance, both as a waystone destination and as where the town's hole
+ *   leads (`openedFlag`), so a trip to town never means replaying an act.
  * - **Fresh floors**: going down (deeper exits, the town's hole, onward holes,
  *   waystone destinations) enters a floor with ResetLevel; going up never does.
  *
@@ -99,6 +102,8 @@ export interface ActPlan {
   arena: string
   /** Run flag set on the act's first floor */
   reachedFlag: string
+  /** Run flag set when the act's boss dies (the last act's is the campaign's victory) */
+  clearedFlag: string
   /** `tier`: the hidden catch-up quest for a character created inside the act (a late joiner) */
   quests: { reach: string; boss: string; tier: string }
   /** the outdoor zone before the first floor, or null */
@@ -225,6 +230,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       floors,
       arena: `${dir}/act${a}_boss.lvl`,
       reachedFlag: `${id}_act${a}_reached`,
+      clearedFlag: a === params.acts ? `${id}_victory` : `${id}_act${a}_cleared`,
       quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss`, tier: `${id}_tier_act${a}` },
       zone: null
     })
@@ -306,6 +312,12 @@ export function actEntrance(plan: CampaignPlan, act: ActPlan): Link {
     : { level: act.floors[0].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors }
 }
 
-export function allFloors(plan: CampaignPlan): FloorPlan[] {
-  return plan.acts.flatMap((a) => a.floors)
+/**
+ * The Run flag that opens the way from town into an act: act 1's own arrival
+ * (its hole is always open), and from act 2 on the kill of the boss before it.
+ * Not the act's own arrival: a party that goes home from the arena before
+ * stepping into the next act would have to fight that boss again.
+ */
+export function openedFlag(plan: CampaignPlan, act: ActPlan): string {
+  return act.number === 1 ? act.reachedFlag : plan.acts[act.number - 2].clearedFlag
 }

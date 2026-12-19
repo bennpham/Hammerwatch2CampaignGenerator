@@ -118,6 +118,11 @@ An NPC is a thin wrapper over `A/actors/npcs/_npc_base2.inc` (EX `npc_kelly.unit
 
 - **`SetTurnIn(false)`** on a quest: once its missions are solved it goes straight to Finished and pays out, with no hand-in (`Quest.as` SwitchState: Solved → Finished when `!m_turnIn`). The default is `true`: hand in at an NPC.
 - **`AddRewardQuest(id)`** starts another quest when this one finishes (the `GiveQuest` effect calls `Quest.Start()`, which also checks its missions at once).
+- **The rewarded quest must be created first** (higher up in the file). `GiveQuest` looks it up while the quest file loads; `world.mas` says "Must be ABOVE the quest that gives it", and the same goes for `Add…ChangeQuestState`. [IN-GAME, game logs 2026-12-15]
+  - Out of order, the log warns `(GiveQuest -> GiveQuest) Couldn't find quest with ID "…"` at every level load, and finishing the giving quest throws `Null pointer access` in `GiveQuest.as`.
+  - The exception cuts `Quest.SwitchState` short after the rewards before it are paid. The next quest never starts, the giving quest keeps `m_started`, and a dialog that was accepting it never closes, so every further Accept pays again.
+  - So we emit quests last to first, and `questOrderProblems` (`check.ts`) refuses a file that breaks the rule.
+- **Game logs:** `<game>/logs/HW2.exe_<date>.log` records every quest start, solve and finish, and every script exception. Read them first when a quest misbehaves.
 - **`CheckQuest{QuestID, State, OnTrue, OnFalse}`** branches on one quest's state. `State 0` (Inactive) means "not started yet".
 - **`SetQuest{State}`** does nothing when the quest is already in that state, so firing it twice is harmless.
 - **Event 10 and persistent characters** [ASSUMED → M2]: `PlayerCreatedCharacter` fires only when a character is created, so an existing persistent character never fires it. The generator also starts the first quest on entering the start level.
@@ -127,7 +132,7 @@ An NPC is a thin wrapper over `A/actors/npcs/_npc_base2.inc` (EX `npc_kelly.unit
 - **One additive `<id>.mas` + `.inc`** per campaign (`hw2/textFiles.ts`, `index.ts`).
 - **The main quest chain** sits at one quest giver in town, chained with `quest not finished`, one prompt at a time:
   1. "Find <town>". `CheckQuest{Inactive}` → `SetQuest{Active}` starts it, on event 10 and on entering the start level. Its flag mission is set on entering town. It is handed in at the giver, so the giver's icon switches to "hand in" (→ M3).
-  2. "Act 1: <name>". Taken from the giver. Its flag mission is set on entering the act's first floor. `SetTurnIn(false)`, so there is no walk back; its reward starts quest 3.
+  2. "Act 1: <name>". Started by quest 1's reward (taken from the giver until 2026-12-19). Act 1's way in finishes quest 1 for a party that walked past the giver. Its flag mission is set on entering the act. `SetTurnIn(false)`, so there is no walk back; its reward starts quest 3.
   3. "Slay the <boss>". A kill mission with `SetTurnIn(false)`. The arena also sets it Finished on the kill.
   4. Then a plain talk line.
 - **A waypoint marker on the quest giver** (`WaypointAdd{AttachTo}`) while quest 2 is still Inactive, on top of the overhead icon (G8).

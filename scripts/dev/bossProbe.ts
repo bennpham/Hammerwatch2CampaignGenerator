@@ -25,7 +25,6 @@ const levels = BOSSES.map((b) => {
     boss: b,
     victoryFlag: `${ID}_${b.id}_dead`,
     home: { level: path, startId: FROM_ACT_FLOOR },
-    final: false,
     announce: { title: `${b.row}: ${b.name}`, text: 'Left statue: invulnerable. Right: kill it.' },
     fight: {
       title: b.name,

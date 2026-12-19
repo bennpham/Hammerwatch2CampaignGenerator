@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_PARAMETERS, FLOOR_THEMES, generateCampaign } from '../src/generator'
 import type { CampaignParameters, GeneratedFile } from '../src/generator'
-import { checkScenario, exitTargets, levelStarts } from '../src/generator/check'
+import { checkScenario, exitTargets, levelStarts, questOrderProblems } from '../src/generator/check'
 import { readLevel } from '../src/generator/hw2/levelReader'
 import type { Hw2Level, Hw2Script } from '../src/generator/hw2/model'
 import { roomExits } from '../src/generator/catalog/randomCave'
@@ -57,6 +57,7 @@ describe('generateCampaign', () => {
       'tweak/hw2cg_42_travel.sval',
       'actors/npcs/hw2cg_42_giver.unit',
       'actors/npcs/hw2cg_42_keeper.unit',
+      'gui/hw2cg_42_victory.gui',
       'levels/hw2cg_42/start.lvl',
       'levels/hw2cg_42/town.lvl',
       'levels/hw2cg_42/act1_floor1.lvl',
@@ -86,7 +87,8 @@ describe('generateCampaign', () => {
         }
       }
     }
-  })
+    // 60+ campaigns: over the default 30 s while the game is running
+  }, 120_000)
 
   it('defaults to 8 players and forced persistent characters', () => {
     const info = file(gen().files, 'info.xml')
@@ -101,7 +103,7 @@ describe('generateCampaign', () => {
     const r = gen({ acts: 2, floorsPerAct: 2 })
     const t = (name: string) => exitTargets(lvl(r.files, name)).map((x) => [x.level.replace('levels/hw2cg_42/', ''), x.startId])
     expect(t('start')).toEqual([['town.lvl', 'from_start']])
-    expect(t('town')).toEqual([['act1_floor1.lvl', 'random-instance']])
+    expect(t('town')).toEqual([['act1_floor1.lvl', 'random-instance'], ['act2_floor1.lvl', 'random-instance']])
     expect(t('act1_floor1')).toEqual([
       ['town.lvl', 'from_act'],
       ['act1_floor2.lvl', 'random-instance']
@@ -124,7 +126,7 @@ describe('generateCampaign', () => {
     expect(scripts(lvl(r.files, 'town'), 'AllPlayersTravel').map((s) => str(s, 'TravelAgencyID'))).toEqual(['hw2cg_42_waystone'])
   })
 
-  it('spaces checkpoints along the descent, never at depth 1, and lists each at the waystone', () => {
+  it('spaces checkpoints along the descent, never at depth 1, and lists each at the waystone with the acts', () => {
     const cps = (p: Partial<CampaignParameters>) =>
       gen(p).summary.acts.flatMap((a) => a.floors.filter((f) => f.checkpoint).map((f) => f.depth))
     expect(cps({ acts: 4, floorsPerAct: 3, checkpointEvery: 3 })).toEqual([4, 7, 10])
@@ -133,14 +135,53 @@ describe('generateCampaign', () => {
     expect(cps({ acts: 2, floorsPerAct: 3, checkpointEvery: 6, checkpointBeforeBoss: true })).toEqual([3, 6])
     const r = gen({ acts: 4, floorsPerAct: 3, checkpointEvery: 3 })
     const travel = file(r.files, 'tweak/hw2cg_42_travel.sval')
-    expect(travel.match(/<string name="level">/g)).toHaveLength(3)
-    expect(travel).toContain('<s>flag</s><s>is</s><s>hw2cg_42_cp4</s>')
-    expect(travel.match(/<bool name="reset-level">true<\/bool>/g)).toHaveLength(3)
+    // acts 2, 3 and 4 open with depths 4, 7 and 10: each listed once, as the act
+    const flags = [...travel.matchAll(/<s>flag<\/s><s>is<\/s><s>([^<]+)<\/s>/g)].map((m) => m[1])
+    expect(flags).toEqual(['hw2cg_42_act1_reached', 'hw2cg_42_act1_cleared', 'hw2cg_42_act2_cleared', 'hw2cg_42_act3_cleared'])
+    expect(travel.match(/<bool name="reset-level">true<\/bool>/g)).toHaveLength(4)
+    // a checkpoint further into an act has an entry of its own
+    const mid = file(gen({ acts: 2, floorsPerAct: 3, checkpointEvery: 2 }).files, 'tweak/hw2cg_42_travel.sval')
+    expect([...mid.matchAll(/<s>is<\/s><s>([^<]+)<\/s>/g)].map((m) => m[1])).toEqual(['hw2cg_42_act1_reached', 'hw2cg_42_cp3', 'hw2cg_42_act1_cleared', 'hw2cg_42_cp5'])
     // the checkpoint floor sets its flag on entry and says so
     const cp = lvl(r.files, 'act2_floor1')
     expect(scripts(cp, 'SetFlag').map((s) => str(s, 'Flag'))).toEqual(['hw2cg_42_act2_reached', 'hw2cg_42_cp4'])
     expect(str(scripts(cp, 'AnnounceText')[0], 'Text')).toContain('Checkpoint')
     expect(file(gen({ freshFloors: false }).files, 'tweak/hw2cg_42_travel.sval')).not.toContain('reset-level')
+  })
+
+  it('never sends the party back through a finished act (hw2cg_71)', () => {
+    const r = gen({ acts: 3, floorsPerAct: 1 })
+    // no checkpoint floors past the acts' own, and the waystone still lists every act
+    expect(file(r.files, 'tweak/hw2cg_42_travel.sval').match(/<string name="level">/g)).toHaveLength(3)
+    // the boss's death, not the next act's arrival, sets the flag that opens it
+    for (const n of [1, 2]) {
+      const arena = lvl(r.files, `act${n}_boss`)
+      expect(scripts(arena, 'SetFlag').map((s) => str(s, 'Flag'))).toContain(`hw2cg_42_act${n}_cleared`)
+    }
+    // run the town's entry checks with these flags set: which exits are left enabled?
+    const open = (flags: string[]): string[] => {
+      const town = lvl(r.files, 'town')
+      const byId = new Map(town.scripts.map((s) => [s.id, s]))
+      const ids = (s: Hw2Script, name: string): number[] => (s.params.find((p) => p.name === name)?.value as number[] | undefined) ?? []
+      const enabled = new Map(town.scripts.map((s) => [s.id, s.enabled]))
+      const run = (id: number): void => {
+        const s = byId.get(id)!
+        if (s.cls === 'CheckFlag') ids(s, flags.includes(str(s, 'Flag')!) ? 'OnTrue' : 'OnFalse').forEach(run)
+        if (s.cls === 'ToggleScripts') for (const t of ids(s, 'Scripts')) enabled.set(t, num(s, 'State') === 1)
+      }
+      for (const t of scripts(town, 'GameEventTrigger')) if (t.label === 'guidance') for (const [id] of t.connections) run(id)
+      const on = town.scripts.filter((s) => enabled.get(s.id))
+      const exits = on.filter((s) => s.cls === 'AllPlayersLevelExit').map((s) => str(s, 'Level')!.replace(/^.*\//, ''))
+      // the floating label always agrees with the exit
+      expect(on.filter((s) => s.cls === 'ShowFloatingText')).toHaveLength(1)
+      return exits
+    }
+    const [c1, c2, won] = ['hw2cg_42_act1_cleared', 'hw2cg_42_act2_cleared', 'hw2cg_42_victory']
+    expect(open([])).toEqual(['act1_floor1.lvl'])
+    expect(open(['hw2cg_42_act1_reached'])).toEqual(['act1_floor1.lvl'])
+    expect(open([c1])).toEqual(['act2_floor1.lvl'])
+    expect(open([c1, c2])).toEqual(['act3_floor1.lvl'])
+    expect(open([c1, c2, won])).toEqual(['act3_floor1.lvl'])
   })
 
   it('enters floors fresh going down and never going up', () => {
@@ -167,7 +208,6 @@ describe('generateCampaign', () => {
         boss: bossById(id)!,
         victoryFlag: 'v',
         home: { level: 'levels/x/town.lvl', startId: 'back' },
-        final: false,
         announce: { title: 't', text: 't' },
         fight: { title: 't', text: 't' },
         victory: { title: 't', text: 't' },
@@ -324,8 +364,20 @@ describe('generateCampaign', () => {
     expect(spawn.executeOnStart).toBe(false)
     expect(step.connections.map(([id]) => id)).toContain(spawn.id)
     const popup = scripts(arena, 'OpenPopupWindow')[0]
-    expect(str(popup, 'Filename')).toBe('gui/slideshow/popup_end.gui')
-    expect(str(popup, 'Class')).toBe('EndPopupWindow')
+    // our own popup, in the plain PopupWindow: the stock one's buttons crash without a slideshow window
+    expect(str(popup, 'Filename')).toBe('gui/hw2cg_42_victory.gui')
+    expect(str(popup, 'Class')).toBeUndefined()
+    const gui = file(r.files, 'gui/hw2cg_42_victory.gui')
+    expect([...gui.matchAll(/func="([^"]+)"/g)].map((m) => m[1])).toEqual(['close'])
+    // every text it shows is in the .lang file that ships
+    const texts = [...gui.matchAll(/text="\.([^"]+)"/g)].map((m) => m[1])
+    expect(texts).toHaveLength(5)
+    for (const t of texts) expect(file(r.files, 'hw2cg_42.lang')).toContain(`<string name="${t}">`)
+    // it opens before the hole home does, so nobody can leave without seeing it
+    const won = arena.scripts.find((s) => s.label === 'won')!
+    const delayTo = (id: number): number => won.connections.find(([to]) => to === id)![1]
+    const hole = scripts(arena, 'ToggleScripts').find((s) => delayTo(s.id) !== undefined)!
+    expect(delayTo(popup.id)).toBeLessThan(delayTo(hole.id))
   })
 
   it('starts the main quest on a new character and on entry, and chains the giver prompts', () => {
@@ -337,11 +389,16 @@ describe('generateCampaign', () => {
     expect(str(check, 'QuestID')).toBe('hw2cg_42_mq_town')
     expect(num(check, 'State')).toBe(0)
     const inc = file(r.files, 'tweak/quests/hw2cg_42.inc')
-    // one prompt per quest, in chain order, then a plain talk line
+    // one prompt per quest, in chain order, then the talk lines: after the victory, and until then
     const prompts = [...inc.matchAll(/^\t(AddQuestPrompt|AddTimedPrompt)\("([^"]*)"\);/gm)]
-    expect(prompts.map((m) => `${m[1]}:${m[2]}`)).toEqual(['AddQuestPrompt:hw2cg_42_mq_town', 'AddQuestPrompt:hw2cg_42_mq_act1', 'AddTimedPrompt:'])
+    expect(prompts.map((m) => `${m[1]}:${m[2]}`)).toEqual(['AddQuestPrompt:hw2cg_42_mq_town', 'AddQuestPrompt:hw2cg_42_mq_act1', 'AddTimedPrompt:', 'AddTimedPrompt:'])
     expect(inc).toContain('AddConditional("<s>quest</s><s>not finished</s><s>hw2cg_42_mq_town</s>");')
     expect(inc).toContain('AddRewardQuest("hw2cg_42_mq_act1_boss");')
+    // handing in the town quest starts act 1 (nothing to accept), and act 1's way in finishes it for a party that skipped the giver
+    expect(inc).toContain('AddRewardQuest("hw2cg_42_mq_act1");')
+    const finishesTown = (name: string) => scripts(lvl(r.files, name), 'SetQuest').some((s) => str(s, 'QuestID') === 'hw2cg_42_mq_town' && num(s, 'State') === 3)
+    expect(finishesTown('act1_floor1')).toBe(true)
+    expect(finishesTown('act1_floor2')).toBe(false)
     expect(inc).not.toContain('<s>time</s>')
     const mas = file(r.files, 'tweak/quests/hw2cg_42.mas')
     expect(mas).toContain('%include "tweak/quests/hw2cg_42.inc"')
@@ -369,7 +426,7 @@ describe('generateCampaign', () => {
     // the stall: one ShopArea per tier, the chain's head checks the highest tier first
     const tiers = ['donnie_shop', 'donnie_shop2', 'lannern_shop', 'axiana_shop2'].map((s) => `tweak/shop/shops.sval:${s}`)
     expect(scripts(town, 'ShopArea').map((s) => str(s, 'Shop'))).toEqual(tiers)
-    const checks = scripts(town, 'CheckFlag')
+    const checks = scripts(town, 'CheckFlag').filter((s) => !s.label?.startsWith('hole'))
     expect(checks.map((s) => str(s, 'Flag'))).toEqual(['hw2cg_42_act2_reached', 'hw2cg_42_act3_reached', 'hw2cg_42_act4_reached'])
     const use = scripts(town, 'UseTrigger').find((s) => s.label === 'Armory')!
     expect(use.connections.map(([id]) => id)).toEqual([checks[2].id])
@@ -398,5 +455,19 @@ describe('generateCampaign', () => {
     }
     expect(generateCampaign(DEFAULT_PARAMETERS, -1).ok).toBe(false)
     expect(generateCampaign(DEFAULT_PARAMETERS, 1.5).ok).toBe(false)
+  })
+})
+
+describe('quest order', () => {
+  it('creates every quest before the quest that gives it: the game resolves rewards while loading (Z11)', () => {
+    const r = generateCampaign({ ...DEFAULT_PARAMETERS, acts: 4, floorsPerAct: 1 }, 42)
+    if (!r.ok) throw new Error(r.errors.join('\n'))
+    const inc = r.files.find((f) => f.path === 'tweak/quests/hw2cg_42.inc')!.content
+    expect(questOrderProblems(inc)).toEqual([])
+    // the whole chain is there: town → act 1 → its boss → act 2 → …
+    expect([...inc.matchAll(/AddRewardQuest\("hw2cg_42_([^"]+)"\)/g)].map((m) => m[1]).sort()).toEqual(
+      ['mq_act1', 'mq_act1_boss', 'mq_act2', 'mq_act2_boss', 'mq_act3', 'mq_act3_boss', 'mq_act4', 'mq_act4_boss'].sort()
+    )
+    expect(questOrderProblems('\tCreateQuest("a", "", "");\n\tAddRewardQuest("b");\n\tCreateQuest("b", "", "");\n')).toEqual(['AddRewardQuest names quest "b" before it is created'])
   })
 })

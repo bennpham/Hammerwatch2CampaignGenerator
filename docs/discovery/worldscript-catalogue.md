@@ -59,7 +59,7 @@ There are about 217 node classes under `A/scripts/WorldScript/`, and class names
 | `SpawnUnit` (base `SpawnUnitBase`) | `UnitType`, `UnitProperties`, `SceneName`, `Layer`, `JitterX/Y`, `Delay`, `AggroEnemy`, `NoLootEnemy`, `NoExperienceEnemy`; sources `LastSpawned`, `AllSpawned` |
 | `SpawnUnitFadein`, `SpawnUnitWithEffect`, `SpawnUnitAsLoot`, `SpawnDropUnit` | — |
 | `SpawnPrefab{Prefab, Jitter, Delay}`, `PrefabPicker` / `PickedPrefab`, `SpawnPrefabAsLoot` | — |
-| `PlaceEnemies{Race, Radius}`, `PlaceEnemiesByType`, `EnemyPlacement{Type}` | The random-cave enemy system |
+| `PlaceEnemies{Race, Radius}`, `PlaceEnemiesByType`, `EnemyPlacement{Type}` | The random-cave enemy system. Not every race is hostile: `kingdom` units are on the `player` team (allies). IN-GAME 2026-12-19, hw2cg_70 |
 | `DamageUnits` | `Units`, `Damage=1000`, `FireDamage`, `IceDamage`, `LightningDamage`, `PoisonDamage`, `PureDamage`, `Buff`, `CanKill=true`, `TrueStrike` |
 | `DestroyUnits`, `DestroyUnitsRange`, `HideUnit*`, `MoveUnitTo`, `SetUnitScene{State}`, `ToggleCollision`, `ToggleImmortality`, `HealUnits`, `FreezeActors` | `ToggleImmortality` does nothing on players: `Actor.SetImmortal` is empty, only `CompositeActorBehavior` (enemies) implements it [VERIFIED; IN-GAME B5]. For a player, `DamageUnits{Damage 0, Buff path:name}` applies a buff with no damage (`DamageUnits.as`). |
 

@@ -245,7 +245,7 @@ describe('the campaign: starts and act zones', () => {
 
   it('puts an outdoor zone before each act: in and out by cave mouths, and back the way you came', () => {
     const { levels } = run({ start: 'road', actZones: true, startTier: 'adept' })
-    expect(targets(levels.get('town')).filter((t) => t.startsWith('act'))).toEqual(['act1_outside.lvl@zone_arrival'])
+    expect(targets(levels.get('town')).filter((t) => t.startsWith('act'))).toEqual(['act1_outside.lvl@zone_arrival', 'act2_outside.lvl@zone_arrival'])
     const zone = levels.get('act1_outside')!
     expect(zone.gameMode?.cls).toBe('WorldGameMode')
     expect(targets(zone).sort()).toEqual(['act1_floor1.lvl@random-instance', 'town.lvl@from_act'])
@@ -259,6 +259,9 @@ describe('the campaign: starts and act zones', () => {
     // the act is reached in its zone; a late joiner there catches up to the act's tier
     expect(zone.scripts.some((s) => s.cls === 'SetFlag' && s.params.some((p) => p.kind === 'string' && p.value === 'hw2cg_42_act1_reached'))).toBe(true)
     expect(zone.scripts.some((s) => s.label === 'tier catch-up')).toBe(true)
+    // act 1's way in finishes the town quest, once: in the zone, not again on the floor below
+    const finishesTown = (name: string) => levels.get(name)!.scripts.some((s) => s.cls === 'SetQuest' && s.label === 'finish hw2cg_42_mq_town')
+    expect(['act1_outside', 'act1_floor1', 'act2_outside'].map(finishesTown)).toEqual([true, false, false])
     // no biome twice in a row
     const plan = planCampaign({ ...DEFAULT_PARAMETERS, acts: 8, actZones: true }, 42)
     for (let i = 1; i < plan.acts.length; i++) expect(plan.acts[i].zone!.biome).not.toBe(plan.acts[i - 1].zone!.biome)

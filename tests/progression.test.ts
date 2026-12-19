@@ -114,6 +114,23 @@ describe('progression options', () => {
     expect(file(r.files, 'info.xml')).toContain('New characters start with level 15, expert, 5000 gold.')
   })
 
+  it('gives the party the Hookshot in every level, but only if it has none (flooded prison pieces need it)', () => {
+    const all = levels(gen().files)
+    expect(all).toHaveLength(2 + 4 + 2)
+    for (const { path, level } of all) {
+      const give = level.scripts.filter((s) => s.cls === 'GivePlayerItem')
+      expect(give.map((s) => str(s, 'Item')), path).toEqual(['hookpoint'])
+      const check = level.scripts.find((s) => s.cls === 'CheckPlayerItem')!
+      expect(str(check, 'Item')).toBe('hookpoint')
+      expect(check.params.find((p) => p.name === 'OnFalse')!.value).toEqual([give[0].id])
+      expect(check.params.some((p) => p.name === 'OnTrue')).toBe(false)
+      // on entering the level and on a created character; nothing gives it unchecked
+      const into = (id: number) => level.scripts.filter((s) => s.connections.some(([to]) => to === id))
+      expect(into(check.id).map((s) => num(s, 'Event')).sort((a, b) => a! - b!), path).toEqual([9, 10].sort((a, b) => a - b))
+      expect(into(give[0].id), path).toEqual([])
+    }
+  })
+
   it('a kit with only some options grants only those', () => {
     const inc = file(gen({ startGold: 750 }).files, 'tweak/quests/hw2cg_42.inc')
     const kit = inc.slice(inc.indexOf(`\tCreateQuest("${KIT}"`))

@@ -32,6 +32,7 @@ export const QUEST_ACTIVE = 1
 export const QUEST_FINISHED = 3
 /** `ToggleScripts.State` */
 export const TOGGLE_ENABLE = 1
+export const TOGGLE_DISABLE = 2
 /** `ShowFloatingText.FloatingType` used by the stock cave entrances */
 export const FLOAT_HINT = 10
 
@@ -154,6 +155,40 @@ export function addStartKit(lvl: Hw2Level, questId: string, at: Point, label = '
   lvl.link(created, reset)
   // a beat later, so the Inactive sync reaches every machine first
   lvl.link(reset, finish, 100)
+}
+
+/**
+ * Finish a quest when linked, with its rewards. Nothing happens to a quest that
+ * is already Finished: `Quest.SwitchState` returns when the state is the same.
+ */
+export function addFinishQuest(lvl: Hw2Level, questId: string, at: Point): Hw2Script {
+  return lvl.addScript('SetQuest', at.x, at.y, [P.str('QuestID', questId), P.int('State', QUEST_FINISHED), P.bool('ForceSet', true)], { label: `finish ${questId}` })
+}
+
+/** The stock Hookshot (`tweak/items/items_quest.sval`). Not `hookpoint_dummy`, which only sells. */
+export const HOOKSHOT_ITEM = 'hookpoint'
+
+/**
+ * Make sure the party has the Hookshot. Some of the game's random prison
+ * pieces are flooded and can only be crossed, or left, with it (hw2cg_72),
+ * and the game rolls them at run time, so no floor can promise not to have
+ * one. Quest items live in one inventory the whole party shares and saves
+ * (`PlayerInventory.m_questInventory`), so one copy serves everyone, late
+ * joiners too. Checked on entry and on a created character in every level,
+ * so saved characters and old saves get it as well, and nobody gets two.
+ * The game shows its own Hookshot tutorial when it is first received, but
+ * binds no key to it: the player uses or binds it from the skill wheel.
+ */
+export function addHookshot(lvl: Hw2Level, at: Point): void {
+  const give = lvl.addScript('GivePlayerItem', at.x + 64, at.y, [P.str('Item', HOOKSHOT_ITEM), P.bool('UserOnly', false)], { label: 'hookshot' })
+  const told = lvl.addScript('AnnounceText', at.x + 96, at.y, [P.str('Title', 'You have a Hookshot'), P.str('Text', 'Skill wheel > Skills. Aim at hooks to cross water.')])
+  // after the level's own announcement
+  lvl.link(give, told, 6000)
+  const ifNone = lvl.addScript('CheckPlayerItem', at.x + 32, at.y, [P.str('Item', HOOKSHOT_ITEM), P.bool('UserOnly', false), P.ids('OnFalse', [give.id])], { label: 'hookshot: missing?' })
+  const entered = lvl.addScript('GameEventTrigger', at.x, at.y, [P.int('Event', EVENT_LEVEL_ENTERED)], { label: 'hookshot' })
+  const created = lvl.addScript('GameEventTrigger', at.x, at.y + 16, [P.int('Event', EVENT_CREATED_CHARACTER)], { label: 'hookshot' })
+  lvl.link(entered, ifNone, 250)
+  lvl.link(created, ifNone)
 }
 
 /**

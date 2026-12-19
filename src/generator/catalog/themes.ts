@@ -90,12 +90,18 @@ export function sizeForPosition(pos: number, count: number, available: RoomSize[
 }
 
 /**
- * Races per tier, from the scanned schemes (a race's tier is the lowest tier
+ * Races on the `player` team: allies, who never fight the party (hw2cg_70's
+ * act 2 was full of friendly knights). A test checks every other race's team.
+ */
+export const ALLIED_RACES: readonly string[] = ['kingdom']
+
+/**
+ * Enemy races per tier, from the scanned schemes (a race's tier is the lowest tier
  * among its units). Every race has `few/several/pack/lots` schemes, which is
  * what the random rooms' `EnemyPlacement` nodes ask for.
  */
 export function racesForTier(tier: Tier): string[] {
   return Object.keys(HW2_ENEMY_RACES)
-    .filter((r) => HW2_ENEMY_RACES[r].tier === tier && HW2_ENEMY_RACES[r].types.includes('few'))
+    .filter((r) => HW2_ENEMY_RACES[r].tier === tier && HW2_ENEMY_RACES[r].types.includes('few') && !ALLIED_RACES.includes(r))
     .sort()
 }

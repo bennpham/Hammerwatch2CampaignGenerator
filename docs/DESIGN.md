@@ -47,13 +47,13 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
   - 2–4 dungeon floors;
   - an **act boss**.
 
-  Its first arrival sets `<id>_act<N>_reached` (a Run flag), which upgrades the town shops. Waystone checkpoints unlock by floor, not by act (see [Checkpoint spacing](#checkpoint-spacing)). Killing the boss finishes the act's main quest and opens the way to the next act.
+  Its first arrival sets `<id>_act<N>_reached` (a Run flag), which upgrades the town shops. Killing the boss finishes the act's main quest and sets `<id>_act<N>_cleared`, which opens the next act from town: the town's hole leads there from then on, and the waystone lists it (see [Checkpoint spacing](#checkpoint-spacing)).
 - **Boss arenas:**
   - the boss spawns by script when players step in;
   - the arena is entered with `ResetLevel`;
   - there is no respawn point inside, so a wipe means back to town and a fresh fight. This works around the engine's lost-boss-bar-on-reload bug (E2).
 - **Final descent:** the last act's floors lead to the final boss arena.
-- **Victory:** the final boss dies → "Victory" announcement → the end popup (Continue / Exit game) → E4. Continue leaves players in a reward room with a portal home.
+- **Victory:** the final boss dies → "Victory" announcement → our own victory popup (one Continue button), and only then the hole home, so nobody leaves without seeing it (Z15). Back in town the giver congratulates the party.
 
 ### Hub model (a generator option)
 
@@ -61,7 +61,7 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 |---|---|---|
 | Inspired by | HW1AE Shaftlocke (town elevators per act) and Sun Temple (desert hub) | Path of Exile acts |
 | Towns | One | One small town at the start of each act |
-| Shortcut | One **waystone** in town: a travel agency whose destinations are the checkpoint floors, each gated by its own Run flag (→ G6, G7). Fallback: a bounded portal plaza, laid out up front. | The act town *is* the shortcut. Each act town has a waystone back to earlier towns and to its act's checkpoint floors. |
+| Shortcut | One **waystone** in town: a travel agency whose destinations are the acts opened so far and the checkpoint floors, each gated by its own Run flag (→ G6, G7). Fallback: a bounded portal plaza, laid out up front. | The act town *is* the shortcut. Each act town has a waystone back to earlier towns and to its act's checkpoint floors. |
 | Death | Respawn in the single town (Town respawn point) → waystone → **last checkpoint**, then fight down to the front | Respawn in the latest act town (it replaced the Town point) → its checkpoints |
 | Shops | Stock tier rises with the acts reached | Each town stocks its act's tier |
 
@@ -72,6 +72,7 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 floors before you reach the next portal. A waystone on every floor or every act start makes it too easy to rush from checkpoint to checkpoint.
 
 - **A checkpoint every N floors**, counted along the whole descent rather than restarting each act. The option is `checkpointEvery`, default **3** (range 1–6; 1 = every floor). An act's first floor is not automatically a checkpoint.
+- **Every opened act is listed too (2026-12-19, changed after hw2cg_71).** With checkpoints alone, a campaign of 3 floors or fewer had an empty waystone, and since the town's hole always led to act 1, a trip to town meant playing the finished acts again, bosses included. So act 1 is listed once entered, each later act once the boss before it is dead, and the town's hole leads to the furthest of them. Floors **inside** an act keep the spacing above, so dying halfway still costs something.
 - **Checkpoint floor:** its first arrival sets `<id>_cp<K>_reached` (Run), which lists it at the waystone. Its arrival announcement says "Waystone checkpoint reached".
 - **Boss arenas are never checkpoints.** The checkpoint before a boss is the last one at or above the arena, so a wipe can cost a floor or two as well as the fight. An option can set "always a checkpoint on the floor before a boss" for players who want a gentler game.
 - **Fresh floors (decided 2026-11-26, built in M2):** a cleared HW2 floor stays cleared in the save, so walking back down through it would cost nothing. So floors are **entered fresh**, which brings back their enemies and loot and gives a small, natural way to farm:

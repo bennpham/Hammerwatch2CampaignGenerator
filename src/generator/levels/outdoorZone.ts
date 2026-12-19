@@ -13,7 +13,7 @@ import { ValueNoise } from '../outdoor/noise'
 import { carveTrails } from '../outdoor/paths'
 import { pick, scatterProps } from '../outdoor/scatter'
 import type { ExitTarget } from './caveFloor'
-import { FLAG_RUN, addFirstQuestStart, addGuidance, addLight, px } from './common'
+import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, px } from './common'
 
 /**
  * A compact outdoor zone (outdoor-levels.md, Our build): raised land rimmed
@@ -53,6 +53,8 @@ export interface OutdoorZoneSpec {
   exitStartId?: string
   /** Run flags set on every entry */
   setFlags?: readonly string[]
+  /** quests finished on entry if they aren't yet: the town quest on act 1's way in, for a party that walked past the giver */
+  finishQuests?: readonly string[]
   /** the first main quest, started here (a campaign's start level) */
   firstQuest?: string
   /** a beached rowboat and flotsam by a `beach` arrival (the shipwreck start) */
@@ -316,6 +318,10 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   let flagY = at.y + 48
   for (const flag of spec.setFlags ?? []) {
     lvl.link(entered, lvl.addScript('SetFlag', at.x - 128, flagY, [P.str('Flag', flag), P.int('State', FLAG_RUN)], { label: flag }))
+    flagY += 48
+  }
+  for (const quest of spec.finishQuests ?? []) {
+    lvl.link(entered, addFinishQuest(lvl, quest, { x: at.x - 128, y: flagY }))
     flagY += 48
   }
   if (spec.firstQuest !== undefined) addFirstQuestStart(lvl, spec.firstQuest, { x: at.x - 224, y: at.y + 96 })

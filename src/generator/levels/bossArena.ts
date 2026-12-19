@@ -22,8 +22,9 @@ const LEVEL_50_XP = 2401000
  *
  * When the boss dies (E3): a victory announcement, the act's boss quest
  * finished, a Run flag, and holes that open: home to town, and on an act
- * boss, onward into the next act. On the final boss, the end popup with
- * Continue / Exit game (E4). Pure, no RNG.
+ * boss, onward into the next act. On the final boss, the victory popup
+ * (hw2/victoryPopup.ts) comes first and the hole home after it, so nobody
+ * can leave before seeing it. Pure, no RNG.
  */
 
 export const FROM_ACT_FLOOR = 'from_floor'
@@ -38,8 +39,8 @@ export interface BossArenaSpec {
   home: ExitTarget
   /** an act boss: the hole into the next act, entered fresh (going down) */
   onward?: ExitTarget & { resetLevel: boolean }
-  /** the campaign's last boss: open the end popup */
-  final: boolean
+  /** the campaign's last boss: the scenario's victory popup GUI to open; none on an act boss */
+  victoryPopup?: string
   announce: { title: string; text: string }
   fight: { title: string; text: string }
   victory: { title: string; text: string }
@@ -65,8 +66,10 @@ const ONWARD_AT = { x: px(W / 2 + 4), y: px(24) }
 const ARRIVE_AT = { x: px(W / 2), y: px(H - 5) }
 /** the party crosses this line to start the fight */
 const FIGHT_LINE_Y = px(H - 14)
-const END_POPUP_DELAY_MS = 4000
+const VICTORY_POPUP_DELAY_MS = 1500
 const HOLES_DELAY_MS = 1500
+/** after the final boss: later than the popup, which freezes the controls until it is closed */
+const FINAL_HOLE_DELAY_MS = 3000
 
 const LEGION_DELAY_MS = 1500
 const LEGION_WAVE_GAP_MS = 2500
@@ -315,6 +318,7 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
   lvl.link(won, flag)
 
   // the holes: spawned and enabled only once the boss is dead
+  const holesDelay = spec.victoryPopup === undefined ? HOLES_DELAY_MS : FINAL_HOLE_DELAY_MS
   const openHole = (at: { x: number; y: number }, target: ExitTarget, resetLevel: boolean, label: string): Hw2Script => {
     const sensor = lvl.addCircleSensor(at.x, at.y, 20)
     const params = [P.ids('Areas', [sensor.id]), P.str('Level', target.level), P.str('StartID', target.startId), P.float('TimeTravelHours', 0)]
@@ -323,9 +327,9 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     const hole = lvl.addScript('SpawnUnit', at.x, at.y, [P.str('UnitType', 'doodads/generic/exit_hole.unit'), P.str('SceneName', 'hole_rope')], { label })
     const enable = lvl.addScript('ToggleScripts', at.x + 96, at.y + 48, [P.int('State', TOGGLE_ENABLE), P.ids('Scripts', [exit.id])])
     const hint = lvl.addScript('ShowFloatingText', at.x, at.y - 24, [P.str('Text', label), P.int('FloatingType', 10)])
-    lvl.link(won, hole, HOLES_DELAY_MS)
-    lvl.link(won, enable, HOLES_DELAY_MS)
-    lvl.link(won, hint, HOLES_DELAY_MS + 500)
+    lvl.link(won, hole, holesDelay)
+    lvl.link(won, enable, holesDelay)
+    lvl.link(won, hint, holesDelay + 500)
     return exit
   }
   const homeAt = spec.onward === undefined ? { x: px(W / 2), y: HOME_AT.y } : HOME_AT
@@ -335,12 +339,11 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
   const mark = lvl.addScript('WaypointAdd', markAt.x, markAt.y, [P.str('Sprite', WAYPOINT_FORWARD), P.bool('ShowDistance', true)], {
     label: 'way on'
   })
-  lvl.link(won, mark, HOLES_DELAY_MS)
-  if (spec.final) {
-    const popup = lvl.addScript('OpenPopupWindow', BOSS_AT.x + 192, BOSS_AT.y, [P.str('Filename', 'gui/slideshow/popup_end.gui'), P.str('Class', 'EndPopupWindow')], {
-      label: 'end popup'
-    })
-    lvl.link(won, popup, END_POPUP_DELAY_MS)
+  lvl.link(won, mark, holesDelay)
+  if (spec.victoryPopup !== undefined) {
+    // no Class: the plain PopupWindow, whose `close` works without a parent window (EndPopupWindow's doesn't)
+    const popup = lvl.addScript('OpenPopupWindow', BOSS_AT.x + 192, BOSS_AT.y, [P.str('Filename', spec.victoryPopup)], { label: 'victory popup' })
+    lvl.link(won, popup, VICTORY_POPUP_DELAY_MS)
   }
 
   if (spec.testKit !== undefined) {

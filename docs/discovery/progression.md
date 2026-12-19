@@ -164,3 +164,11 @@ What the generator emits for start level, tier and gold. It is granted **once pe
 - A `Modules::Module` subclass is auto-instantiated by reflection (`A/scripts/Modules/Module.as`).
 
 Both need scenario script loading, which is the same question as **P5**. Keep these in reserve.
+
+## The Hookshot (checked 2026-12-19)
+
+- **What needs it:** `doodads/generic/hookpoint.unit`. In the random-cave pieces our themes use, only prison has it: `theme_prison/{lane_h_256_3a, x_512_1c, x_512_1d, x_512_1f, x_512_2e}.pfb`. The game rolls pieces at run time (`PrefabPicker`), so the generator can't tell whether a prison floor will have one. **IN-GAME (hw2cg_72):** without the item, a player got into the water of one of these rooms and couldn't get out. [VERIFIED files]
+- **The item:** `hookpoint` in `tweak/items/items_quest.sval` (skill `hook_shot`). `hookpoint_dummy` is only for selling. In the official campaign it comes from the Thieves' Tower.
+- **Shared:** it is a quest item, and quest items live in one inventory for the whole party, saved with the game (`HW2GameMode.m_questInventory`). [VERIFIED by code]
+- **Giving it:** `CheckPlayerItem{Item, UserOnly f, OnFalse}` → `GivePlayerItem{Item, UserOnly f}`. ASSUMED in play: row Z16.
+- **No default key:** the player uses it, or binds it, from the skill wheel (`RadialMenu.as`).

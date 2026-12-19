@@ -9,6 +9,8 @@ import {
   ICON_SHOP,
   QUEST_INACTIVE,
   RESPAWN_TOWN,
+  TOGGLE_DISABLE,
+  TOGGLE_ENABLE,
   WAYPOINT_NPC,
   addGuidance,
   addLight,
@@ -28,8 +30,10 @@ import {
  *   something for the party (G8);
  * - a well (`PotionRefill`), one shop stall (`ShopArea` on a stock shop) with
  *   a shopkeeper NPC behind it whose dialog opens the same shop;
- * - a waystone (`AllPlayersTravel`) whose destinations unlock per act (G6, G7);
- * - the act entrance (`exit_hole`), the way forward.
+ * - a waystone (`AllPlayersTravel`) whose destinations unlock per act and per
+ *   checkpoint (G6, G7);
+ * - the act entrance (`exit_hole`), the way forward: into the furthest act
+ *   that is open, so nobody walks back through an act they've finished.
  *
  * The layout is fixed: it never grows with the number of acts or floors
  * (CLAUDE.md invariant 10). Pure, no RNG.
@@ -53,7 +57,8 @@ export interface TownSpec {
    */
   shop: { title: string; description: string; keeper: string; tiers: Array<{ shopId: string; flag: string | null }> }
   waystoneAgency: string
-  entrance: ExitTarget & { label: string; resetLevel: boolean }
+  /** where the hole leads, act 1 first; `flag` is the Run flag that opens a later act (null for act 1) */
+  entrances: ReadonlyArray<ExitTarget & { label: string; resetLevel: boolean; flag: string | null }>
 }
 
 const W = 48
@@ -162,7 +167,7 @@ export function buildTown(spec: TownSpec): Hw2Level {
   const refill = lvl.addScript('PotionRefill', well.x + 64, well.y + 20, [P.int('State', 1), P.target('#PlayerTarget', wellUse.id, 'User')])
   lvl.link(wellUse, refill)
 
-  // --- the waystone: one object, one destination per checkpoint (unlocked by flags) ----
+  // --- the waystone: one object, its destinations unlocked by flags ----------------
   const stone = at('waystone')
   lvl.addUnit(OBELISK, stone.x, stone.y, { start: { kind: 'string', value: 'on' } })
   addLight(lvl, stone.x, stone.y, COOL)
@@ -175,23 +180,46 @@ export function buildTown(spec: TownSpec): Hw2Level {
   lvl.addUnit(HOLE, entrance.x, entrance.y, { start: { kind: 'string', value: 'hole_rope' } })
   addLight(lvl, entrance.x, entrance.y - 8, WARM)
   const holeSensor = lvl.addCircleSensor(entrance.x, entrance.y, 20)
-  lvl.addScript(
-    'AllPlayersLevelExit',
-    entrance.x + 48,
-    entrance.y + 48,
-    [
-      P.ids('Areas', [holeSensor.id]),
-      P.str('Level', spec.entrance.level),
-      P.str('StartID', spec.entrance.startId),
-      P.float('TimeTravelHours', 0),
-      ...(spec.entrance.resetLevel ? [P.bool('ResetLevel', true)] : [])
-    ],
-    { label: spec.entrance.label }
-  )
   const near = lvl.addCircleSensor(entrance.x, entrance.y, 56)
   const approach: Hw2Script = lvl.addScript('AreaTrigger', entrance.x + 96, entrance.y, [P.ids('Areas', [near.id])])
-  const hint = lvl.addScript('ShowFloatingText', entrance.x, entrance.y - 24, [P.str('Text', spec.entrance.label), P.int('FloatingType', FLOAT_HINT)])
-  lvl.link(approach, hint)
+  // One exit and one hint per act on the same hole; only one act's pair is enabled, act 1's to begin
+  // with (Player.GetTopUsable skips a disabled exit). A row of scripts per act, east of the hole.
+  const ways = spec.entrances.map((e, i) => {
+    const y = entrance.y + 48 * (i + 1)
+    const enabled = i === 0
+    const exit = lvl.addScript(
+      'AllPlayersLevelExit',
+      entrance.x + 48,
+      y,
+      [
+        P.ids('Areas', [holeSensor.id]),
+        P.str('Level', e.level),
+        P.str('StartID', e.startId),
+        P.float('TimeTravelHours', 0),
+        ...(e.resetLevel ? [P.bool('ResetLevel', true)] : [])
+      ],
+      { enabled, label: e.label }
+    )
+    const hint = lvl.addScript('ShowFloatingText', entrance.x, entrance.y - 24, [P.str('Text', e.label), P.int('FloatingType', FLOAT_HINT)], { enabled })
+    lvl.link(approach, hint)
+    return { flag: e.flag, y, ids: [exit.id, hint.id] }
+  })
+  // on every entry, the furthest open act takes the hole over: each check falls back (OnFalse) to the act before it
+  let furthest: Hw2Script | null = null
+  ways.forEach((way, i) => {
+    if (way.flag === null) return
+    const others = ways.filter((_, j) => j !== i).flatMap((w) => w.ids)
+    const on = lvl.addScript('ToggleScripts', entrance.x + 128, way.y, [P.int('State', TOGGLE_ENABLE), P.ids('Scripts', way.ids)])
+    const off = lvl.addScript('ToggleScripts', entrance.x + 160, way.y, [P.int('State', TOGGLE_DISABLE), P.ids('Scripts', others)])
+    furthest = lvl.addScript(
+      'CheckFlag',
+      entrance.x + 96,
+      way.y,
+      [P.str('Flag', way.flag), P.ids('OnTrue', [on.id, off.id]), ...(furthest !== null ? [P.ids('OnFalse', [(furthest as Hw2Script).id])] : [])],
+      { label: `hole: act ${i + 1}` }
+    )
+  })
+  if (furthest !== null) lvl.link(entered, furthest)
 
   // a lamp on each side of the arrival road
   for (const dx of [-3, 3]) addLight(lvl, at('fromStart').x + px(dx), at('fromStart').y, WARM, 160)

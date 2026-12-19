@@ -60,8 +60,10 @@ Source: `A/scripts/WorldScript/Waypoints/WaypointAdd.as`.
 - Travel restores players and advances the clock by `time`.
 
 **Generator use, hub model A (one hub + shortcuts):**
-- One waystone in town = one `AllPlayersTravel` whose agency lists every act entrance.
-- Each entrance is gated by a Run flag `<id>_act<N>_reached`, set when the act is first reached.
+- One waystone in town = one `AllPlayersTravel` whose agency lists every open act's entrance and every checkpoint floor reached.
+- Act 1's entrance is gated by `<id>_act1_reached`, a later act's by `<id>_act<N-1>_cleared`, set when the boss before it dies.
+- **An empty agency shows the same notice as a locked one** (`.announce.travel.empty`), so a destination list must never be empty.
+- The town's hole holds one `AllPlayersLevelExit` per act on a shared sensor, and only one is enabled: `Player.GetTopUsable` skips a usable whose `CanUse` is false [VERIFIED by code].
 - **The town never grows:** one object, N destinations.
 
 **IN-GAME 2026-11-26** (G6, G7):
@@ -85,5 +87,5 @@ The waystone design for hub model A is confirmed.
 2. **Every level reveals its minimap** on entry, because our levels are small.
 3. **Every level adds an arrow** to the way forward.
 4. **The main quest is always active and tracked.** The objective text names the next place, e.g. "Descend to the Ember Caverns (Act 2)".
-5. **Checkpoints are spaced out:** a waystone destination every N floors (default 3) in model A, or the act town plus its checkpoints in model B. See DESIGN.md, Checkpoint spacing.
+5. **Checkpoints are spaced out:** a waystone destination per open act and every N floors (default 3) in model A, or the act town plus its checkpoints in model B. See DESIGN.md, Checkpoint spacing.
 6. **There is one way forward per level.** Optional side areas are clearly marked as optional (floating text "Side cave (optional)").

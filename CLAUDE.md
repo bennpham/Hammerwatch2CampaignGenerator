@@ -26,7 +26,7 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 ## Pillars (see [docs/DESIGN.md](docs/DESIGN.md))
 
 - Always tell the player where to go: tracked main quest, arrows, announcements, revealed minimap.
-- No backtracking, but no checkpoint rushing: waystone checkpoints every few floors, floors re-fill when entered going down, and death returns you to town.
+- No backtracking, but no checkpoint rushing: waystone checkpoints every few floors, a finished act is never in the way again, floors re-fill when entered going down, and death returns you to town.
 - Nothing is gated by time of day.
 - Dense, compact levels of our own, not the official overworld maps.
 - Progression options: XP rate, start level/tier/gold, up to "start maxed".

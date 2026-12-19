@@ -60,6 +60,12 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 - [x] **Brighter boss arenas** (play note, 2026-12-14): they are dark and hard to see. **Built 2026-12-15, awaiting play: row Z9.** A grid of 30 lights of 320 px, as the stock arenas light theirs.
 - **Nicer towns** (user idea, 2026-12-14): sometimes port a stock town (e.g. Haart's Landing, Scalem, Aventurine) instead of our generated square. Needs discovery: which towns are self-contained, how to retarget their exits, NPCs and quests, and the user's own install as the source (invariant 8: never copy game files into the repo).
+- [x] **The victory screen and the way back from town** (hw2cg_70 and 71, 2026-12-19). **Built 2026-12-19, played: rows Z13–Z15.**
+  - The stock popup's buttons throw `Null pointer access` when a script opens it, and the hole home opened before it did. Now a popup of our own, with the hole after it.
+  - The waystone lists every open act as well as the checkpoints, and the town's hole leads to the furthest one. A boss's death opens the next act.
+- [x] **The Hookshot for everyone** (hw2cg_72, 2026-12-19): 5 of the game's random prison pieces are flooded or split and need it to cross, and it was never handed out. **Built 2026-12-19, played: row Z16.**
+- **Prison lever gates** (hw2cg_81, 2026-12-19): a cell block can leave the party facing only shut gates, with levers that must be shot through the bars (row Z17). Either open the gates on arrival, once it's clear what else listens to the levers' `on` event, or tell the player that levers can be shot.
+- **A total-war campaign** (user idea, later, 2026-12-19): the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
 - **Random NPC dialogue** (user idea, 2026-12-15): town NPCs say a random line from a pool, picked per seed.
 
 - Side quests (kill, collect, find) with a density option.

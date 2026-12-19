@@ -3,7 +3,7 @@ import type { Hw2Script } from '../hw2/model'
 import { RANDOM_CAVE_EXIT_SETUP, secondExitSpots } from '../catalog/randomCave'
 import type { RoomSize, SecondExit } from '../catalog/randomCave'
 import type { FloorTheme, Tier } from '../catalog/themes'
-import { FLAG_RUN, addFirstQuestStart, addGuidance } from './common'
+import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance } from './common'
 import type { Guidance } from './common'
 
 /**
@@ -52,6 +52,8 @@ export interface CaveFloorSpec {
   start?: { firstQuest: string }
   /** Run flags set on every entry (act reached) */
   setFlags: string[]
+  /** quests finished on entry if they aren't yet: the town quest on act 1's way in, for a party that walked past the giver */
+  finishQuests?: readonly string[]
   announce: { title: string; text: string }
 }
 
@@ -157,6 +159,10 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
   for (const flag of spec.setFlags) {
     const set = lvl.addScript('SetFlag', -272, y, [P.str('Flag', flag), P.int('State', FLAG_RUN)], { label: flag })
     lvl.link(entered, set)
+    y += 48
+  }
+  for (const quest of spec.finishQuests ?? []) {
+    lvl.link(entered, addFinishQuest(lvl, quest, { x: -272, y }))
     y += 48
   }
 

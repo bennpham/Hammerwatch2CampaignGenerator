@@ -172,6 +172,21 @@ function checkLevel(file: LevelFile, own: ReadonlySet<string>, langKeys: Readonl
   }
 }
 
+/**
+ * Quests named by a reward, start effect or prompt effect before they are
+ * created. The game resolves them while the quest file loads, so a later one
+ * is null, and applying the effect is a null pointer access (Z11).
+ */
+export function questOrderProblems(inc: string): string[] {
+  const created = new Set<string>()
+  const out: string[] = []
+  for (const m of inc.matchAll(/^\s*(CreateQuest|AddRewardQuest|AddEffectGiveQuest|Add(?:Reward|Start|Effect)ChangeQuestState)\("([^"]+)"/gm)) {
+    if (m[1] === 'CreateQuest') created.add(m[2])
+    else if (!created.has(m[2])) out.push(`${m[1]} names quest "${m[2]}" before it is created`)
+  }
+  return out
+}
+
 export function checkScenario(files: LevelFile[], extras: ScenarioExtras = {}): string[] {
   const problems: string[] = []
   const own = new Set<string>([...(extras.ownFiles ?? []), ...files.map((f) => f.path)])

@@ -1,4 +1,4 @@
-import { actEntrance, allFloors, firstActTierOf, floorLinks, onwardFrom, planCampaign, TOWN_SHOP } from './campaign'
+import { actEntrance, firstActTierOf, floorLinks, onwardFrom, openedFlag, planCampaign, TOWN_SHOP } from './campaign'
 import type { ActPlan, CampaignPlan } from './campaign'
 import { START_FROM_ABOVE, START_FROM_BELOW } from './catalog/randomCave'
 import { Rand } from './core/rand'
@@ -7,7 +7,7 @@ import { buildOutdoorZone, ZONE_FROM_ABOVE, ZONE_FROM_BELOW } from './levels/out
 import type { OutdoorZoneSpec } from './levels/outdoorZone'
 import { BIOMES } from './outdoor/biomes'
 import { shopRef } from './catalog/assets'
-import { checkScenario } from './check'
+import { checkScenario, questOrderProblems } from './check'
 import type { LevelFile } from './check'
 import { validateParameters } from './config/parameters'
 import type { CampaignParameters } from './config/parameters'
@@ -19,8 +19,9 @@ import { renderInfoXml } from './hw2/scenario'
 import { LangTable, QuestScript, questConditional, renderNpcUnit, renderQuestMas, renderTravelSval } from './hw2/textFiles'
 import type { TravelAgency } from './hw2/textFiles'
 import { buildBossArena } from './levels/bossArena'
+import { renderVictoryPopup } from './hw2/victoryPopup'
 import { buildCaveFloor } from './levels/caveFloor'
-import { addStartKit } from './levels/common'
+import { addHookshot, addStartKit } from './levels/common'
 import { buildStartZone } from './levels/startZone'
 import { buildTown, FROM_ACT, FROM_START, TOWN_RETURN_START } from './levels/town'
 import { floorTheme } from './catalog/themes'
@@ -85,7 +86,11 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
     travel: out.travel.map((a) => ({ id: a.id, destinations: a.destinations.map((d) => ({ level: d.level, spawnId: d.spawnId })) })),
     startLevels: [plan.paths.start]
   })
-  problems.push(...missingLangRefs(out.files, out.lang.keys(), plan.id))
+  // the keys the shipped file defines, not the table's: a key added after the file was rendered is missing in the game
+  const langFile = out.files.find((f) => f.path.endsWith('.lang'))!.content
+  const shipped = [...langFile.matchAll(/<string name="([^"]+)">/g)].map((m) => m[1])
+  problems.push(...missingLangRefs(out.files, shipped, plan.id))
+  for (const f of out.files) if (f.path.endsWith('.inc')) problems.push(...questOrderProblems(f.content).map((p) => `${f.path}: ${p}`))
   if (problems.length > 0) return { ok: false, errors: problems.map((p) => `internal: ${p}`) }
 
   const xpPatch = xpScalePatch(params.xpMultiplier)
@@ -174,8 +179,12 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('SetFinishedText', k('giver.act1.complete', `You found the way into ${first.name}.`))
   q.call('SetAfterText', k('giver.act1.after', `${capitalize(last.boss.called)} waits at the very bottom.`)).blank()
   q.call('AddTimedPrompt', '')
+  q.call('AddConditional', `<s>flag</s><s>is</s><s>${plan.flags.victory}</s>`)
   q.call('SetIcon', 'talk')
-  q.call('SetText', k('giver.talk', 'Go on. The waystone takes you back to the checkpoints you have reached.')).blank()
+  q.call('SetText', k('giver.victory', `You did it! ${capitalize(last.boss.called)} is dead and ${townName} is safe. The waystone is yours if you want another fight.`))
+  q.call('AddTimedPrompt', '')
+  q.call('SetIcon', 'talk')
+  q.call('SetText', k('giver.talk', 'Go on. The hole leads to the furthest act you have opened, and the waystone to any act or checkpoint you have reached.')).blank()
 
   // --- the shopkeeper: the stall's stock, highest act reached first (G1: first showable prompt) ----
   q.comment(`${TOWN_SHOP.keeperName}: stands behind the stall and opens its shop; better stock as acts are reached.`)
@@ -190,24 +199,12 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.blank()
 
   // --- main quests -----------------------------------------------------------------------
-  q.comment('1. Find the town: started on a new game, solved on entering the town, handed in to the giver.')
-  q.call('CreateQuest', plan.quests.town, k('quest.town.name', `Find ${townName}`), k('quest.town.detail', `Follow the road into ${townName} and talk to ${giverName}.`))
-  q.call('SetObjectiveDescription', k('quest.town.objective', `Reach ${townName}, then talk to ${giverName}`))
-  q.call('AddMissionFlag', plan.flags.townReached, k('quest.town.mission', `Reach ${townName}`))
-  // the XP multiplier's Player.as patch reaches kill XP only (progression.md), so quest XP is scaled here
-  q.call('AddRewardExperience', scaledQuestXp(500, params.xpMultiplier))
-  // tier-ups: GiveTier only raises, and a finished quest rewards every machine's own character
-  if (params.tierUps && acts[0].tier !== 'apprentice') q.call('AddRewardTierUpgrade', acts[0].tier)
-  q.blank()
-  for (const a of acts) {
+  // Last quest first: `AddRewardQuest` looks its quest up while the file loads, so that quest must
+  // already be created (`tweak/quests/world.mas`). Otherwise finishing the giving quest crashes the
+  // game's script halfway, and it can be accepted and paid again (Z11; `questOrderProblems` checks it).
+  for (const a of [...acts].reverse()) {
     const n = a.number
     q.comment(`Act ${n}: reached (no hand-in, no walk back), then its boss; each reward starts the next quest.`)
-    q.call('CreateQuest', a.quests.reach, k(`quest.act${n}.name`, actLabel(a)), k(`quest.act${n}.detail`, `Descend into ${a.name}.`))
-    q.call('SetObjectiveDescription', k(`quest.act${n}.objective`, `Descend into ${a.name}`))
-    q.call('AddMissionFlag', a.reachedFlag, k(`quest.act${n}.mission`, `Reach ${a.name}`))
-    q.call('SetTurnIn', false)
-    q.call('AddRewardExperience', scaledQuestXp(1000 * n, params.xpMultiplier))
-    q.call('AddRewardQuest', a.quests.boss)
     q.call(
       'CreateQuest',
       a.quests.boss,
@@ -221,8 +218,24 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     const next = acts[n]
     if (params.tierUps && next !== undefined && next.tier !== a.tier) q.call('AddRewardTierUpgrade', next.tier)
     if (next !== undefined) q.call('AddRewardQuest', next.quests.reach)
+    q.call('CreateQuest', a.quests.reach, k(`quest.act${n}.name`, actLabel(a)), k(`quest.act${n}.detail`, `Descend into ${a.name}.`))
+    q.call('SetObjectiveDescription', k(`quest.act${n}.objective`, `Descend into ${a.name}`))
+    q.call('AddMissionFlag', a.reachedFlag, k(`quest.act${n}.mission`, `Reach ${a.name}`))
+    q.call('SetTurnIn', false)
+    q.call('AddRewardExperience', scaledQuestXp(1000 * n, params.xpMultiplier))
+    q.call('AddRewardQuest', a.quests.boss)
     q.blank()
   }
+  q.comment('1. Find the town: started on a new game, solved on entering the town, handed in to the giver.')
+  q.call('CreateQuest', plan.quests.town, k('quest.town.name', `Find ${townName}`), k('quest.town.detail', `Follow the road into ${townName} and talk to ${giverName}.`))
+  q.call('SetObjectiveDescription', k('quest.town.objective', `Reach ${townName}, then talk to ${giverName}`))
+  q.call('AddMissionFlag', plan.flags.townReached, k('quest.town.mission', `Reach ${townName}`))
+  // the XP multiplier's Player.as patch reaches kill XP only (progression.md), so quest XP is scaled here
+  q.call('AddRewardExperience', scaledQuestXp(500, params.xpMultiplier))
+  // tier-ups: GiveTier only raises, and a finished quest rewards every machine's own character
+  if (params.tierUps && acts[0].tier !== 'apprentice') q.call('AddRewardTierUpgrade', acts[0].tier)
+  q.call('AddRewardQuest', first.quests.reach)
+  q.blank()
 
   // --- tier catch-up: a character created inside an act (a late joiner) gets the act's tier ---
   for (const a of tierCatchUps(params, acts)) {
@@ -252,28 +265,36 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     q.blank()
   }
 
-  // --- the waystone: one destination per checkpoint ----------------------------------------
+  // --- the waystone: every act opened so far, then the act's checkpoint floors ---------------
   const travel: TravelAgency[] = [
     {
       id: plan.waystone,
       title: k('travel.title', `${townName} Waystone`),
-      destinations: allFloors(plan)
-        .filter((f) => f.checkpoint !== null)
-        .map((f) => ({
-          name: k(`travel.cp${f.depth}`, `${actLabel(acts[f.act - 1])}, depth ${f.index}`),
-          level: f.path,
-          spawnId: START_FROM_ABOVE,
-          price: 0,
-          time: 0,
-          flag: f.checkpoint!,
-          resetLevel: plan.freshFloors
-        }))
+      destinations: acts.flatMap((a) => {
+        const way = actEntrance(plan, a)
+        return [
+          { name: k(`travel.act${a.number}`, actLabel(a)), level: way.level, spawnId: way.startId, price: 0, time: 0, flag: openedFlag(plan, a), resetLevel: way.resetLevel },
+          // a checkpoint on the act's own entrance is already listed
+          ...a.floors
+            .filter((f) => f.checkpoint !== null && f.path !== way.level)
+            .map((f) => ({
+              name: k(`travel.cp${f.depth}`, `${actLabel(a)}, depth ${f.index}`),
+              level: f.path,
+              spawnId: START_FROM_ABOVE,
+              price: 0,
+              time: 0,
+              flag: f.checkpoint!,
+              resetLevel: plan.freshFloors
+            }))
+        ]
+      })
     }
   ]
 
   // --- levels ------------------------------------------------------------------------------
   const giverUnit = `actors/npcs/${id}_giver.unit`
   const keeperUnit = `actors/npcs/${id}_keeper.unit`
+  const victoryGui = `gui/${id}_victory.gui`
   const levels: LevelFile[] = []
   // outdoor zones draw from their own seeded stream, in level order (campaign.ts, zoneSeed)
   const zoneRand = new Rand(plan.zoneSeed)
@@ -295,7 +316,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       questGiver: { unit: giverUnit, label: giverName, markWhileInactive: first.quests.reach },
       shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnit, tiers: shopTiers.map((t) => ({ shopId: t.shopId, flag: t.flag })) },
       waystoneAgency: plan.waystone,
-      entrance: { ...actEntrance(plan, first), label: actLabel(first) }
+      entrances: acts.map((a) => ({ ...actEntrance(plan, a), label: actLabel(a), flag: a.number === 1 ? null : openedFlag(plan, a) }))
     })
   })
   for (const a of acts) {
@@ -311,6 +332,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           arrivalStartId: ZONE_FROM_ABOVE,
           exitStartId: ZONE_FROM_BELOW,
           setFlags: [a.reachedFlag],
+          finishQuests: a.number === 1 ? [plan.quests.town] : [],
           title: a.name,
           text: `Find the cave mouth into ${a.name}.`,
           race: a.race,
@@ -337,6 +359,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           up: links.up,
           down: links.down,
           setFlags: flags,
+          // act 1's way in, when it has no zone
+          finishQuests: a.number === 1 && i === 0 && a.zone === null ? [plan.quests.town] : [],
           announce: { title: a.name, text: f.checkpoint !== null ? `${where} Checkpoint!` : lastOfAct ? `${where} The lair is below.` : where }
         })
       })
@@ -350,10 +374,10 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         theme: a.theme,
         boss: a.boss,
         quest: a.quests.boss,
-        victoryFlag: final ? plan.flags.victory : `${id}_act${a.number}_cleared`,
+        victoryFlag: a.clearedFlag,
         home: { level: plan.paths.town, startId: TOWN_RETURN_START },
         onward: onward ?? undefined,
-        final,
+        victoryPopup: final ? victoryGui : undefined,
         announce: { title: `${a.boss.name}'s Lair`, text: `Step forward to face ${a.boss.called}.` },
         fight: { title: a.boss.name, text: a.boss.setup?.legion !== undefined ? `Break ${a.boss.called}'s legion!` : `Slay ${a.boss.called}!` },
         victory: final
@@ -364,6 +388,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     })
   }
 
+  for (const l of levels) addHookshot(l.level, { x: 32, y: 96 })
   // a late joiner creates its character wherever the party is, so the kit trigger is in every level
   if (kit) for (const l of levels) addStartKit(l.level, plan.quests.kit, { x: 32, y: 32 })
   for (const a of tierCatchUps(params, acts)) {
@@ -372,6 +397,16 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   }
 
   // --- files -------------------------------------------------------------------------------
+  // every `.lang` key must be added before `L.render()` below
+  const victoryPopup = renderVictoryPopup({
+    title: k('victory.title', 'Victory!'),
+    lines: [
+      k('victory.slain', `${capitalize(last.boss.called)} is slain.`),
+      k('victory.safe', `${townName} is safe. You won the campaign!`),
+      k('victory.next', 'Take the hole back to town, or quit from the menu.')
+    ],
+    button: k('victory.button', 'Continue')
+  })
   const incPath = `tweak/quests/${id}.inc`
   const files: GeneratedFile[] = [
     {
@@ -394,6 +429,10 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     { path: `tweak/${id}_travel.sval`, content: renderTravelSval(travel) },
     { path: giverUnit, content: renderNpcUnit({ displayName: giverName, dialog: `${dialogFile}:${giverDialog}`, body: plan.giverBody }) },
     { path: keeperUnit, content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialog}`, body: plan.keeperBody }) },
+    {
+      path: victoryGui,
+      content: victoryPopup
+    },
     ...levels.map((l) => ({ path: l.path, content: renderLevel(l.level) }))
   ]
   return { problems, files, levels, lang: L, travel }
