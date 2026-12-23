@@ -1,4 +1,4 @@
-import type { InstallPatch } from '../files'
+import type { FilePatch } from '../files'
 
 /**
  * Progression numbers and the XP patch (docs/discovery/progression.md).
@@ -27,7 +27,7 @@ export function floatLiteral(x: number): string {
 }
 
 /** The install-time `Player.as` patch for kill XP ×`multiplier`; none at ×1. */
-export function xpScalePatch(multiplier: number): InstallPatch | null {
+export function xpScalePatch(multiplier: number): FilePatch | null {
   if (multiplier === 1) return null
   return {
     file: 'scripts/Data/Player.as',

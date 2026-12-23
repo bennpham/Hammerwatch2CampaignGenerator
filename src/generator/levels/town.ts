@@ -17,6 +17,7 @@ import {
   addGuidance,
   addLight,
   addUseSpot,
+  addWallRing,
   alwaysShown,
   paintWalledArea,
   px,
@@ -42,7 +43,36 @@ import type { Point } from './common'
  *
  * The layout is fixed: it never grows with the number of acts or floors
  * (CLAUDE.md invariant 10). Pure, no RNG.
+ *
+ * Where things stand comes from a `TownLayout`: our own square, or a stock
+ * town (`catalog/stockTowns.ts`). For a stock town this builds the services
+ * and the hedge only; the installer adds the scenery from the user's own game
+ * files (`hw2/townImport.ts`).
  */
+
+/** Where a town's services stand, in pixels. */
+export interface TownLayout {
+  /** `tweak/regions.sval` id: music and ambience */
+  region: string
+  /** a stock town's play area, which the hedge closes off; null for our square, which paints its own ground */
+  area: { x0: number; y0: number; x1: number; y1: number } | null
+  /** the last sentence of the arrival announcement: which way is down */
+  wayText: string
+  /** where the hole is, in the quest giver's words */
+  wayWords: string
+  entrance: Point
+  fromAct: Point
+  waystone: Point
+  shop: Point
+  giver: Point
+  well: Point
+  townReturn: Point
+  fromStart: Point
+  /** the trainer, when there is one */
+  trainer: Point
+  /** the townsfolk: clear of every path from an arrival to the services */
+  folk: readonly Point[]
+}
 
 export const TOWN_RETURN_START = 'town-return'
 export const FROM_START = 'from_start'
@@ -77,24 +107,28 @@ export interface TownSpec {
 
 const W = 48
 const H = 40
-const T = {
-  entrance: [24, 7],
-  fromAct: [24, 10],
-  waystone: [37, 9],
-  shop: [11, 11],
-  giver: [18, 19],
-  well: [31, 20],
-  townReturn: [24, 26],
-  fromStart: [24, 34]
-} as const
-/** where the townsfolk stand: clear of every path from an arrival to the services */
-const FOLK_AT = [
-  [11, 25],
-  [37, 25],
-  [16, 32]
-] as const
-const at = (k: keyof typeof T): { x: number; y: number } => ({ x: px(T[k][0]), y: px(T[k][1]) })
+const tile = (x: number, y: number): Point => ({ x: px(x), y: px(y) })
 
+/** Our own town: a hedged square with a cobbled plaza. */
+export const SQUARE_TOWN: TownLayout = {
+  region: 'his_town_haart',
+  area: null,
+  wayText: 'The way down is north.',
+  wayWords: 'north of the plaza',
+  entrance: tile(24, 7),
+  fromAct: tile(24, 10),
+  waystone: tile(37, 9),
+  shop: tile(11, 11),
+  giver: tile(18, 19),
+  well: tile(31, 20),
+  townReturn: tile(24, 26),
+  fromStart: tile(24, 34),
+  trainer: tile(33, 32),
+  folk: [tile(11, 25), tile(37, 25), tile(16, 32)]
+}
+
+/** the hedge round a stock town's play area */
+const RING = 'hedge_rough'
 const WALLS = 'hedge_trimmed'
 const GROUND = 'tilesets/grass_1_default.tileset'
 const PLAZA = 'tilesets/stone_cobble.tileset'
@@ -185,10 +219,13 @@ function addJobMarker(lvl: Hw2Level, at: Point, f: TownFolk): Hw2Script | null {
   return next
 }
 
-export function buildTown(spec: TownSpec): Hw2Level {
+export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2Level {
+  const at = (k: 'entrance' | 'fromAct' | 'waystone' | 'shop' | 'giver' | 'well' | 'townReturn' | 'fromStart'): Point => layout[k]
   const lvl = new Hw2Level('effects/env/outside.env')
-  lvl.gameMode = { cls: 'WorldGameMode', defaultRegion: 'his_town_haart' }
-  paintWalledArea(lvl, W, H, { floor: GROUND, walls: WALLS, inner: { tileset: PLAZA, tiles: rect(5, 5, W - 6, H - 5) } })
+  lvl.gameMode = { cls: 'WorldGameMode', defaultRegion: layout.region }
+  const { area } = layout
+  if (area === null) paintWalledArea(lvl, W, H, { floor: GROUND, walls: WALLS, inner: { tileset: PLAZA, tiles: rect(5, 5, W - 6, H - 5) } })
+  else addWallRing(lvl, area, RING)
 
   // --- starts, respawn, guidance --------------------------------------------------
   const ret = at('townReturn')
@@ -200,7 +237,7 @@ export function buildTown(spec: TownSpec): Hw2Level {
   const entrance = at('entrance')
   const { entered } = addGuidance(
     lvl,
-    { title: spec.title, text: spec.text, reveal: { x: px(W / 2), y: px(H / 2), radius: 1200 }, forward: entrance },
+    { title: spec.title, text: spec.text, reveal: area === null ? { x: px(W / 2), y: px(H / 2), radius: 1200 } : { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2, radius: 1200 }, forward: entrance },
     { x: ret.x - 160, y: ret.y }
   )
   const respawn = lvl.addScript('SetRespawnPoint', ret.x - 128, ret.y + 48, [
@@ -222,10 +259,10 @@ export function buildTown(spec: TownSpec): Hw2Level {
 
   // --- the townsfolk; a marker says who has a job ------------------------------------
   spec.folk.forEach((f, i) => {
-    const [tx, ty] = FOLK_AT[i]
-    lvl.addUnit(f.unit, px(tx), px(ty))
-    addLight(lvl, px(tx), px(ty), WARM, 160)
-    const first = addJobMarker(lvl, { x: px(tx), y: px(ty) }, f)
+    const { x, y } = layout.folk[i]
+    lvl.addUnit(f.unit, x, y)
+    addLight(lvl, x, y, WARM, 160)
+    const first = addJobMarker(lvl, { x, y }, f)
     if (first !== null) lvl.link(entered, first)
   })
 

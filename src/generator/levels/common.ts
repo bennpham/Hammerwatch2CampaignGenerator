@@ -139,6 +139,12 @@ export function paintWalledArea(
   for (const piece of placeWalls(grid, opts.walls, (p) => HW2_UNIT_SET.has(p))) lvl.addUnit(piece.path, piece.x, piece.y)
 }
 
+/** A wall ring just outside a pixel rectangle whose sides are multiples of 16, over ground painted elsewhere. */
+export function addWallRing(lvl: Hw2Level, area: { x0: number; y0: number; x1: number; y1: number }, walls: string): void {
+  const grid = { width: (area.x1 - area.x0) / TILE, height: (area.y1 - area.y0) / TILE, solid: () => false, reserved: () => false }
+  for (const piece of placeWalls(grid, walls, (p) => HW2_UNIT_SET.has(p))) lvl.addUnit(piece.path, area.x0 + piece.x, area.y0 + piece.y)
+}
+
 /** Tiles of a filled rectangle, inclusive. */
 export function rect(x0: number, y0: number, x1: number, y1: number): Array<[number, number]> {
   const out: Array<[number, number]> = []

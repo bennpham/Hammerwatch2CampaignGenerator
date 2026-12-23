@@ -1,3 +1,4 @@
+import { STOCK_TOWN_IDS } from '../catalog/stockTowns'
 import { FLOOR_THEMES, TIERS } from '../catalog/themes'
 import type { Tier } from '../catalog/themes'
 import { DEFAULT_MAX_PLAYERS } from '../hw2/scenario'
@@ -73,7 +74,13 @@ export interface CampaignParameters {
   sideQuests: SideQuestDensity
   /** size of every outdoor zone (starts and act zones): bigger ones have side trails to plateaus, camps, shrines and clearings */
   zoneSize: ZoneSize
+  /** what the town looks like: our `square`, one of the official towns (scenery from the user's own install), or `random` */
+  town: TownChoice
 }
+
+/** `square`: our own hedged plaza. The others are made from the official campaign's towns at install time; `random` draws from all of them */
+export const TOWN_CHOICES = ['square', ...STOCK_TOWN_IDS, 'random'] as const
+export type TownChoice = (typeof TOWN_CHOICES)[number]
 
 /** outdoor zone sizes: `small` is the original; the others add ground, side trails, sites and packs */
 export const ZONE_SIZE_IDS = ['small', 'medium', 'large'] as const
@@ -108,7 +115,8 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   start: 'random',
   actZones: true,
   sideQuests: 'few',
-  zoneSize: 'small'
+  zoneSize: 'small',
+  town: 'square'
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
@@ -177,5 +185,6 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
     errors.push(`sideQuests must be one of ${SIDE_QUEST_DENSITIES.join(', ')} (got "${p.sideQuests}")`)
   }
   if (!(ZONE_SIZE_IDS as readonly string[]).includes(p.zoneSize)) errors.push(`zoneSize must be one of ${ZONE_SIZE_IDS.join(', ')} (got "${p.zoneSize}")`)
+  if (!(TOWN_CHOICES as readonly string[]).includes(p.town)) errors.push(`town must be one of ${TOWN_CHOICES.join(', ')} (got "${p.town}")`)
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }

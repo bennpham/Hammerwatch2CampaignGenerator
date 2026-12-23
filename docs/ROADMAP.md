@@ -8,7 +8,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24). **Built 2026-12-23, awaiting play: rows Z24, Z25.**
 2. Bigger outdoor zones (M3). **Built 2026-12-23, awaiting play: rows F1–F3.**
-3. Nicer towns from the stock ones (M4).
+3. Nicer towns from the stock ones (M4). **Built 2026-12-23, awaiting play: rows F4–F7.**
 4. Hub model B, a town per act (M2).
 5. A trainer and quest-gated shops (M4).
 6. Several bosses in one arena (M2).
@@ -73,7 +73,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 ## M4: quests and guidance polish
 
 - [x] **Brighter boss arenas** (play note, 2026-12-14): they are dark and hard to see. **Built 2026-12-15, awaiting play: row Z9.** A grid of 30 lights of 320 px, as the stock arenas light theirs.
-- **Nicer towns** (user idea, 2026-12-14): sometimes port a stock town (e.g. Haart's Landing, Scalem, Aventurine) instead of our generated square. Needs discovery: which towns are self-contained, how to retarget their exits, NPCs and quests, and the user's own install as the source (invariant 8: never copy game files into the repo).
+- [x] **Nicer towns** (user idea, 2026-12-14). **Built 2026-12-23 as an option, awaiting play: rows F4–F7.** `town` (`--town square|haarts|scalem|aventurine|camp|random`, default square): the installer takes the scenery from the user's own official campaign and puts our services in it. See [discovery/towns.md](discovery/towns.md).
 - [x] **The victory screen and the way back from town** (hw2cg_70 and 71, 2026-12-19). **Built 2026-12-19, played: rows Z13–Z15.**
   - The stock popup's buttons throw `Null pointer access` when a script opens it, and the hole home opened before it did. Now a popup of our own, with the hole after it.
   - The waystone lists every open act as well as the checkpoints, and the town's hole leads to the furthest one. A boss's death opens the next act.

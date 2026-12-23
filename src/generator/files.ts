@@ -11,7 +11,8 @@ export interface GeneratedFile {
  * the installer applies it to the user's own `unpacked_assets_<n>/<file>`,
  * writing the result at the same scenario-relative path.
  */
-export interface InstallPatch {
+export interface FilePatch {
+  kind?: 'patch'
   /** scenario- and asset-relative path, e.g. `scripts/Data/Player.as` */
   file: string
   /** literal text that must occur exactly once in the user's copy */
@@ -20,3 +21,26 @@ export interface InstallPatch {
   /** one line for logs */
   note: string
 }
+
+/**
+ * A stock town: the scenery of a rectangle of an official level, read from the
+ * user's own `scenarios/hammerwatch2/levels/<source>` at install time and put
+ * under `overlay`, our own level with the services in it (`hw2/townImport.ts`).
+ * The result replaces the generated file at `file`.
+ */
+export interface TownImport {
+  kind: 'town'
+  /** scenario-relative path of the level to replace */
+  file: string
+  /** level path under the official scenario's `levels/` */
+  source: string
+  /** the play area, in the stock level's pixels */
+  area: { x0: number; y0: number; x1: number; y1: number }
+  /** the generated level, as SVAL text */
+  overlay: string
+  /** one line for logs */
+  note: string
+}
+
+/** Work the installer does with the user's own game files. */
+export type InstallPatch = FilePatch | TownImport

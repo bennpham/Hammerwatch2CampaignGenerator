@@ -7,11 +7,12 @@ import { buildOutdoorZone, ZONE_FROM_ABOVE, ZONE_FROM_BELOW } from './levels/out
 import type { OutdoorZoneSpec } from './levels/outdoorZone'
 import { BIOMES } from './outdoor/biomes'
 import { shopRef } from './catalog/assets'
+import { stockTown } from './catalog/stockTowns'
 import { checkScenario, questOrderProblems } from './check'
 import type { LevelFile } from './check'
 import { validateParameters } from './config/parameters'
 import type { CampaignParameters } from './config/parameters'
-import type { GeneratedFile, InstallPatch } from './files'
+import type { GeneratedFile, InstallPatch, TownImport } from './files'
 import { renderLevel } from './hw2/levelWriter'
 import { scenarioLogoBase64 } from './hw2/logo'
 import { scaledQuestXp, xpScalePatch, xpToReachLevel } from './hw2/progression'
@@ -23,12 +24,12 @@ import { renderVictoryPopup } from './hw2/victoryPopup'
 import { buildCaveFloor } from './levels/caveFloor'
 import { addHookshot, addStartKit } from './levels/common'
 import { buildStartZone } from './levels/startZone'
-import { buildTown, FROM_ACT, FROM_START, TOWN_RETURN_START } from './levels/town'
+import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START } from './levels/town'
 import { floorTheme } from './catalog/themes'
 import { floorSideQuests, sideQuestTitle, writeTownsfolk } from './sideQuests'
 
 export type { CampaignParameters } from './config/parameters'
-export type { GeneratedFile, InstallPatch } from './files'
+export type { GeneratedFile, InstallPatch, TownImport } from './files'
 export { DEFAULT_PARAMETERS, ENDGAME_START, LIMITS, XP_MULTIPLIER_RANGE, validateParameters } from './config/parameters'
 export { FLOOR_THEMES } from './catalog/themes'
 export { scenarioIdFor } from './campaign'
@@ -37,6 +38,8 @@ export interface CampaignSummary {
   /** how the campaign opens, and the start zone's biome */
   start: { kind: string; biome: string | null }
   town: string
+  /** what the town is built from: `square`, or a stock town's id */
+  townLook: string
   questGiver: string
   acts: Array<{
     number: number
@@ -102,10 +105,11 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
     scenarioId: plan.id,
     seed: s,
     files: out.files,
-    patches: xpPatch === null ? [] : [xpPatch],
+    patches: [...(xpPatch === null ? [] : [xpPatch]), ...out.towns],
     summary: {
       start: { kind: plan.start.kind, biome: plan.start.biome },
       town: plan.townName,
+      townLook: plan.town,
       questGiver: plan.giverName,
       acts: plan.acts.map((a) => ({
         number: a.number,
@@ -140,6 +144,8 @@ export function hasStartKit(params: CampaignParameters): boolean {
 export const START_GEAR_SLOTS = ['main', 'offhand', 'head', 'chest', 'hands', 'feet', 'accessory', 'accessory'] as const
 
 interface BuiltFiles {
+  /** stock towns for the installer to build */
+  towns: TownImport[]
   /** levels the generator couldn't build (an outdoor zone out of attempts) */
   problems: string[]
   files: GeneratedFile[]
@@ -158,6 +164,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   const L = new LangTable()
   const k = (key: string, text: string): string => L.add(`${id}.${key}`, text)
   const townKey = k('location.town', townName)
+  const stock = stockTown(plan.town)
+  const layout = stock?.layout ?? SQUARE_TOWN
 
   // --- the quest giver: one prompt at a time (G1) ----------------------------------------
   const dialogFile = `temp/${id}_dialog.sval`
@@ -177,9 +185,9 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('AddConditional', questConditional('not finished', first.quests.reach))
   q.call(
     'SetText',
-    k('giver.act1.intro', `Evil gathers beneath ${townName}, ${acts.length === 1 ? 'in' : 'starting with'} ${first.name}. The hole north of the plaza leads down.`)
+    k('giver.act1.intro', `Evil gathers beneath ${townName}, ${acts.length === 1 ? 'in' : 'starting with'} ${first.name}. The hole ${layout.wayWords} leads down.`)
   )
-  q.call('SetActiveText', k('giver.act1.active', 'The way down is the hole north of the plaza.'))
+  q.call('SetActiveText', k('giver.act1.active', `The way down is the hole ${layout.wayWords}.`))
   q.call('SetFinishedText', k('giver.act1.complete', `You found the way into ${first.name}.`))
   q.call('SetAfterText', k('giver.act1.after', `${capitalize(last.boss.called)} waits at the very bottom.`)).blank()
   q.call('AddTimedPrompt', '')
@@ -319,7 +327,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     path: plan.paths.town,
     level: buildTown({
       title: townName,
-      text: `Talk to ${giverName}. The way down is north.`,
+      text: `Talk to ${giverName}. ${layout.wayText}`,
       respawnName: townKey,
       reachedFlag: plan.flags.townReached,
       questGiver: { unit: giverUnit, label: giverName, markWhileInactive: first.quests.reach },
@@ -331,7 +339,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         jobs: [...f.quests].reverse().map((j) => ({ questId: j.questId, openFlag: j.act > 1 ? openedFlag(plan, acts[j.act - 1]) : null }))
       })),
       entrances: acts.map((a) => ({ ...actEntrance(plan, a), label: actLabel(a), flag: a.number === 1 ? null : openedFlag(plan, a) }))
-    })
+    }, layout)
   })
   for (const a of acts) {
     if (a.zone !== null) {
@@ -452,7 +460,12 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     },
     ...levels.map((l) => ({ path: l.path, content: renderLevel(l.level) }))
   ]
-  return { problems, files, levels, lang: L, travel }
+  const towns: TownImport[] = []
+  if (stock !== undefined && layout.area !== null) {
+    const overlay = files.find((f) => f.path === plan.paths.town)!.content
+    towns.push({ kind: 'town', file: plan.paths.town, source: stock.source, area: layout.area, overlay, note: `the scenery of ${stock.label}, from your own levels/${stock.source}` })
+  }
+  return { problems, files, levels, lang: L, travel, towns }
 }
 
 /** The lobby's start name and the description's opening line, per start. */

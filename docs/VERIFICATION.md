@@ -238,3 +238,12 @@ Everything here is an option that is off by default (the commands at the end of 
 | F1 | A large zone, start to end | Clearly bigger than before, with one wide trail that winds to the exit and narrower side trails. The way-forward marker shows the whole time, also from far away. You never have to take a side trail. The frame rate stays as good as in a small zone. | ☐ |
 | F2 | The sites. **ASSUMED: our scattered chests and camps look right** | Side trails end at a camp (fire, log, crates), a shrine (a statue between two braziers, gravestones), a clearing (crates and barrels) and raised plateaus. Each has a chest of the act's tier that opens, and a pack guarding it. No prop floats, overlaps another or blocks its chest. | ☐ |
 | F3 | Plateau stairs. **ASSUMED: `_stairs.unit` in a generated south face can be walked** | You can walk up the stairs in the middle of the plateau's front, open the chest on top and walk down again. You can't leave the top anywhere else, or get stuck. Enemies may follow you up. | ☐ |
+
+**Stock towns** (discovery/towns.md). One build per town: `--town haarts`, `scalem`, `aventurine` or `camp`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F4 | The town loads. **ASSUMED: a level put together from an official one's scenery plus our scripts works** | The town looks like the official place, with houses, trees and ground, and a rough hedge closes it off. No black gaps inside the hedge or at the screen's edge. No official NPCs, quests or enemies, by day or by night. | ☐ |
+| F5 | Our services in it | The announcement says which way is down, and the marker leads there. The hole, waystone, stall with its shopkeeper, well, giver and townsfolk all stand on open ground and work as in the square town. | ☐ |
+| F6 | Coming back | Dying and reviving, "To town" from an arena, and coming up from an act all land on open ground in the town. | ☐ |
+| F7 | Houses | Doors open and you can walk in and out. You can't get stuck inside, or out past the hedge. | ☐ |

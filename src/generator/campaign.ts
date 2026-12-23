@@ -1,5 +1,7 @@
 import { Rand } from './core/rand'
 import { hw2AssetExists } from './catalog/assets'
+import { STOCK_TOWN_IDS } from './catalog/stockTowns'
+import type { StockTownId } from './catalog/stockTowns'
 import { BOSSES } from './catalog/bosses'
 import type { BossDef } from './catalog/bosses'
 import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomCave'
@@ -149,6 +151,8 @@ export interface CampaignPlan {
   zoneSeed: number
   /** the townsfolk, their side quests and their chatter */
   folk: Townsperson[]
+  /** the town's look: our square, or an official town */
+  town: 'square' | StockTownId
 }
 
 function pick<T>(rand: Rand, xs: readonly T[]): T {
@@ -266,6 +270,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const folkSeed = rand.nextInt(2 ** 31 - 1)
   const keeperBody = bodies.find((b) => b !== giverBody) ?? giverBody
   const folk = planTownsfolk(folkSeed, { id, townName, giverName, acts, takenBodies: [giverBody, keeperBody] }, params.sideQuests, (r) => HW2_ENEMY_RACES[r].units)
+  const town = params.town === 'random' ? pick(rand, ['square', ...STOCK_TOWN_IDS] as const) : params.town
 
   return {
     id,
@@ -283,7 +288,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     freshFloors: params.freshFloors,
     start,
     zoneSeed,
-    folk
+    folk,
+    town
   }
 }
 
