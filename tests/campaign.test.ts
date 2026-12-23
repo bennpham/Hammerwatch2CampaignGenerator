@@ -45,7 +45,7 @@ describe('prison lever gates', () => {
 
   it('open on arrival on prison floors only, after the pieces have spawned', () => {
     const levels = (theme: string) =>
-      gen({ acts: 1, floorsPerAct: 2, theme })
+      gen({ acts: 1, floorsPerAct: 2, themes: [theme] })
         .files.filter((f) => /\.lvl$/.test(f.path))
         .map((f) => readLevel(f.content).level)
     const prison = levels('prison').filter((l) => opens(l).length > 0)
@@ -453,7 +453,7 @@ describe('generateCampaign', () => {
   })
 
   it('rejects bad parameters instead of crashing', () => {
-    for (const bad of [{ maxPlayers: 0 }, { maxPlayers: 17 }, { floorsPerAct: 0 }, { floorsPerAct: 1.5 }, { theme: 'lava' }, { name: ' ' }, { lootChance: 2 }]) {
+    for (const bad of [{ maxPlayers: 0 }, { maxPlayers: 17 }, { floorsPerAct: 0 }, { floorsPerAct: 1.5 }, { themes: ['lava'] }, { biomes: ['coast', 'coast'] }, { races: ['kingdom'] }, { bosses: 'dace' as never }, { dayNight: 'never' as never }, { name: ' ' }, { lootAmount: 'lots' as never }]) {
       const r = generateCampaign({ ...DEFAULT_PARAMETERS, ...bad }, 1)
       expect(r.ok, JSON.stringify(bad)).toBe(false)
     }

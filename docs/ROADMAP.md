@@ -14,7 +14,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 6. Several bosses in one arena (M2). **Built 2026-12-23, awaiting play: rows F16–F18.**
 7. The total-war campaign (M4). **Built 2026-12-23, awaiting play: rows F19–F23.**
 8. A victory slideshow (M4). **Built 2026-12-23, awaiting play: row F24.**
-9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6).
+9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6). **Built 2026-12-23; rows F25–F27.**
 
 ## M0: discovery and probes (this phase)
 
@@ -91,6 +91,9 @@ Moved into M2 (2026-11-27). "Raise to at least" for persistent characters is no 
 
 ## M6: GUI and parameters
 
-- A new parameter sheet with the [DESIGN.md](DESIGN.md) options; **max players defaults to 8**.
-- `parameters.txt` load/save; install, export folder, export zip.
-- A map or flow preview of the act chain.
+**Built 2026-12-23, awaiting play: rows F25–F27.** The app was started and driven by script (the sheet and the preview were looked at); its file dialogs were not.
+
+- [x] A parameter sheet with every [DESIGN.md](DESIGN.md) option (a test fails when one is missing); **max players defaults to 8**.
+- [x] `parameters.txt` load/save, by hand-editable `option = value` lines; install, export folder, export zip.
+- [x] A flow preview of the act chain after Generate.
+- [x] A CLI flag for every option (`src/cli/flags.ts`), and `--params` / `--save-params`.

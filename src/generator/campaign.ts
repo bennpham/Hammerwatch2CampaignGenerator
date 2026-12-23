@@ -4,6 +4,7 @@ import { STOCK_TOWN_IDS } from './catalog/stockTowns'
 import type { StockTownId } from './catalog/stockTowns'
 import { BOSSES, COMPANIONS } from './catalog/bosses'
 import { atWar } from './catalog/enemies'
+import { allowed } from './config/choices'
 import type { BossDef } from './catalog/bosses'
 import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomCave'
 import type { RoomSize, SecondExit } from './catalog/randomCave'
@@ -187,8 +188,9 @@ export function firstActTierOf(params: Pick<CampaignParameters, 'firstActTier' |
 }
 
 /** Bosses for N acts: spread over the usable ladder, weakest first, the strongest last. */
-export function bossLadder(acts: number): BossDef[] {
-  const usable = BOSSES.filter((b) => b.status !== 'broken')
+export function bossLadder(acts: number, only: readonly string[] = []): BossDef[] {
+  const fit = allowed(BOSSES.filter((b) => b.status !== 'broken').map((b) => b.id), only)
+  const usable = BOSSES.filter((b) => fit.includes(b.id))
   if (acts === 1) return [usable[usable.length - 1]]
   return Array.from({ length: acts }, (_, i) => usable[Math.round((i * (usable.length - 1)) / (acts - 1))])
 }
@@ -196,12 +198,18 @@ export function bossLadder(acts: number): BossDef[] {
 /** total war: at least this many bosses per arena */
 export const WAR_BOSSES = 3
 
-/** The bosses who join `main`: drawn from those nearest to it on the ladder, each once. */
-function drawCompanions(rand: Rand, main: BossDef, count: number): BossDef[] {
+/** The bosses who join `main`: drawn from those nearest to it on the ladder, each once. The allowed ones (`bosses`) go first. */
+function drawCompanions(rand: Rand, main: BossDef, count: number, only: readonly string[]): BossDef[] {
   const rung = BOSSES.indexOf(main)
   const near = COMPANIONS.filter((b) => b !== main)
     .sort((a, b) => Math.abs(BOSSES.indexOf(a) - rung) - Math.abs(BOSSES.indexOf(b) - rung) || BOSSES.indexOf(a) - BOSSES.indexOf(b))
-    .slice(0, count + 1)
+  if (only.length > 0) {
+    const chosen = near.filter((b) => only.includes(b.id))
+    // too few allowed ones: all of them, and the nearest others
+    if (chosen.length <= count) return [...chosen, ...near.filter((b) => !chosen.includes(b))].slice(0, count)
+    near.splice(0, near.length, ...chosen)
+  }
+  near.splice(count + 1)
   return Array.from({ length: count }, () => near.splice(rand.nextInt(near.length), 1)[0])
 }
 
@@ -215,22 +223,24 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const bodies = NPC_BODIES.filter((b) => npcTextures(b).every(hw2AssetExists))
   const giverBody = pick(rand, bodies)
   const firstTier = firstActTierOf(params)
-  const roadRace = pick(rand, racesForTier(firstTier))
-  const ladder = bossLadder(params.acts)
+  const racesAt = (tier: Tier): readonly string[] => allowed(racesForTier(tier), params.races)
+  const roadRace = pick(rand, racesAt(firstTier))
+  const ladder = bossLadder(params.acts, params.bosses)
+  const looks = FLOOR_THEMES.filter((t) => allowed(FLOOR_THEMES.map((x) => x.id), params.themes).includes(t.id))
 
   const acts: ActPlan[] = []
   let lastTheme: string | null = null
   const usedNames = new Set<string>()
   let depth = 0
   for (let a = 1; a <= params.acts; a++) {
-    const themes = params.theme === 'random' ? FLOOR_THEMES.filter((t) => t.id !== lastTheme || FLOOR_THEMES.length === 1) : [floorTheme(params.theme)!]
+    const themes = looks.filter((t) => t.id !== lastTheme || looks.length === 1)
     const theme = pick(rand, themes)
     lastTheme = theme.id
     const freeNames = theme.actNames.filter((n) => !usedNames.has(n))
     const name = pick(rand, freeNames.length > 0 ? freeNames : theme.actNames)
     usedNames.add(name)
     const tier = tierForAct(a, params.acts, firstTier)
-    const race = pick(rand, racesForTier(tier))
+    const race = pick(rand, racesAt(tier))
 
     const sizes = themeSizes(theme)
     const floors: FloorPlan[] = []
@@ -287,9 +297,10 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     start = { kind, biome: pick(rand, ESCAPE_BIOMES), escape: { room, size, exit, surface: `${dir}/start_surface.lvl` } }
   }
   if (params.actZones) {
+    const grounds = allowed(BIOME_IDS, params.biomes)
     let prev: BiomeId | null = start.biome
     for (const act of acts) {
-      const biome = pick(rand, BIOME_IDS.filter((b) => b !== prev))
+      const biome = pick(rand, grounds.filter((b) => b !== prev || grounds.length === 1))
       act.zone = { path: `${dir}/act${act.number}_outside.lvl`, biome }
       prev = biome
     }
@@ -308,10 +319,10 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   }
 
   const bosses = params.totalWar ? Math.max(WAR_BOSSES, params.bossesPerArena) : params.bossesPerArena
-  if (bosses > 1) for (const act of acts) act.companions = drawCompanions(rand, act.boss, bosses - 1)
+  if (bosses > 1) for (const act of acts) act.companions = drawCompanions(rand, act.boss, bosses - 1, params.bosses)
   let roadInvaders: string | null = null
   if (params.totalWar) {
-    const rival = (race: string, tier: Tier): string => pick(rand, racesForTier(tier).filter((r) => atWar(r, race)))
+    const rival = (race: string, tier: Tier): string => pick(rand, allowed(racesForTier(tier).filter((r) => atWar(r, race)), params.races))
     roadInvaders = rival(roadRace, firstTier)
     for (const act of acts) act.invaders = rival(act.race, act.tier)
   }

@@ -1,7 +1,8 @@
 import { STOCK_TOWN_IDS } from '../catalog/stockTowns'
-import { FLOOR_THEMES, TIERS } from '../catalog/themes'
+import { TIERS } from '../catalog/themes'
 import type { Tier } from '../catalog/themes'
 import { DEFAULT_MAX_PLAYERS } from '../hw2/scenario'
+import { CHOICES, LIST_OPTIONS } from './choices'
 
 /**
  * What a user can set. The full option sheet (DESIGN.md) grows milestone by
@@ -25,10 +26,18 @@ export interface CampaignParameters {
   checkpointBeforeBoss: boolean
   /** going down enters a floor fresh (ResetLevel): enemies and loot come back (C1–C3) */
   freshFloors: boolean
-  /** act look: a FLOOR_THEMES id for every act, or `random` (no act repeats the one before) */
-  theme: string
-  /** chance a floor's reward and secret spots fire (stock 0.75); an act's last floor always fires */
-  lootChance: number
+  /** act looks to draw from (FLOOR_THEMES ids), none twice in a row when there are more; empty = all */
+  themes: string[]
+  /** outdoor biomes the act zones draw from, likewise; empty = all */
+  biomes: string[]
+  /** enemy races to draw from; a tier with none of them uses all of its own; empty = all */
+  races: string[]
+  /** act bosses to spread over the acts, weakest first and the strongest last; empty = all */
+  bosses: string[]
+  /** how many of a floor's reward and secret spots hold something (`LOOT_CHANCE`); an act's last floor always fills them */
+  lootAmount: LootAmount
+  /** the light in towns and on the start road: `cosmetic` follows the game's clock, `off` is always day. Nothing depends on it. */
+  dayNight: DayNight
   /** testing aids for playtests: a statue in each boss arena that kills the boss. Off for real campaigns. */
   debugTools: boolean
   /**
@@ -96,6 +105,14 @@ export interface CampaignParameters {
   victorySlides: boolean
 }
 
+export const LOOT_AMOUNTS = ['low', 'normal', 'high'] as const
+export type LootAmount = (typeof LOOT_AMOUNTS)[number]
+/** chance that a reward or secret spot fires; `normal` is the stock levels' */
+export const LOOT_CHANCE: Readonly<Record<LootAmount, number>> = { low: 0.4, normal: 0.75, high: 1 }
+
+export const DAY_NIGHT = ['cosmetic', 'off'] as const
+export type DayNight = (typeof DAY_NIGHT)[number]
+
 export const HUB_MODELS = ['single', 'acts'] as const
 export type HubModel = (typeof HUB_MODELS)[number]
 
@@ -123,8 +140,12 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   checkpointEvery: 3,
   checkpointBeforeBoss: false,
   freshFloors: true,
-  theme: 'random',
-  lootChance: 0.75,
+  themes: [],
+  biomes: [],
+  races: [],
+  bosses: [],
+  lootAmount: 'normal',
+  dayNight: 'cosmetic',
   debugTools: false,
   tierUps: true,
   xpMultiplier: 1,
@@ -189,10 +210,15 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('checkpointEvery', p.checkpointEvery)
   intIn('bossesPerArena', p.bossesPerArena)
   for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar', 'victorySlides'] as const) bool(b)
-  if (p.theme !== 'random' && !FLOOR_THEMES.some((t) => t.id === p.theme)) {
-    errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
+  for (const list of LIST_OPTIONS) {
+    const ids = CHOICES[list].map((c) => c.id)
+    const got: unknown = p[list]
+    if (!Array.isArray(got) || new Set(got).size !== got.length || got.some((x) => !ids.includes(x))) {
+      errors.push(`${list} must be a list of different names from ${ids.join(', ')}, or empty for all (got "${String(got)}")`)
+    }
   }
-  if (!(p.lootChance >= 0 && p.lootChance <= 1)) errors.push('lootChance must be between 0 and 1')
+  if (!(LOOT_AMOUNTS as readonly string[]).includes(p.lootAmount)) errors.push(`lootAmount must be one of ${LOOT_AMOUNTS.join(', ')} (got "${p.lootAmount}")`)
+  if (!(DAY_NIGHT as readonly string[]).includes(p.dayNight)) errors.push(`dayNight must be one of ${DAY_NIGHT.join(', ')} (got "${p.dayNight}")`)
   const [xlo, xhi] = XP_MULTIPLIER_RANGE
   const x = p.xpMultiplier
   if (typeof x !== 'number' || !Number.isFinite(x) || x < xlo || x > xhi || Math.abs(x * 100 - Math.round(x * 100)) > 1e-6) {

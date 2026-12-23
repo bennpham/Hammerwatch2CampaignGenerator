@@ -1,11 +1,11 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron'
 import type { OpenDialogOptions, SaveDialogOptions } from 'electron'
-import { writeFile } from 'fs/promises'
+import { readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
 import JSZip from 'jszip'
-import { DEFAULT_PARAMETERS, ENDGAME_START, FLOOR_THEMES, generateCampaign } from '../generator'
+import { CHOICES, DEFAULT_PARAMETERS, ENDGAME_START, LIMITS, XP_MULTIPLIER_RANGE, generateCampaign, parseParameters, renderParameters } from '../generator'
 import type { CampaignParameters, GeneratedFile, InstallPatch } from '../generator'
-import type { ActionResult, AppSettings, GenerateResponse, InitialState } from '../shared/ipc'
+import type { ActionResult, AppSettings, GenerateResponse, InitialState, LoadParametersResult } from '../shared/ipc'
 import { applyInstallPatches, installScenario, writeScenario } from './packer'
 import { loadSettings, saveSettings } from './settings'
 
@@ -30,7 +30,9 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): void
     (): InitialState => ({
       settings,
       defaults: DEFAULT_PARAMETERS,
-      themes: FLOOR_THEMES.map((t) => ({ id: t.id, label: t.label })),
+      choices: CHOICES,
+      limits: LIMITS,
+      xpRange: XP_MULTIPLIER_RANGE,
       endgame: ENDGAME_START
     })
   )
@@ -71,6 +73,29 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): void
     for (const f of files.files) zip.file(`${last.scenarioId}/${f.path}`, f.content, f.encoding === 'base64' ? { base64: true } : {})
     await writeFile(pick.filePath, await zip.generateAsync({ type: 'nodebuffer' }))
     return { ok: true, message: `Saved ${pick.filePath}.`, outputPath: pick.filePath }
+  })
+
+  const textFile = [{ name: 'Parameters', extensions: ['txt'] }]
+  ipcMain.handle('params:load', async (): Promise<LoadParametersResult> => {
+    const pick = await openDialog({ title: 'Load parameters', properties: ['openFile'], filters: textFile })
+    if (pick.canceled || pick.filePaths.length === 0) return { ok: false, message: '' }
+    try {
+      const r = parseParameters(await readFile(pick.filePaths[0], 'utf-8'))
+      return r.ok ? { ...r, message: `Loaded ${pick.filePaths[0]}.` } : { ok: false, message: [`${pick.filePaths[0]} wasn't loaded:`, ...r.errors].join('\n') }
+    } catch (e) {
+      return { ok: false, message: `Couldn't read ${pick.filePaths[0]}: ${(e as Error).message}` }
+    }
+  })
+
+  ipcMain.handle('params:save', async (_e, params: CampaignParameters, seed?: number): Promise<ActionResult> => {
+    const pick = await saveDialog({ title: 'Save parameters', defaultPath: 'parameters.txt', filters: textFile })
+    if (pick.canceled || pick.filePath === undefined || pick.filePath === '') return { ok: false, message: '' }
+    try {
+      await writeFile(pick.filePath, renderParameters(params, seed))
+      return { ok: true, message: `Saved ${pick.filePath}.`, outputPath: pick.filePath }
+    } catch (e) {
+      return { ok: false, message: `Couldn't write ${pick.filePath}: ${(e as Error).message}` }
+    }
   })
 
   ipcMain.handle('settings:pick-path', async (): Promise<string | null> => {

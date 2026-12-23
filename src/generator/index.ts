@@ -10,7 +10,7 @@ import { shopRef } from './catalog/assets'
 import { stockTown } from './catalog/stockTowns'
 import { checkScenario, questOrderProblems } from './check'
 import type { LevelFile } from './check'
-import { validateParameters } from './config/parameters'
+import { LOOT_CHANCE, validateParameters } from './config/parameters'
 import type { CampaignParameters } from './config/parameters'
 import type { GeneratedFile, InstallPatch, TownImport } from './files'
 import { renderLevel } from './hw2/levelWriter'
@@ -37,7 +37,9 @@ import { floorSideQuests, sideQuestTitle, writeTownsfolk } from './sideQuests'
 export type { CampaignParameters } from './config/parameters'
 export type { GeneratedFile, InstallPatch, TownImport } from './files'
 export { DEFAULT_PARAMETERS, ENDGAME_START, LIMITS, XP_MULTIPLIER_RANGE, validateParameters } from './config/parameters'
-export { FLOOR_THEMES } from './catalog/themes'
+export { CHOICES, LIST_OPTIONS } from './config/choices'
+export type { Choice, ListOption } from './config/choices'
+export { parseParameters, renderParameters } from './config/parametersFile'
 export { scenarioIdFor } from './campaign'
 
 export interface CampaignSummary {
@@ -460,7 +462,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           exit: f.exit,
           tier: a.tier,
           race: a.race,
-          lootChance: lastOfAct ? 1 : params.lootChance,
+          lootChance: lastOfAct ? 1 : LOOT_CHANCE[params.lootAmount],
           up: links.up,
           down: links.down,
           setFlags: flags,
@@ -499,6 +501,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     })
   }
 
+  if (params.dayNight === 'off') for (const l of levels) if (l.level.environment === 'effects/env/outside.env') l.level.environment = 'effects/env/_day.env'
   for (const l of levels) addHookshot(l.level, { x: 32, y: 96 })
   // a late joiner creates its character wherever the party is, so the kit trigger is in every level
   if (kit) for (const l of levels) addStartKit(l.level, plan.quests.kit, { x: 32, y: 32 })
@@ -659,7 +662,7 @@ function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path
             tier: firstActTierOf(params),
             race: plan.roadRace,
             war: warOf(plan.roadInvaders, firstActTierOf(params)),
-            lootChance: params.lootChance,
+            lootChance: LOOT_CHANCE[params.lootAmount],
             up: null,
             down: { level: esc.surface, startId: ZONE_FROM_ABOVE },
             setFlags: [],

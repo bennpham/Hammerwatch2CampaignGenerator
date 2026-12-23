@@ -289,3 +289,11 @@ Everything here is an option that is off by default (the commands at the end of 
 | Row | Check | Expected | Result |
 |---|---|---|---|
 | F24 | After the final boss. **ASSUMED: popups opened on top of each other close one at a time** (by code they do; no stock level opens two at once) | Three black screens with a title, a short story text and a Next button, in order: how it began, the way down, what comes after. Next (or Escape) closes one at a time. Then the usual victory window, then the hole home. The game log shows no error. | ☐ |
+
+**The app** (`npm run dev`).
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F25 | Change some options, Save parameters, Defaults, Load parameters | Everything comes back, with the seed. A file with a mistake in it says which line. | ☐ |
+| F26 | Generate | The act chain shows the start, towns, zones, depths with checkpoints, bosses and victory. Changing an option asks for a new Generate before you can install. | ☐ |
+| F27 | `--loot high`, `--day-night off` | More chests and secrets on the floors than usual; the town stays in daylight. | ☐ |

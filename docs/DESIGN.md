@@ -1,6 +1,6 @@
 # Design: what a generated campaign is
 
-Status: **design draft (2026-11-26).** Nothing here is built yet. Mechanics marked → **Xn** depend on a row in [VERIFICATION.md](VERIFICATION.md).
+Status: **built (2026-12-23).** Mechanics marked → **Xn** depend on a row in [VERIFICATION.md](VERIFICATION.md); options that no one has played yet are off by default.
 
 ## Why
 
@@ -142,16 +142,18 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Fresh floors | on | Downward exits and waystone destinations reset the floor (see [Checkpoint spacing](#checkpoint-spacing)). Off: floors stay cleared. |
 | Town look (`town`, `--town`) | square | square / haarts / scalem / aventurine / camp / random. All but `square` take an official town's scenery from the user's install when the campaign is installed; the services are ours. See [discovery/towns.md](discovery/towns.md). |
 | Outdoor zone per act (`actZones`, `--no-act-zones`) | on | on / off |
-| Biomes and themes | all | Per act, drawn without immediate repeats |
-| Enemy races per tier | all | The same tier/race picker as the archived generator |
-| Bosses | auto | Act bosses from the stock boss ladder (E1) or mini-boss encounters. The final boss is the strongest available. |
+| Biomes and themes (`biomes`, `themes`; `--biomes`, `--theme`) | all | Any of them, comma-separated. Drawn per act without immediate repeats. |
+| Enemy races (`races`, `--races`) | all | An act draws from its own tier's; a tier with none of the chosen ones uses all of its own. |
+| Bosses (`bosses`, `--bosses`) | all | Spread over the acts by hit points, weakest first. The final boss is the strongest chosen. With more acts than bosses some come twice. |
 | Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
 | Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
 | Victory slides (`victorySlides`, `--victory-slides`) | off | on / off |
-| Day/night | cosmetic | cosmetic (`outside.env`) / off (fixed outdoor env). Never gates anything. |
-| Loot amount | normal | low / normal / high |
+| Day/night (`dayNight`, `--day-night`) | cosmetic | cosmetic (`outside.env` in towns and on the start road) / off (`_day.env` there). The outdoor zones always have their biome's fixed light. Never gates anything. |
+| Loot amount (`lootAmount`, `--loot`) | normal | low / normal / high: the chance that a floor's reward and secret spots hold something, 40% / 75% (stock) / 100%. An act's last floor always fills them. |
 | Side quests | few | none / few / some |
 | Seed | random | Deterministic: same parameters + seed give the same files |
+
+**`parameters.txt`:** the app and `--params` / `--save-params` read and write every option as `option = value`, one per line, with the seed. What is left out keeps its default.
 
 ## Total war
 

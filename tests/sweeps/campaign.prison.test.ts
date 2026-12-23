@@ -1,3 +1,3 @@
 import { campaignSweep } from './campaignSweep'
 
-campaignSweep('prison', { theme: 'prison' })
+campaignSweep('prison', { themes: ['prison'] })
