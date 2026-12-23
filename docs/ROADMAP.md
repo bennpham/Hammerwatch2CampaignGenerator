@@ -2,6 +2,20 @@
 
 Each milestone ends with something that boots in game and with its rows ticked in [VERIFICATION.md](VERIFICATION.md).
 
+## Next: everything left, in one run
+
+**Decided 2026-12-23 (user):** nothing below is fixed piecemeal any more; one big run builds it all, in this order. Details are in the milestones.
+
+1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24).
+2. Bigger outdoor zones (M3).
+3. Nicer towns from the stock ones (M4).
+4. Hub model B, a town per act (M2).
+5. A trainer and quest-gated shops (M4).
+6. Several bosses in one arena (M2).
+7. The total-war campaign (M4).
+8. A victory slideshow (M4).
+9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6).
+
 ## M0: discovery and probes (this phase)
 
 - [x] Discovery docs ([discovery/](discovery/README.md)), design ([DESIGN.md](DESIGN.md)), references, reuse plan
