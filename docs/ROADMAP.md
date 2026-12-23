@@ -6,7 +6,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 **Decided 2026-12-23 (user):** nothing below is fixed piecemeal any more; one big run builds it all, in this order. Details are in the milestones.
 
-1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24).
+1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24). **Built 2026-12-23, awaiting play: rows Z24, Z25.**
 2. Bigger outdoor zones (M3).
 3. Nicer towns from the stock ones (M4).
 4. Hub model B, a town per act (M2).
@@ -81,7 +81,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - **Prison lever gates** (hw2cg_81, 2026-12-19): a cell block could leave the party facing only shut gates, with levers that must be shot through the bars (row Z17). Built: every prison floor opens its lever gates on arrival; key doors stay locked. To confirm in play: row Z18.
 - **A total-war campaign** (user idea, later, 2026-12-19): the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
 - [x] **Random NPC dialogue** (user idea, 2026-12-15) and **side quests** with a density option (`--side-quests none|few|some`, default few). **Built 2026-12-19; act 1's jobs played 2026-12-23, the rest awaiting play: rows Z19–Z24.** Three townsfolk in every town, one per kind of job (kill, hunt, find), who chat when they have nothing to offer. See DESIGN.md, Quests.
-- [ ] **Show who has a quest** (play note, 2026-12-23, hw2cg_96): a clear exclamation mark or similar on NPCs with a job. The game's own overhead quest icon should already show; check that first, then consider a marker like the quest giver's (`WaypointAdd{AttachTo}`).
+- [x] **Show who has a quest** (play note, 2026-12-23, hw2cg_96). **Built 2026-12-23, awaiting play: row Z25.** The game's own icon does show by its code, but it is a 13×19 px green "?", and the giver's marker went out within 200 px of the player (a `WaypointAdd` default). Now a marker over the head of everyone with a job on offer, visible across town and up close, plus "Has a job for you!" when you walk up. Taking the job takes both down.
 - Quest-gated shops, a trainer, and the tier-up option.
 - An optional custom victory slideshow.
 

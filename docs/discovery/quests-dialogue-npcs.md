@@ -97,10 +97,12 @@ An NPC is a thin wrapper over `A/actors/npcs/_npc_base2.inc` (EX `npc_kelly.unit
 
 | Quest state | Icon scene |
 |---|---|
-| Not taken | `q` (quest available) |
+| Not taken | `q` (quest available): a green "?", only 13×19 px (`special/questicon.inc`) |
 | Active | `qo` (in progress) |
-| Solved | `e` (ready to hand in) |
+| Solved | `e` (ready to hand in): the "!" |
 | Finished | `s` (speech "…") |
+
+  The icon shows within 400 px (`NPCUpdate`) unless the player turned `ui_show_npc_dialog_icons` off. It was too easy to miss (hw2cg_96), so townsfolk with a job on offer get a marker as well (`addJobMarker` in `levels/town.ts`), which runs the same checks as the dialog and comes down on `GameEventTrigger{QuestStarted, ID}` (149 stock uses of events 3–5 with an ID).
 
   Other prompts use `SetIcon` (`talk` = "…", `shop`, `craft`, `tier`, `important`…). A chained next quest after a finished one therefore shows `q` again. The user wants a clear "come back" marker (G8): the `e` icon on Solved is that marker. Make sure missions actually reach Solved.
 - **Placing an NPC:** put the unit in the level's `units` dict like any doodad.

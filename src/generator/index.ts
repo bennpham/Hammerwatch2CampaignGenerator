@@ -325,7 +325,11 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       questGiver: { unit: giverUnit, label: giverName, markWhileInactive: first.quests.reach },
       shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnit, tiers: shopTiers.map((t) => ({ shopId: t.shopId, flag: t.flag })) },
       waystoneAgency: plan.waystone,
-      folk: plan.folk.map(folkUnit),
+      folk: plan.folk.map((f) => ({
+        unit: folkUnit(f),
+        name: f.name,
+        jobs: [...f.quests].reverse().map((j) => ({ questId: j.questId, openFlag: j.act > 1 ? openedFlag(plan, acts[j.act - 1]) : null }))
+      })),
       entrances: acts.map((a) => ({ ...actEntrance(plan, a), label: actLabel(a), flag: a.number === 1 ? null : openedFlag(plan, a) }))
     })
   })

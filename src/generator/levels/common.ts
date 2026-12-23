@@ -1,5 +1,5 @@
 import { P, TILE } from '../hw2/model'
-import type { Hw2Level, Hw2Script, Hw2Unit, StateValue } from '../hw2/model'
+import type { Hw2Level, Hw2Script, Hw2Unit, Param, StateValue } from '../hw2/model'
 import { TileLayers } from '../hw2/tiles'
 import { placeWalls } from '../hw2/walls'
 import { HW2_UNIT_SET, tilesetSize } from '../catalog/assets'
@@ -10,6 +10,8 @@ import { HW2_UNIT_SET, tilesetSize } from '../catalog/assets'
  */
 
 export const EVENT_QUEST_STARTED = 3
+/** fires for every dead enemy; `ID` = its unit path (stock: Archibald's arena counts his soldiers with it) */
+export const EVENT_ACTOR_DESTROYED = 11
 export const EVENT_LEVEL_ENTERED = 9
 export const EVENT_CREATED_CHARACTER = 10
 /** `SetFlag.State`: Run = kept for the whole save */
@@ -40,6 +42,15 @@ export const WAYPOINT_FORWARD = 'waypoint-player-ping'
 export const WAYPOINT_NPC = 'waypoint-player-icon'
 
 export const LIGHT = 'effects/lights/light_L.png'
+
+/**
+ * A `WaypointAdd` that shows from anywhere and stays up close. By default a
+ * waypoint is hidden beyond 550 px and again within 200 px of the player
+ * (`ScriptWaypoint.ShouldShow`), so a marker on an NPC went out just as you
+ * got near enough to wonder about them (hw2cg_96). `FadeNearStart -1` turns
+ * the near fade off.
+ */
+export const alwaysShown = (): Param[] => [P.float('FadeStart', 100_000), P.float('FadeEnd', 100_001), P.float('FadeNearStart', -1), P.float('FadeNearEnd', -1)]
 
 export const px = (tiles: number): number => tiles * TILE
 

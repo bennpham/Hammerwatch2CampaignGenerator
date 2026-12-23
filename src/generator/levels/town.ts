@@ -3,10 +3,12 @@ import type { Hw2Script } from '../hw2/model'
 import { shopRef } from '../catalog/assets'
 import type { ExitTarget } from './caveFloor'
 import {
+  EVENT_QUEST_STARTED,
   FLAG_RUN,
   FLOAT_HINT,
   ICON_GENERIC,
   ICON_SHOP,
+  QUEST_FINISHED,
   QUEST_INACTIVE,
   RESPAWN_TOWN,
   TOGGLE_DISABLE,
@@ -15,10 +17,12 @@ import {
   addGuidance,
   addLight,
   addUseSpot,
+  alwaysShown,
   paintWalledArea,
   px,
   rect
 } from './common'
+import type { Point } from './common'
 
 /**
  * The town hub (hub model A, M1 size): a walled plaza, `WorldGameMode` with
@@ -44,6 +48,13 @@ export const TOWN_RETURN_START = 'town-return'
 export const FROM_START = 'from_start'
 export const FROM_ACT = 'from_act'
 
+/** A townsperson and the jobs they can offer, in the order their dialog tries them (newest act first). */
+export interface TownFolk {
+  unit: string
+  name: string
+  jobs: ReadonlyArray<{ questId: string; /** the Run flag that opens the job's act; null = always open */ openFlag: string | null }>
+}
+
 export interface TownSpec {
   title: string
   text: string
@@ -58,8 +69,8 @@ export interface TownSpec {
    */
   shop: { title: string; description: string; keeper: string; tiers: Array<{ shopId: string; flag: string | null }> }
   waystoneAgency: string
-  /** the townsfolk's units, up to one per spot in `FOLK_AT` */
-  folk: readonly string[]
+  /** the townsfolk, up to one per spot in `FOLK_AT` */
+  folk: readonly TownFolk[]
   /** where the hole leads, act 1 first; `flag` is the Run flag that opens a later act (null for act 1) */
   entrances: ReadonlyArray<ExitTarget & { label: string; resetLevel: boolean; flag: string | null }>
 }
@@ -99,6 +110,81 @@ export function townSize(): { width: number; height: number } {
   return { width: W, height: H }
 }
 
+/** how close a player comes before a job's floating text shows, in px */
+const JOB_TEXT_RADIUS = 72
+
+interface NpcMarker {
+  /** run to put the marker up */
+  show: Hw2Script
+  /** run to take it down */
+  hide: Hw2Script
+  at: Point
+}
+
+/**
+ * A marker over an NPC's head: a waypoint that shows from anywhere in town
+ * and up close, and optionally a floating text whenever somebody walks up.
+ * The game's own overhead icon for a job on offer is a 13×19 px green "?"
+ * (`special/questicon.inc`, scene `q`), easy to miss (hw2cg_96). It sits at
+ * a fixed point rather than on the unit: our NPCs never move, and a waypoint
+ * attached to one is drawn over their feet.
+ */
+function addNpcMarker(lvl: Hw2Level, at: Point, label: string, text: string | null): NpcMarker {
+  const add = lvl.addScript('WaypointAdd', at.x, at.y - 56, [P.str('Sprite', WAYPOINT_NPC), ...alwaysShown()], { label })
+  const remove = lvl.addScript('WaypointRemove', at.x + 32, at.y - 56, [P.ids('AddScripts', [add.id])], { label: `${label}: unmark` })
+  if (text === null) return { show: add, hide: remove, at }
+  const near = lvl.addCircleSensor(at.x, at.y, JOB_TEXT_RADIUS)
+  const approach = lvl.addScript('AreaTrigger', at.x - 32, at.y - 56, [P.ids('Areas', [near.id])], { enabled: false })
+  const say = lvl.addScript('ShowFloatingText', at.x, at.y - 40, [P.str('Text', text), P.int('FloatingType', FLOAT_HINT)])
+  lvl.link(approach, say)
+  const on = lvl.addScript('ToggleScripts', at.x - 32, at.y - 88, [P.int('State', TOGGLE_ENABLE), P.ids('Scripts', [approach.id])])
+  const off = lvl.addScript('ToggleScripts', at.x + 32, at.y - 88, [P.int('State', TOGGLE_DISABLE), P.ids('Scripts', [approach.id])])
+  lvl.link(add, on)
+  lvl.link(remove, off)
+  return { show: add, hide: remove, at }
+}
+
+function checkQuest(lvl: Hw2Level, at: Point, questId: string, state: number, onTrue: Hw2Script | null, onFalse: Hw2Script | null): Hw2Script {
+  return lvl.addScript(
+    'CheckQuest',
+    at.x,
+    at.y,
+    [P.str('QuestID', questId), P.int('State', state), ...(onTrue !== null ? [P.ids('OnTrue', [onTrue.id])] : []), ...(onFalse !== null ? [P.ids('OnFalse', [onFalse.id])] : [])],
+    { label: questId }
+  )
+}
+
+/** Take a marker down the moment its quest starts. */
+function unmarkOnStart(lvl: Hw2Level, marker: NpcMarker, questId: string): void {
+  const started = lvl.addScript('GameEventTrigger', marker.at.x + 64, marker.at.y - 56, [P.int('Event', EVENT_QUEST_STARTED), P.str('ID', questId)], { label: `taken: ${questId}` })
+  lvl.link(started, marker.hide)
+}
+
+/**
+ * Mark a townsperson while they have a job on offer. Follows their dialog,
+ * which shows its first showable prompt: of the jobs whose act is open, newest
+ * first, the first unfinished one counts. Not taken yet: marked. Under way:
+ * not marked, and no older job is offered either. Returns the first check, to
+ * run on every entry; acts only open, and jobs only finish, outside town.
+ */
+function addJobMarker(lvl: Hw2Level, at: Point, f: TownFolk): Hw2Script | null {
+  if (f.jobs.length === 0) return null
+  const marker = addNpcMarker(lvl, at, `${f.name}: a job`, 'Has a job for you!')
+  let next: Hw2Script | null = null
+  // built last job first: each falls back to the one after it
+  for (const [i, job] of [...f.jobs.entries()].reverse()) {
+    const y = at.y + 48 + 32 * i
+    const offered = checkQuest(lvl, { x: at.x + 96, y }, job.questId, QUEST_INACTIVE, marker.show, null)
+    const open: Hw2Script = checkQuest(lvl, { x: at.x + 64, y }, job.questId, QUEST_FINISHED, next, offered)
+    next =
+      job.openFlag === null
+        ? open
+        : lvl.addScript('CheckFlag', at.x + 32, y, [P.str('Flag', job.openFlag), P.ids('OnTrue', [open.id]), ...(next !== null ? [P.ids('OnFalse', [next.id])] : [])], { label: job.openFlag })
+    unmarkOnStart(lvl, marker, job.questId)
+  }
+  return next
+}
+
 export function buildTown(spec: TownSpec): Hw2Level {
   const lvl = new Hw2Level('effects/env/outside.env')
   lvl.gameMode = { cls: 'WorldGameMode', defaultRegion: 'his_town_haart' }
@@ -128,23 +214,19 @@ export function buildTown(spec: TownSpec): Hw2Level {
 
   // --- the quest giver, marked while the next quest is still to be taken ---------
   const giver = at('giver')
-  const npc = lvl.addUnit(spec.questGiver.unit, giver.x, giver.y)
+  lvl.addUnit(spec.questGiver.unit, giver.x, giver.y)
   addLight(lvl, giver.x, giver.y, WARM, 160)
-  const marker = lvl.addScript('WaypointAdd', giver.x, giver.y - 32, [P.str('Sprite', WAYPOINT_NPC), P.ids('AttachTo', [npc.id])], {
-    label: spec.questGiver.label
-  })
-  const markIf = lvl.addScript('CheckQuest', giver.x + 48, giver.y - 32, [
-    P.str('QuestID', spec.questGiver.markWhileInactive),
-    P.int('State', QUEST_INACTIVE),
-    P.ids('OnTrue', [marker.id])
-  ])
-  lvl.link(entered, markIf)
+  const giverMark = addNpcMarker(lvl, giver, spec.questGiver.label, null)
+  lvl.link(entered, checkQuest(lvl, { x: giver.x + 48, y: giver.y - 32 }, spec.questGiver.markWhileInactive, QUEST_INACTIVE, giverMark.show, null))
+  unmarkOnStart(lvl, giverMark, spec.questGiver.markWhileInactive)
 
-  // --- the townsfolk; their overhead icons say who has a job ------------------------
-  spec.folk.forEach((unit, i) => {
+  // --- the townsfolk; a marker says who has a job ------------------------------------
+  spec.folk.forEach((f, i) => {
     const [tx, ty] = FOLK_AT[i]
-    lvl.addUnit(unit, px(tx), px(ty))
+    lvl.addUnit(f.unit, px(tx), px(ty))
     addLight(lvl, px(tx), px(ty), WARM, 160)
+    const first = addJobMarker(lvl, { x: px(tx), y: px(ty) }, f)
+    if (first !== null) lvl.link(entered, first)
   })
 
   // --- shop stall -------------------------------------------------------------------

@@ -6,7 +6,7 @@ There are about 217 node classes under `A/scripts/WorldScript/`, and class names
 
 | Enum | Values |
 |---|---|
-| `GameEventTrigger.Event` | PlayerKilledActor 0, PlayerCollectedItem 1, PlayerLostItem 2, QuestStarted 3, QuestFinished 4, FlagSet 5, FlagDeleted 6, QuestMissionsCompleted 7, WeatherChanged 8, **LevelEntered 9**, **PlayerCreatedCharacter 10**, ActorDestroyed 11. Optional `ID` filter. |
+| `GameEventTrigger.Event` | PlayerKilledActor 0, PlayerCollectedItem 1, PlayerLostItem 2, QuestStarted 3, QuestFinished 4, FlagSet 5, FlagDeleted 6, QuestMissionsCompleted 7, WeatherChanged 8, **LevelEntered 9**, **PlayerCreatedCharacter 10**, ActorDestroyed 11. Optional `ID` filter: a flag, a quest id, or for 0 and 11 a unit path (stock: Archibald's arena counts his soldiers with 11). |
 | `SetFlag.State` (`FlagBank.as`) | Off 0 (clears), Level 1, **Run 2** (persists in the save), Town 3, TownAll 4, HostTown 5. Level flags are dropped on Continue (`BaseGameMode.as:1434`). |
 | `UseTrigger.Icon` | None 0, Generic 1, Cross 2, Key 3, Shop 4, Speech 5, Exit 6, Question, Revive, Light, Lockpick, Button |
 | `AreaTrigger.Event` / `.Filter` | OnEnter 1, OnExit. Filter is a bitmask, PlayerActor = 2 (the default). |
@@ -37,7 +37,7 @@ There are about 217 node classes under `A/scripts/WorldScript/`, and class names
 | `UseTrigger` | `Areas`, `Icon=1`, `IconDisabled`, `OnlyHost`, `Priority`; source `User` |
 | `UseIfHasItemTrigger` | — (also TS's custom `UseIfHasEquippedItemTrigger`) |
 | `GlobalEventTrigger` | `EventName` (`GlobalEventTriggerRanged` adds `Size`) |
-| `UnitDestroyedTrigger` | `Units` (feed); source `Instigator` |
+| `UnitDestroyedTrigger` | `Units` (feed); source `Instigator`. Registers a callback on the units in the feed. Neither it nor `SpawnUnit` has a `Save`, so whether a link to a spawned unit survives Continue is unknown (→ Z24). `Variable` does save its value [VERIFIED by code]. |
 | `UnitDamagedTrigger`, `UnitPickedUpTrigger`, `UnitEventTrigger`, `ActorHealthTrigger` | — |
 | `TimerTrigger` | `Frequency=1000` ms |
 | `GameTimeTrigger`, `GameTimerTrigger`, `GameTimedScriptLink`, `WorldTimeDelayedEvent` | Clock-based. **Not used by the generator.** |
