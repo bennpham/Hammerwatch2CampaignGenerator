@@ -28,6 +28,7 @@ import { buildStartZone } from './levels/startZone'
 import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START } from './levels/town'
 import type { TownSpec } from './levels/town'
 import { floorTheme } from './catalog/themes'
+import { TRAINER_BODY, questShopFile, questShops, renderQuestShops, writeTrainer } from './townServices'
 import { floorSideQuests, sideQuestTitle, writeTownsfolk } from './sideQuests'
 
 export type { CampaignParameters } from './config/parameters'
@@ -276,7 +277,10 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   // --- the townsfolk: side quests and chatter --------------------------------------------------
   const folkDialog = (f: { key: string }): string => `${id}_${f.key}`
   const folkUnit = (f: { key: string }): string => `actors/npcs/${id}_${f.key}.unit`
-  writeTownsfolk(q, plan, folkDialog, k, params.xpMultiplier)
+  writeTownsfolk(q, plan, folkDialog, k, params.xpMultiplier, params.questShops)
+  const trainerUnit = `actors/npcs/${id}_trainer.unit`
+  const trainerDialog = `${id}_trainer`
+  if (params.trainer) writeTrainer(q, trainerDialog, k('npc.trainer.name', 'Trainer'), k)
 
   // --- the start kit: once per character, on creation (DESIGN.md, Progression options) -------------
   const kit = hasStartKit(params)
@@ -378,6 +382,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       questGiver: { unit: giverUnit, label: giverName, markWhileInactive: first.quests.reach },
       shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnit, tiers: shopTiers.map((t) => ({ shopId: t.shopId, flag: t.flag })) },
       waystoneAgency: plan.waystone,
+      trainer: params.trainer ? trainerUnit : undefined,
       folk: townsfolk,
       entrances: waysFrom(first)
     }, layout)
@@ -396,6 +401,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
             questGiver: { unit: giverUnit, label: giverName, markWhileInactive: null },
             shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnitOf(a), tiers: [{ shopId: TOWN_SHOP.byTier[a.tier], flag: null }] },
             waystoneAgency: a.town.waystone,
+            trainer: params.trainer ? trainerUnit : undefined,
             folk: townsfolk,
             entrances: waysFrom(a)
           },
@@ -518,6 +524,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       .filter((a) => a.town !== null)
       .map((a) => ({ path: keeperUnitOf(a), content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialog}_act${a.number}`, body: plan.keeperBody }) })),
     ...plan.folk.map((f) => ({ path: folkUnit(f), content: renderNpcUnit({ displayName: f.name, dialog: `${dialogFile}:${folkDialog(f)}`, body: f.body }) })),
+    ...(params.trainer ? [{ path: trainerUnit, content: renderNpcUnit({ displayName: 'Trainer', dialog: `${dialogFile}:${trainerDialog}`, body: TRAINER_BODY }) }] : []),
+    ...(params.questShops ? [{ path: questShopFile(id), content: renderQuestShops(questShops(plan)) }] : []),
     {
       path: victoryGui,
       content: victoryPopup

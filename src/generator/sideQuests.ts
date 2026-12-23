@@ -20,6 +20,7 @@ import type { SideQuestDensity } from './config/parameters'
 import { scaledQuestXp } from './hw2/progression'
 import { flagConditional, npcTextures, questConditional } from './hw2/textFiles'
 import type { QuestScript } from './hw2/textFiles'
+import { questShopFile, questShopName, questShopOf } from './townServices'
 import type { FloorSideQuest } from './levels/sideQuests'
 
 /**
@@ -196,7 +197,7 @@ export function floorSideQuests(folk: readonly Townsperson[], act: ActPlan, i: n
 }
 
 /** The side quests and the townsfolk's dialogs, into the campaign's quest script. */
-export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f: Townsperson) => string, k: (key: string, text: string) => string, xpMultiplier: number): void {
+export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f: Townsperson) => string, k: (key: string, text: string) => string, xpMultiplier: number, shops = false): void {
   for (const f of plan.folk) {
     for (const job of f.quests) {
       const a = plan.acts[job.act - 1]
@@ -204,7 +205,7 @@ export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f:
       const title = sideQuestTitle(plan, job)
       const todo = job.kind === 'kill' ? `Kill ${job.count} ${RACE_INFO[a.race].plural}` : job.kind === 'hunt' ? `Find and slay ${job.target}` : `Find ${job.target}`
       q.comment(`Side quest, act ${job.act}, ${job.kind}: optional, pays where it is done (no hand-in).`)
-      q.call('CreateQuest', job.questId, k(`${at}.name`, title), k(`${at}.detail`, `${capital(todo)} in ${a.name}. A job for ${f.name} of ${plan.townName}.`))
+      q.call('CreateQuest', job.questId, k(`${at}.name`, title), k(`${at}.detail`, `${capital(todo)} in ${a.name}. A job for ${f.name} of ${plan.townName}.${shops ? ` Once it is done, ${f.name} sells to you: ${questShopName(job.kind).toLowerCase()}.` : ''}`))
       q.call('SetObjectiveDescription', k(`${at}.objective`, `${todo} in ${a.name}`))
       // a kill mission without a quest-log text shows its own "n / N" there (KillEnemy.as GetDescription)
       // `AddMissionKillEnemyUnits` can't be used: GenerationHelper.inc's textual %replace of `…Unit` hits it too,
@@ -231,6 +232,15 @@ export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f:
       q.call('SetActiveText', k(`${at}.active`, job.active))
       // never shown (nothing is handed in), but the prompt requires one
       q.call('SetFinishedText', k(`${at}.done`, f.chatter.thanks[0]))
+    }
+    if (shops) {
+      // a finished job opens their shop, at that act's tier; the newest act's goods first
+      for (const job of [...f.quests].reverse()) {
+        q.call('AddShopPrompt', `${questShopFile(plan.id)}:${questShopOf(plan, job).id}`)
+        q.call('AddConditional', questConditional('finished', job.questId))
+        q.call('SetText', k(`npc.${f.key}.shop`, `${f.chatter.thanks[0]} Now, see what I kept back for you.`))
+        q.call('SetShopDescription', k(`npc.${f.key}.shop.name`, questShopName(job.kind)))
+      }
     }
     const chat = (stage: string, lines: readonly string[], conditions: readonly string[]): void => {
       q.call('AddTimedPrompt', '')

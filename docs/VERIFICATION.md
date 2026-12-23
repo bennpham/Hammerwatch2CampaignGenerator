@@ -256,3 +256,12 @@ Everything here is an option that is off by default (the commands at the end of 
 | F9 | Its shop | The stall and the shopkeeper sell the act's tier; the main town still sells act 1's. | ☐ |
 | F10 | Dying in act 2 | The revive button shows the act town's name, and you wake up there. Going up from act 2's first level also leads there. | ☐ |
 | F11 | The waystones | The act town's lists the main town and the checkpoints; the main town's lists the act town once act 1's boss is dead. Neither lists the town you are in. The main town's hole then leads to the act town, not back into act 1. | ☐ |
+
+**Trainer and quest shops.** `--trainer --quest-shops --side-quests some`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F12 | The trainer, below master tier | At level 5 / 15 / 30 with 1,000 / 5,000 / 10,000 gold they offer the next tier; accepting takes the gold and raises only your tier. Without the level or gold they say what is missing. | ☐ |
+| F13 | The trainer, unlearning | At master with 30,000 gold they offer to make you forget your skills. Accepting takes the gold and gives the skill points back. | ☐ |
+| F14 | A townsperson after their job is done. **ASSUMED: a shop file of our own with the game's loot tables loads** | Talking to them opens a shop: the hunter sells weapons and healing, the warden armor and keys, the peddler trinkets and potions, of the job's act's tier. A newer job of theirs is offered before the shop. | ☐ |
+| F15 | Main path untouched | The campaign can be finished without ever talking to the trainer or doing a job; the Armory sells from the start. | ☐ |

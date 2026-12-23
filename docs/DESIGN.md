@@ -110,6 +110,8 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 
   - Targets stand on the room's own quest spots (`prefabs/loot/quest.pfb`), with a marker, and only while the job is active.
   - A job is offered once its act is open, the newest act's first. It pays where it is done (no walk back), once. **Never time-gated, never in the way.**
+- **Shops that open through quests** (`questShops`, `--quest-shops`, off): once a job of theirs is done, each of the townsfolk sells goods of that act's tier. The Armory is open from the start, so nothing is ever blocked.
+- **A trainer** (`trainer`, `--trainer`, off): raises a tier early, or makes a character forget its skills, for the official trainers' prices.
 - **Townsfolk chatter:** with nothing to offer, the townsfolk say a random line. The lines are drawn per seed, and change after each boss, after a job of theirs, and after the victory.
 
 ## Progression options
@@ -124,7 +126,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | First act's enemies (`firstActTier`, `--first-act-tier start\|T`) | start | start, apprentice … master | Enemy tier of the start road and act 1; later acts climb from it to master. `start` follows the start tier, so an Endgame start meets master enemies throughout. |
 | Preset "Endgame start" (`--endgame`, a checkbox in the app) | off | — | Level 50 + master + 100,000 gold + epic gear. Go shopping, then go straight for the final boss. Row S5. |
 | Persistent characters | on | on / off | Forced `PERSISTENT_CHARS`: a character carries over between saves and new games of this campaign. It does **not** bring in official-campaign characters (M1), nor characters from another campaign or another build of the same one (P8). Both are game limits. Every character is created in its own campaign, so start options apply once, at creation. |
-| Tier-ups (`tierUps`, `--no-tier-ups`) | on | on / off | `AddRewardTierUpgrade` (the `GiveTier` effect, which only ever raises): the town quest gives act 1's tier, each act boss the next act's, and a hidden catch-up quest per act gives a character created inside it (a late joiner) the act's tier. A trainer NPC is M4. Rows A6, A7. |
+| Tier-ups (`tierUps`, `--no-tier-ups`) | on | on / off | `AddRewardTierUpgrade` (the `GiveTier` effect, which only ever raises): the town quest gives act 1's tier, each act boss the next act's, and a hidden catch-up quest per act gives a character created inside it (a late joiner) the act's tier. The optional trainer sells the same step early. Rows A6, A7. |
 
 ## World options
 

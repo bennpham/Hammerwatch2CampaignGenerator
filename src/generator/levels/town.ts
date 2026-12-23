@@ -117,6 +117,8 @@ export interface TownSpec {
    */
   shop: { title: string; description: string; keeper: string; tiers: Array<{ shopId: string; flag: string | null }> }
   waystoneAgency: string
+  /** the trainer's unit; none by default */
+  trainer?: string
   /** the townsfolk, up to one per spot in `FOLK_AT` */
   folk: readonly TownFolk[]
   /** where the hole leads, act 1 first; `flag` is the Run flag that opens a later act (null for act 1) */
@@ -293,6 +295,12 @@ export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2
     const first = addJobMarker(lvl, { x, y }, f)
     if (first !== null) lvl.link(entered, first)
   })
+
+  if (spec.trainer !== undefined) {
+    const { x, y } = layout.trainer
+    lvl.addUnit(spec.trainer, x, y)
+    addLight(lvl, x, y, WARM, 160)
+  }
 
   // --- shop stall -------------------------------------------------------------------
   const shop = at('shop')

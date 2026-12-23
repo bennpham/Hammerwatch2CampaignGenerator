@@ -10,7 +10,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 2. Bigger outdoor zones (M3). **Built 2026-12-23, awaiting play: rows F1–F3.**
 3. Nicer towns from the stock ones (M4). **Built 2026-12-23, awaiting play: rows F4–F7.**
 4. Hub model B, a town per act (M2). **Built 2026-12-23, awaiting play: rows F8–F11.**
-5. A trainer and quest-gated shops (M4).
+5. A trainer and quest-gated shops (M4). **Built 2026-12-23, awaiting play: rows F12–F15.**
 6. Several bosses in one arena (M2).
 7. The total-war campaign (M4).
 8. A victory slideshow (M4).
@@ -82,7 +82,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - **A total-war campaign** (user idea, later, 2026-12-19): the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
 - [x] **Random NPC dialogue** (user idea, 2026-12-15) and **side quests** with a density option (`--side-quests none|few|some`, default few). **Built 2026-12-19; act 1's jobs played 2026-12-23, the rest awaiting play: rows Z19–Z24.** Three townsfolk in every town, one per kind of job (kill, hunt, find), who chat when they have nothing to offer. See DESIGN.md, Quests.
 - [x] **Show who has a quest** (play note, 2026-12-23, hw2cg_96). **Built 2026-12-23, awaiting play: row Z25.** The game's own icon does show by its code, but it is a 13×19 px green "?", and the giver's marker went out within 200 px of the player (a `WaypointAdd` default). Now a marker over the head of everyone with a job on offer, visible across town and up close, plus "Has a job for you!" when you walk up. Taking the job takes both down.
-- Quest-gated shops, a trainer, and the tier-up option.
+- [x] Quest-gated shops, a trainer, and the tier-up option. **Built 2026-12-23 as options (`--quest-shops`, `--trainer`), awaiting play: rows F12–F15.** The tier-up option was built in M2 (`--no-tier-ups`).
 - An optional custom victory slideshow.
 
 ## M5: progression options

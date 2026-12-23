@@ -192,13 +192,13 @@ describe.skipIf(HW2_ROOT === null)('the quest script (the game install)', () => 
     return lines.filter((line) => {
       const code = line.replace(/"[^"]*"/g, '""')
       const out = rules.reduce((t, [from, to]) => t.replaceAll(from, to), code)
-      const method = /([A-Za-z]+)\(["{\dtf)]/.exec(out)?.[1]
+      const method = /([A-Za-z]+)\(["{\dtf)-]/.exec(out)?.[1]
       return !/\bgen\./.test(out) || /\.gen\b/.test(out) || method === undefined || !new RegExp(`\\b${method}\\(`).test(library)
     })
   }
 
   it('still makes sense after the helper has replaced its names (hw2cg_95: one bad call loses every quest and dialog)', () => {
-    for (const params of [{ sideQuests: 'some' }, { sideQuests: 'none' }, { sideQuests: 'some', startGear: 'legendary', startLevel: 50, startGold: 1000, startTier: 'master' }] as const) {
+    for (const params of [{ sideQuests: 'some' }, { sideQuests: 'none' }, { sideQuests: 'some', startGear: 'legendary', startLevel: 50, startGold: 1000, startTier: 'master' }, { sideQuests: 'some', trainer: true, questShops: true, hub: 'acts' }] as const) {
       expect(badCalls(questFile(gen(params).files))).toEqual([])
     }
     // the call that broke hw2cg_95

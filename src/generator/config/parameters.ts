@@ -81,6 +81,10 @@ export interface CampaignParameters {
    * open act, or `acts`, a small town of its own at the start of each act after the first
    */
   hub: HubModel
+  /** a trainer in town: a higher tier early, or the skills back, for gold (townServices.ts) */
+  trainer: boolean
+  /** the townsfolk open shops of their own once a job of theirs is done; needs side quests */
+  questShops: boolean
 }
 
 export const HUB_MODELS = ['single', 'acts'] as const
@@ -125,7 +129,9 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   sideQuests: 'few',
   zoneSize: 'small',
   town: 'square',
-  hub: 'single'
+  hub: 'single',
+  trainer: false,
+  questShops: false
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
@@ -168,7 +174,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('acts', p.acts)
   intIn('floorsPerAct', p.floorsPerAct)
   intIn('checkpointEvery', p.checkpointEvery)
-  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones'] as const) bool(b)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops'] as const) bool(b)
   if (p.theme !== 'random' && !FLOOR_THEMES.some((t) => t.id === p.theme)) {
     errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
   }
@@ -196,5 +202,6 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   if (!(ZONE_SIZE_IDS as readonly string[]).includes(p.zoneSize)) errors.push(`zoneSize must be one of ${ZONE_SIZE_IDS.join(', ')} (got "${p.zoneSize}")`)
   if (!(TOWN_CHOICES as readonly string[]).includes(p.town)) errors.push(`town must be one of ${TOWN_CHOICES.join(', ')} (got "${p.town}")`)
   if (!(HUB_MODELS as readonly string[]).includes(p.hub)) errors.push(`hub must be one of ${HUB_MODELS.join(', ')} (got "${p.hub}")`)
+  if (p.questShops === true && p.sideQuests === 'none') errors.push('questShops needs side quests: the shops open by doing them')
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }

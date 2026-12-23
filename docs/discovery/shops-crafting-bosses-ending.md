@@ -14,6 +14,8 @@ There are two ways to open a shop:
 | `ShopArea{Shop="tweak/shop/shops.sval:<id>", Title, Description, #Player:[use, User]}` behind a `UseTrigger{Icon 4}` | A stall, no NPC | **IN-GAME:** the archived generator's stalls opened and buying worked (2026-10-16). |
 | NPC dialog `AddShopPrompt("<file>:<id>")`, or `AddOptionsPrompt` + `AddShopAsOption` | How the official game does it | Stock store NPCs have time-gated `Dialog`/`Schedule` blocks, so use our own wrappers. |
 
+**Our quest shops** (`src/generator/townServices.ts`) are such a file, `tweak/shop/<id>_shops.sval`. Its `loot` names the game's own tables: `shop_equipment_attack|noaccessory|accessory|any_<tier>` and `shop_general_<tier>` exist for all four tiers in `A/tweak/shop/shops_loot.sval` [VERIFIED]. In play: ASSUMED → **F14**.
+
 **Tiered stock** (the Shaftlocke pattern): gate prompts or `ShopArea` variants by Run flags (`<id>_act<N>_reached`) so the shop offers better tiers as acts are reached. The archived generator did this with `CheckFlag` chains.
 
 ## Crafting, potions, rest [VERIFIED]

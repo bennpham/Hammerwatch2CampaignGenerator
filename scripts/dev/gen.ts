@@ -3,7 +3,7 @@
 //                  [--no-fresh-floors] [--theme random|cave_light|cave_dark|prison] [--players N]
 //                  [--no-persist] [--debug] [--xp N] [--start-level N] [--start-tier T] [--start-gold N] [--start-gear none|Q] [--endgame] [--first-act-tier start|T]
 //                  [--start road|beach|escape|desert|random] [--no-act-zones] [--side-quests none|few|some] [--zone-size small|medium|large]
-//                  [--town square|haarts|scalem|aventurine|camp|random] [--hub single|acts]
+//                  [--town square|haarts|scalem|aventurine|camp|random] [--hub single|acts] [--trainer] [--quest-shops]
 //                  [--out DIR] [--install [--hw2 DIR] [--keep-source]]
 // Writes the unpacked scenario folder to DIR (default ./out-scenarios/<id>);
 // --install instead packs it into <HW2>/scenarios/<id>.hsc with PACKAGER (Steam must be running).
@@ -40,6 +40,8 @@ if (opt('side-quests') !== undefined) params.sideQuests = opt('side-quests') as 
 if (opt('zone-size') !== undefined) params.zoneSize = opt('zone-size') as CampaignParameters['zoneSize']
 if (opt('town') !== undefined) params.town = opt('town') as CampaignParameters['town']
 if (opt('hub') !== undefined) params.hub = opt('hub') as CampaignParameters['hub']
+if (args.includes('--trainer')) params.trainer = true
+if (args.includes('--quest-shops')) params.questShops = true
 if (args.includes('--endgame')) Object.assign(params, ENDGAME_START)
 params.xpMultiplier = num('xp') ?? params.xpMultiplier
 params.startLevel = num('start-level') ?? params.startLevel
