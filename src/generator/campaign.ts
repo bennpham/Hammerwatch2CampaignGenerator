@@ -12,7 +12,7 @@ import { START_KINDS } from './config/parameters'
 import type { CampaignParameters, StartKind } from './config/parameters'
 import { npcTextures } from './hw2/textFiles'
 import { FROM_ACT_FLOOR } from './levels/bossArena'
-import { FROM_ACT } from './levels/town'
+import { FROM_ACT, FROM_START } from './levels/town'
 import { ZONE_FROM_ABOVE, ZONE_FROM_BELOW } from './levels/outdoorZone'
 import { BIOME_IDS } from './outdoor/biomes'
 import type { BiomeId } from './outdoor/biomes'
@@ -56,6 +56,10 @@ import type { Townsperson } from './sideQuests'
  *
  * The start, zone and townsfolk draws come after every older draw, so adding
  * them left the rest of each seed's plan as it was.
+ *
+ * - **Hub model B** (`hub: 'acts'`): every act after the first starts in a
+ *   small town of its own, between the arena before it and the act. The way
+ *   on, the ways home and the waystones follow `actTownPath`/`actEntrance`.
  *
  * Main quests: "Find <town>" (handed in at the quest giver), then per act
  * "Act N: <name>" (taken from the giver for act 1; finished on arrival) and
@@ -116,6 +120,8 @@ export interface ActPlan {
   quests: { reach: string; boss: string; tier: string }
   /** the outdoor zone before the first floor, or null */
   zone: { path: string; biome: BiomeId } | null
+  /** hub model B: the act's own town, before its zone or first floor; null for act 1 (the main town) and in model A */
+  town: { path: string; name: string; reachedFlag: string; waystone: string } | null
 }
 
 /** How the campaign opens. The level a new game starts in is `paths.start`. */
@@ -244,7 +250,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       reachedFlag: `${id}_act${a}_reached`,
       clearedFlag: a === params.acts ? `${id}_victory` : `${id}_act${a}_cleared`,
       quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss`, tier: `${id}_tier_act${a}` },
-      zone: null
+      zone: null,
+      town: null
     })
   }
 
@@ -271,6 +278,13 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const keeperBody = bodies.find((b) => b !== giverBody) ?? giverBody
   const folk = planTownsfolk(folkSeed, { id, townName, giverName, acts, takenBodies: [giverBody, keeperBody] }, params.sideQuests, (r) => HW2_ENEMY_RACES[r].units)
   const town = params.town === 'random' ? pick(rand, ['square', ...STOCK_TOWN_IDS] as const) : params.town
+  if (params.hub === 'acts') {
+    const names = TOWN_NAMES.filter((n) => n !== townName)
+    for (const act of acts.slice(1)) {
+      const name = names.splice(rand.nextInt(names.length), 1)[0]
+      act.town = { path: `${dir}/act${act.number}_town.lvl`, name, reachedFlag: `${id}_act${act.number}_town_reached`, waystone: `${id}_waystone_act${act.number}` }
+    }
+  }
 
   return {
     id,
@@ -309,7 +323,7 @@ export function floorLinks(plan: CampaignPlan, act: ActPlan, i: number): { up: L
       ? { level: act.floors[i - 1].path, startId: START_FROM_BELOW, resetLevel: false }
       : act.zone !== null
         ? { level: act.zone.path, startId: ZONE_FROM_BELOW, resetLevel: false }
-        : { level: plan.paths.town, startId: FROM_ACT, resetLevel: false }
+        : { level: actTownPath(plan, act), startId: FROM_ACT, resetLevel: false }
   const down: Link =
     i === act.floors.length - 1
       ? { level: act.arena, startId: FROM_ACT_FLOOR, resetLevel: true }
@@ -323,8 +337,18 @@ export function onwardFrom(plan: CampaignPlan, act: ActPlan): Link | null {
   return next === undefined ? null : actEntrance(plan, next)
 }
 
-/** The way into an act: its outdoor zone, else its first floor. Going down, so fresh when floors are. */
+/** The town an act belongs to: its own (hub model B), else the main town. */
+export function actTownPath(plan: CampaignPlan, act: ActPlan): string {
+  return act.town?.path ?? plan.paths.town
+}
+
+/** The way into an act: its own town if it has one (never reset), else straight down. */
 export function actEntrance(plan: CampaignPlan, act: ActPlan): Link {
+  return act.town !== null ? { level: act.town.path, startId: FROM_START, resetLevel: false } : actDescent(plan, act)
+}
+
+/** The way down from an act's town: its outdoor zone, else its first floor. Going down, so fresh when floors are. */
+export function actDescent(plan: CampaignPlan, act: ActPlan): Link {
   return act.zone !== null
     ? { level: act.zone.path, startId: ZONE_FROM_ABOVE, resetLevel: plan.freshFloors }
     : { level: act.floors[0].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors }

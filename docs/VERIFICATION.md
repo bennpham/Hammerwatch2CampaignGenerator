@@ -247,3 +247,12 @@ Everything here is an option that is off by default (the commands at the end of 
 | F5 | Our services in it | The announcement says which way is down, and the marker leads there. The hole, waystone, stall with its shopkeeper, well, giver and townsfolk all stand on open ground and work as in the square town. | ☐ |
 | F6 | Coming back | Dying and reviving, "To town" from an arena, and coming up from an act all land on open ground in the town. | ☐ |
 | F7 | Houses | Doors open and you can walk in and out. You can't get stuck inside, or out past the hedge. | ☐ |
+
+**A town per act** (hub model B). `--hub acts --acts 2 --floors 1`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F8 | "Onward" after act 1's boss | You arrive in a small town with its own name, two houses you can enter, a well, a waystone, a stall with a shopkeeper, the giver and the townsfolk. The marker leads to the hole between the houses. **ASSUMED: `house_stone_1_*` prefabs look right on every ground** (snow shows no white over their floors). | ☐ |
+| F9 | Its shop | The stall and the shopkeeper sell the act's tier; the main town still sells act 1's. | ☐ |
+| F10 | Dying in act 2 | The revive button shows the act town's name, and you wake up there. Going up from act 2's first level also leads there. | ☐ |
+| F11 | The waystones | The act town's lists the main town and the checkpoints; the main town's lists the act town once act 1's boss is dead. Neither lists the town you are in. The main town's hole then leads to the act town, not back into act 1. | ☐ |

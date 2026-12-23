@@ -1,4 +1,4 @@
-import { actEntrance, firstActTierOf, floorLinks, onwardFrom, openedFlag, planCampaign, TOWN_SHOP } from './campaign'
+import { actDescent, actEntrance, actTownPath, firstActTierOf, floorLinks, onwardFrom, openedFlag, planCampaign, TOWN_SHOP } from './campaign'
 import type { ActPlan, CampaignPlan } from './campaign'
 import { START_FROM_ABOVE, START_FROM_BELOW } from './catalog/randomCave'
 import { Rand } from './core/rand'
@@ -23,8 +23,10 @@ import { buildBossArena } from './levels/bossArena'
 import { renderVictoryPopup } from './hw2/victoryPopup'
 import { buildCaveFloor } from './levels/caveFloor'
 import { addHookshot, addStartKit } from './levels/common'
+import { actTownLayout } from './levels/actTown'
 import { buildStartZone } from './levels/startZone'
 import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START } from './levels/town'
+import type { TownSpec } from './levels/town'
 import { floorTheme } from './catalog/themes'
 import { floorSideQuests, sideQuestTitle, writeTownsfolk } from './sideQuests'
 
@@ -50,6 +52,8 @@ export interface CampaignSummary {
     boss: string
     /** the outdoor zone's biome, or null */
     zone: string | null
+    /** hub model B: the name of the act's own town, or null */
+    town: string | null
     /** the townsfolk's optional jobs, as the quest log names them */
     sideQuests: string[]
     floors: Array<{ depth: number; room: string; size: string; exit: string; checkpoint: boolean }>
@@ -119,6 +123,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
         race: a.race,
         boss: a.boss.name,
         zone: a.zone?.biome ?? null,
+        town: a.town?.name ?? null,
         sideQuests: plan.folk.flatMap((f) => f.quests.filter((q) => q.act === a.number).map((q) => `${sideQuestTitle(plan, q)} (${f.name})`)),
         floors: a.floors.map((f) => ({ depth: f.depth, room: f.room, size: f.size, exit: f.exit.dir, checkpoint: f.checkpoint !== null }))
       })),
@@ -196,17 +201,26 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('SetText', k('giver.victory', `You did it! ${capitalize(last.boss.called)} is dead and ${townName} is safe. The waystone is yours if you want another fight.`))
   q.call('AddTimedPrompt', '')
   q.call('SetIcon', 'talk')
-  q.call('SetText', k('giver.talk', `Go on. The hole leads to the furthest act you have opened, and the waystone to any act or checkpoint you have reached.${params.sideQuests === 'none' ? '' : ' Folk in town have jobs for you, too.'}`)).blank()
+  q.call('SetText', k('giver.talk', `Go on. The hole leads to the furthest act you have opened, and the waystone to any ${params.hub === 'acts' ? 'town' : 'act'} or checkpoint you have reached.${params.sideQuests === 'none' ? '' : ' Folk in town have jobs for you, too.'}`)).blank()
 
   // --- the shopkeeper: the stall's stock, highest act reached first (G1: first showable prompt) ----
   q.comment(`${TOWN_SHOP.keeperName}: stands behind the stall and opens its shop; better stock as acts are reached.`)
   q.call('CreateDialog', keeperDialog, k('npc.keeper.name', TOWN_SHOP.keeperName))
-  const shopTiers = shopTierList(plan)
+  // hub model B: every town stocks its own act's tier
+  const allTiers = shopTierList(plan)
+  const shopTiers = params.hub === 'acts' ? allTiers.slice(0, 1) : allTiers
   for (const tier of [...shopTiers].reverse()) {
     q.call('AddShopPrompt', shopRef(tier.shopId))
     if (tier.flag !== null) q.call('AddConditional', flagConditional(tier.flag))
     q.call('SetText', k(`keeper.greet.${tier.tier}`, `${TOWN_SHOP.description}, for anyone headed below.`))
     q.call('SetShopDescription', k(`keeper.shop.${tier.tier}`, `${TOWN_SHOP.title}: ${tier.tier} stock`))
+  }
+  for (const a of acts) {
+    if (a.town === null) continue
+    q.call('CreateDialog', `${keeperDialog}_act${a.number}`, k('npc.keeper.name', TOWN_SHOP.keeperName))
+    q.call('AddShopPrompt', shopRef(TOWN_SHOP.byTier[a.tier]))
+    q.call('SetText', k(`keeper.greet.${a.tier}`, `${TOWN_SHOP.description}, for anyone headed below.`))
+    q.call('SetShopDescription', k(`keeper.shop.${a.tier}`, `${TOWN_SHOP.title}: ${a.tier} stock`))
   }
   q.blank()
 
@@ -283,34 +297,55 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   }
 
   // --- the waystone: every act opened so far, then the act's checkpoint floors ---------------
+  // Hub model B: a waystone in every town, listing the other towns in place of the act entrances.
+  const waystone = (agency: string, title: string, here: string): TravelAgency => ({
+    id: agency,
+    title,
+    destinations: acts.flatMap((a) => {
+      const way = actDescent(plan, a)
+      const town = actTownPath(plan, a)
+      const act =
+        params.hub === 'single'
+          ? [{ name: k(`travel.act${a.number}`, actLabel(a)), level: way.level, spawnId: way.startId, price: 0, time: 0, flag: openedFlag(plan, a), resetLevel: way.resetLevel }]
+          : town === here
+            ? []
+            : [
+                {
+                  name: k(`travel.town${a.number}`, `${a.town?.name ?? townName} (act ${a.number})`),
+                  level: town,
+                  spawnId: TOWN_RETURN_START,
+                  price: 0,
+                  time: 0,
+                  flag: a.town === null ? plan.flags.townReached : openedFlag(plan, a),
+                  resetLevel: false
+                }
+              ]
+      return [
+        ...act,
+        // a checkpoint on the act's own entrance is already listed (model B: it's the act town's hole)
+        ...a.floors
+          .filter((f) => f.checkpoint !== null && f.path !== way.level)
+          .map((f) => ({
+            name: k(`travel.cp${f.depth}`, `${actLabel(a)}, depth ${f.index}`),
+            level: f.path,
+            spawnId: START_FROM_ABOVE,
+            price: 0,
+            time: 0,
+            flag: f.checkpoint!,
+            resetLevel: plan.freshFloors
+          }))
+      ]
+    })
+  })
   const travel: TravelAgency[] = [
-    {
-      id: plan.waystone,
-      title: k('travel.title', `${townName} Waystone`),
-      destinations: acts.flatMap((a) => {
-        const way = actEntrance(plan, a)
-        return [
-          { name: k(`travel.act${a.number}`, actLabel(a)), level: way.level, spawnId: way.startId, price: 0, time: 0, flag: openedFlag(plan, a), resetLevel: way.resetLevel },
-          // a checkpoint on the act's own entrance is already listed
-          ...a.floors
-            .filter((f) => f.checkpoint !== null && f.path !== way.level)
-            .map((f) => ({
-              name: k(`travel.cp${f.depth}`, `${actLabel(a)}, depth ${f.index}`),
-              level: f.path,
-              spawnId: START_FROM_ABOVE,
-              price: 0,
-              time: 0,
-              flag: f.checkpoint!,
-              resetLevel: plan.freshFloors
-            }))
-        ]
-      })
-    }
+    waystone(plan.waystone, k('travel.title', `${townName} Waystone`), plan.paths.town),
+    ...acts.flatMap((a) => (a.town === null ? [] : [waystone(a.town.waystone, k(`travel.title${a.number}`, `${a.town.name} Waystone`), a.town.path)]))
   ]
 
   // --- levels ------------------------------------------------------------------------------
   const giverUnit = `actors/npcs/${id}_giver.unit`
   const keeperUnit = `actors/npcs/${id}_keeper.unit`
+  const keeperUnitOf = (a: ActPlan): string => `actors/npcs/${id}_keeper_act${a.number}.unit`
   const victoryGui = `gui/${id}_victory.gui`
   const levels: LevelFile[] = []
   // outdoor zones draw from their own seeded stream, in level order (campaign.ts, zoneSeed)
@@ -323,6 +358,16 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     return buildStartZone({ title: '', text: '', firstQuest: plan.quests.town, exit: { level: plan.paths.town, startId: FROM_START }, race: plan.roadRace })
   }
   levels.push(...startLevels(plan, params, zone))
+  // the holes of a town: down into its own act, then (once open) on to each later act's entrance
+  const waysFrom = (from: ActPlan): TownSpec['entrances'] =>
+    acts
+      .filter((a) => a.number >= from.number)
+      .map((a) => ({ ...(a === from ? actDescent(plan, a) : actEntrance(plan, a)), label: actLabel(a), flag: a === from ? null : openedFlag(plan, a) }))
+  const townsfolk: TownSpec['folk'] = plan.folk.map((f) => ({
+    unit: folkUnit(f),
+    name: f.name,
+    jobs: [...f.quests].reverse().map((j) => ({ questId: j.questId, openFlag: j.act > 1 ? openedFlag(plan, acts[j.act - 1]) : null }))
+  }))
   levels.push({
     path: plan.paths.town,
     level: buildTown({
@@ -333,15 +378,31 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       questGiver: { unit: giverUnit, label: giverName, markWhileInactive: first.quests.reach },
       shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnit, tiers: shopTiers.map((t) => ({ shopId: t.shopId, flag: t.flag })) },
       waystoneAgency: plan.waystone,
-      folk: plan.folk.map((f) => ({
-        unit: folkUnit(f),
-        name: f.name,
-        jobs: [...f.quests].reverse().map((j) => ({ questId: j.questId, openFlag: j.act > 1 ? openedFlag(plan, acts[j.act - 1]) : null }))
-      })),
-      entrances: acts.map((a) => ({ ...actEntrance(plan, a), label: actLabel(a), flag: a.number === 1 ? null : openedFlag(plan, a) }))
+      folk: townsfolk,
+      entrances: waysFrom(first)
     }, layout)
   })
   for (const a of acts) {
+    if (a.town !== null) {
+      const small = actTownLayout(BIOMES[a.zone?.biome ?? 'highlands'])
+      levels.push({
+        path: a.town.path,
+        level: buildTown(
+          {
+            title: a.town.name,
+            text: `Rest and restock. ${small.wayText}`,
+            respawnName: k(`location.town${a.number}`, a.town.name),
+            reachedFlag: a.town.reachedFlag,
+            questGiver: { unit: giverUnit, label: giverName, markWhileInactive: null },
+            shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnitOf(a), tiers: [{ shopId: TOWN_SHOP.byTier[a.tier], flag: null }] },
+            waystoneAgency: a.town.waystone,
+            folk: townsfolk,
+            entrances: waysFrom(a)
+          },
+          small
+        )
+      })
+    }
     if (a.zone !== null) {
       levels.push({
         path: a.zone.path,
@@ -350,7 +411,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           arrival: 'cave',
           exit: 'cave',
           target: { level: a.floors[0].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors },
-          back: { level: plan.paths.town, startId: FROM_ACT },
+          back: { level: actTownPath(plan, a), startId: FROM_ACT },
           arrivalStartId: ZONE_FROM_ABOVE,
           exitStartId: ZONE_FROM_BELOW,
           setFlags: [a.reachedFlag],
@@ -399,7 +460,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         boss: a.boss,
         quest: a.quests.boss,
         victoryFlag: a.clearedFlag,
-        home: { level: plan.paths.town, startId: TOWN_RETURN_START },
+        home: { level: actTownPath(plan, a), startId: TOWN_RETURN_START },
         onward: onward ?? undefined,
         victoryPopup: final ? victoryGui : undefined,
         announce: { title: `${a.boss.name}'s Lair`, text: `Step forward to face ${a.boss.called}.` },
@@ -416,7 +477,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   // a late joiner creates its character wherever the party is, so the kit trigger is in every level
   if (kit) for (const l of levels) addStartKit(l.level, plan.quests.kit, { x: 32, y: 32 })
   for (const a of tierCatchUps(params, acts)) {
-    const mine = new Set([...a.floors.map((f) => f.path), a.arena, ...(a.zone !== null ? [a.zone.path] : [])])
+    const mine = new Set([...a.floors.map((f) => f.path), a.arena, ...(a.zone !== null ? [a.zone.path] : []), ...(a.town !== null ? [a.town.path] : [])])
     for (const l of levels) if (mine.has(l.path)) addStartKit(l.level, a.quests.tier, { x: 32, y: 64 }, 'tier catch-up')
   }
 
@@ -453,6 +514,9 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     { path: `tweak/${id}_travel.sval`, content: renderTravelSval(travel) },
     { path: giverUnit, content: renderNpcUnit({ displayName: giverName, dialog: `${dialogFile}:${giverDialog}`, body: plan.giverBody }) },
     { path: keeperUnit, content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialog}`, body: plan.keeperBody }) },
+    ...acts
+      .filter((a) => a.town !== null)
+      .map((a) => ({ path: keeperUnitOf(a), content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialog}_act${a.number}`, body: plan.keeperBody }) })),
     ...plan.folk.map((f) => ({ path: folkUnit(f), content: renderNpcUnit({ displayName: f.name, dialog: `${dialogFile}:${folkDialog(f)}`, body: f.body }) })),
     {
       path: victoryGui,

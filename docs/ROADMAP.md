@@ -9,7 +9,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24). **Built 2026-12-23, awaiting play: rows Z24, Z25.**
 2. Bigger outdoor zones (M3). **Built 2026-12-23, awaiting play: rows F1–F3.**
 3. Nicer towns from the stock ones (M4). **Built 2026-12-23, awaiting play: rows F4–F7.**
-4. Hub model B, a town per act (M2).
+4. Hub model B, a town per act (M2). **Built 2026-12-23, awaiting play: rows F8–F11.**
 5. A trainer and quest-gated shops (M4).
 6. Several bosses in one arena (M2).
 7. The total-war campaign (M4).
@@ -48,7 +48,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - [x] Checkpoint spacing: a waystone checkpoint every N floors across the descent (default 3), never in a boss arena.
 - [x] Fresh floors: downward exits and waystone destinations enter floors with `ResetLevel` / `reset-level`; upward exits don't (rows C1–C3).
 - [x] Tier-ups (found missing 2026-12-05: a character stayed apprentice all game): the town gives act 1's tier, each act boss the next act's, a late joiner its act's (`tierUps`, rows A6, A7).
-- [ ] Hub model B: act towns, each with its own Town respawn point.
+- [x] Hub model B: act towns, each with its own Town respawn point. **Built 2026-12-23 as an option (`--hub acts`), awaiting play: rows F8–F11.**
 - [x] Boss ladder per act and a final boss (`catalog/bosses.ts`, spread by HP; the boss probe `hw2cg_probe_bosses` checks each stock boss in a bare arena, rows B1–B9, all ✅ 2026-12-05). The first act's boss must suit an apprentice party: in the M1 playtest (M11) the Shock Widow was too strong. Survey each boss's official arena before using it. Sinkage, Barrington, Dace and Judge fought as they were; Malgar, Blight, Doombringer and Judge's bar needed the minimum of their arena (`BossDef.setup`: path nodes, a start event, perch flags, a boss bar); Archibald fights as a legion (waves of his soldiers, then he yields).
   - Later, an idea (user, 2026-12-04): several bosses in one arena, as the AE generator does, for strong starts.
 - [x] **Progression options (moved up from M5, 2026-11-27).** Characters never carry over from the official campaign, other campaigns or other builds (M1, P8), so every campaign starts from level 1. Leniency must come from the generator:

@@ -50,12 +50,29 @@ import type { Point } from './common'
  * files (`hw2/townImport.ts`).
  */
 
+/** A town the generator builds itself, in 16-px tiles. */
+export interface TownGround {
+  width: number
+  height: number
+  env: string
+  ground: string
+  plaza: string
+  plazaTiles: Array<[number, number]>
+  walls: string
+  /** tiles left unpainted: a house brings its own floor */
+  bare?: (x: number, y: number) => boolean
+  houses: ReadonlyArray<{ path: string } & Point>
+  props: ReadonlyArray<{ path: string } & Point>
+}
+
 /** Where a town's services stand, in pixels. */
 export interface TownLayout {
   /** `tweak/regions.sval` id: music and ambience */
   region: string
-  /** a stock town's play area, which the hedge closes off; null for our square, which paints its own ground */
+  /** a stock town's play area, which the hedge closes off; null for a town of our own */
   area: { x0: number; y0: number; x1: number; y1: number } | null
+  /** a town of our own: its ground, walls and houses */
+  built?: TownGround
   /** the last sentence of the arrival announcement: which way is down */
   wayText: string
   /** where the hole is, in the quest giver's words */
@@ -92,7 +109,8 @@ export interface TownSpec {
   respawnName: string
   /** Run flag set on entry (the "find the town" mission) */
   reachedFlag: string
-  questGiver: { unit: string; label: string; markWhileInactive: string }
+  /** `markWhileInactive`: the quest the giver is marked for; null when it has none here */
+  questGiver: { unit: string; label: string; markWhileInactive: string | null }
   /**
    * `keeper`: the shopkeeper NPC behind the counter, whose dialog opens the same shop (M5: a bare stall wasn't obvious).
    * `tiers`: stock shops lowest first, each unlocked by a Run flag (null = from the start); the stall opens the highest unlocked.
@@ -109,10 +127,15 @@ const W = 48
 const H = 40
 const tile = (x: number, y: number): Point => ({ x: px(x), y: px(y) })
 
+const WALLS = 'hedge_trimmed'
+const GROUND = 'tilesets/grass_1_default.tileset'
+const PLAZA = 'tilesets/stone_cobble.tileset'
+
 /** Our own town: a hedged square with a cobbled plaza. */
 export const SQUARE_TOWN: TownLayout = {
   region: 'his_town_haart',
   area: null,
+  built: { width: W, height: H, env: 'effects/env/outside.env', ground: GROUND, plaza: PLAZA, plazaTiles: rect(5, 5, W - 6, H - 5), walls: WALLS, houses: [], props: [] },
   wayText: 'The way down is north.',
   wayWords: 'north of the plaza',
   entrance: tile(24, 7),
@@ -129,9 +152,6 @@ export const SQUARE_TOWN: TownLayout = {
 
 /** the hedge round a stock town's play area */
 const RING = 'hedge_rough'
-const WALLS = 'hedge_trimmed'
-const GROUND = 'tilesets/grass_1_default.tileset'
-const PLAZA = 'tilesets/stone_cobble.tileset'
 const COUNTER = 'doodads/generic/counter_wood.unit'
 const WELL = 'doodads/generic/well.unit'
 const OBELISK = 'doodads/generic/obelisk.unit'
@@ -221,11 +241,16 @@ function addJobMarker(lvl: Hw2Level, at: Point, f: TownFolk): Hw2Script | null {
 
 export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2Level {
   const at = (k: 'entrance' | 'fromAct' | 'waystone' | 'shop' | 'giver' | 'well' | 'townReturn' | 'fromStart'): Point => layout[k]
-  const lvl = new Hw2Level('effects/env/outside.env')
+  const { area, built } = layout
+  const lvl = new Hw2Level(built?.env ?? 'effects/env/outside.env')
   lvl.gameMode = { cls: 'WorldGameMode', defaultRegion: layout.region }
-  const { area } = layout
-  if (area === null) paintWalledArea(lvl, W, H, { floor: GROUND, walls: WALLS, inner: { tileset: PLAZA, tiles: rect(5, 5, W - 6, H - 5) } })
-  else addWallRing(lvl, area, RING)
+  if (built !== undefined) {
+    paintWalledArea(lvl, built.width, built.height, { floor: built.ground, walls: built.walls, inner: { tileset: built.plaza, tiles: built.plazaTiles }, bare: built.bare })
+    for (const h of built.houses) lvl.prefabs.push({ path: h.path, x: h.x, y: h.y })
+    for (const p of built.props) lvl.addUnit(p.path, p.x, p.y)
+  }
+  if (area !== null) addWallRing(lvl, area, RING)
+  const middle = area !== null ? { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 } : { x: px((built?.width ?? W) / 2), y: px((built?.height ?? H) / 2) }
 
   // --- starts, respawn, guidance --------------------------------------------------
   const ret = at('townReturn')
@@ -237,7 +262,7 @@ export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2
   const entrance = at('entrance')
   const { entered } = addGuidance(
     lvl,
-    { title: spec.title, text: spec.text, reveal: area === null ? { x: px(W / 2), y: px(H / 2), radius: 1200 } : { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2, radius: 1200 }, forward: entrance },
+    { title: spec.title, text: spec.text, reveal: { ...middle, radius: 1200 }, forward: entrance },
     { x: ret.x - 160, y: ret.y }
   )
   const respawn = lvl.addScript('SetRespawnPoint', ret.x - 128, ret.y + 48, [
@@ -253,9 +278,12 @@ export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2
   const giver = at('giver')
   lvl.addUnit(spec.questGiver.unit, giver.x, giver.y)
   addLight(lvl, giver.x, giver.y, WARM, 160)
-  const giverMark = addNpcMarker(lvl, giver, spec.questGiver.label, null)
-  lvl.link(entered, checkQuest(lvl, { x: giver.x + 48, y: giver.y - 32 }, spec.questGiver.markWhileInactive, QUEST_INACTIVE, giverMark.show, null))
-  unmarkOnStart(lvl, giverMark, spec.questGiver.markWhileInactive)
+  const { markWhileInactive } = spec.questGiver
+  if (markWhileInactive !== null) {
+    const giverMark = addNpcMarker(lvl, giver, spec.questGiver.label, null)
+    lvl.link(entered, checkQuest(lvl, { x: giver.x + 48, y: giver.y - 32 }, markWhileInactive, QUEST_INACTIVE, giverMark.show, null))
+    unmarkOnStart(lvl, giverMark, markWhileInactive)
+  }
 
   // --- the townsfolk; a marker says who has a job ------------------------------------
   spec.folk.forEach((f, i) => {

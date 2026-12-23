@@ -61,9 +61,11 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 |---|---|---|
 | Inspired by | HW1AE Shaftlocke (town elevators per act) and Sun Temple (desert hub) | Path of Exile acts |
 | Towns | One | One small town at the start of each act |
-| Shortcut | One **waystone** in town: a travel agency whose destinations are the acts opened so far and the checkpoint floors, each gated by its own Run flag (→ G6, G7). Fallback: a bounded portal plaza, laid out up front. | The act town *is* the shortcut. Each act town has a waystone back to earlier towns and to its act's checkpoint floors. |
+| Shortcut | One **waystone** in town: a travel agency whose destinations are the acts opened so far and the checkpoint floors, each gated by its own Run flag (→ G6, G7). Fallback: a bounded portal plaza, laid out up front. | The act town *is* the shortcut. Each town has a waystone to the other towns opened so far and to every checkpoint floor. |
 | Death | Respawn in the single town (Town respawn point) → waystone → **last checkpoint**, then fight down to the front | Respawn in the latest act town (it replaced the Town point) → its checkpoints |
 | Shops | Stock tier rises with the acts reached | Each town stocks its act's tier |
+
+**As built (B, 2026-12-23):** act 1 uses the main town; every later act starts in a small town of its own (`levels/actTown.ts`), on the act's biome's ground. The onward hole of the arena before it leads there. The same giver and townsfolk have gone ahead of the party, so every open job can be taken in any town. A town's hole leads down into its act, and once a later act is open, on to that act's town. Off by default until rows F8–F11 are played.
 
 **Rule for both:** the town layout is fixed at generation time and never grows with the number of floors. This is the lesson of the archived generator's holes.
 
@@ -130,7 +132,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 |---|---|---|
 | Max players | **8** | 1–16. L1 checks 8 in play. |
 | Start zone (`start`, `--start`) | random | road / beach / escape / desert / random |
-| Hub model | A | A / B |
+| Hub model (`hub`, `--hub`) | single (A) | single (A) / acts (B) |
 | Acts | 4 | 1–8. Tier rises apprentice → adept → expert → master across the acts. |
 | Floors per act | 3 | 1–5 |
 | Checkpoint every | 3 floors | 1–6. Waystone checkpoints along the whole descent; see [Checkpoint spacing](#checkpoint-spacing) |

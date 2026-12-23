@@ -4,13 +4,14 @@ import type { ZoneSize } from '../../src/generator/config/parameters'
 import { Rand } from '../../src/generator/core/rand'
 import { ZONE_SIZES, buildOutdoorZone } from '../../src/generator/levels/outdoorZone'
 import { BIOMES, BIOME_IDS } from '../../src/generator/outdoor/biomes'
+import type { BiomeId } from '../../src/generator/outdoor/biomes'
 import { WorldGrid } from '../../src/generator/outdoor/grid'
 
 const PACKS = 4
 
 /** Bigger zones over every biome and way in and out: the sites are there, furnished, and reachable. */
-export function bigZoneSweep(size: ZoneSize, seeds: readonly number[]): void {
-  for (const biome of BIOME_IDS) {
+export function bigZoneSweep(size: ZoneSize, seeds: readonly number[], biomes: readonly BiomeId[] = BIOME_IDS): void {
+  for (const biome of biomes) {
     it(`${size} ${biome}: sites with a chest and a pack, all reachable`, () => {
       for (const [arrival, exit] of [['neck', 'neck'], ['cave', 'cave'], ['beach', 'neck']] as const) {
         for (const seed of seeds) {

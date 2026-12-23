@@ -76,7 +76,15 @@ export interface CampaignParameters {
   zoneSize: ZoneSize
   /** what the town looks like: our `square`, one of the official towns (scenery from the user's own install), or `random` */
   town: TownChoice
+  /**
+   * how the acts are tied together (DESIGN.md, Hub models): `single`, one town with a waystone to every
+   * open act, or `acts`, a small town of its own at the start of each act after the first
+   */
+  hub: HubModel
 }
+
+export const HUB_MODELS = ['single', 'acts'] as const
+export type HubModel = (typeof HUB_MODELS)[number]
 
 /** `square`: our own hedged plaza. The others are made from the official campaign's towns at install time; `random` draws from all of them */
 export const TOWN_CHOICES = ['square', ...STOCK_TOWN_IDS, 'random'] as const
@@ -116,7 +124,8 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   actZones: true,
   sideQuests: 'few',
   zoneSize: 'small',
-  town: 'square'
+  town: 'square',
+  hub: 'single'
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
@@ -186,5 +195,6 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   }
   if (!(ZONE_SIZE_IDS as readonly string[]).includes(p.zoneSize)) errors.push(`zoneSize must be one of ${ZONE_SIZE_IDS.join(', ')} (got "${p.zoneSize}")`)
   if (!(TOWN_CHOICES as readonly string[]).includes(p.town)) errors.push(`town must be one of ${TOWN_CHOICES.join(', ')} (got "${p.town}")`)
+  if (!(HUB_MODELS as readonly string[]).includes(p.hub)) errors.push(`hub must be one of ${HUB_MODELS.join(', ')} (got "${p.hub}")`)
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }
