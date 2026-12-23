@@ -32,6 +32,7 @@ import {
  *   a shopkeeper NPC behind it whose dialog opens the same shop;
  * - a waystone (`AllPlayersTravel`) whose destinations unlock per act and per
  *   checkpoint (G6, G7);
+ * - three townsfolk (catalog/townsfolk.ts): chatter, and side quests;
  * - the act entrance (`exit_hole`), the way forward: into the furthest act
  *   that is open, so nobody walks back through an act they've finished.
  *
@@ -57,6 +58,8 @@ export interface TownSpec {
    */
   shop: { title: string; description: string; keeper: string; tiers: Array<{ shopId: string; flag: string | null }> }
   waystoneAgency: string
+  /** the townsfolk's units, up to one per spot in `FOLK_AT` */
+  folk: readonly string[]
   /** where the hole leads, act 1 first; `flag` is the Run flag that opens a later act (null for act 1) */
   entrances: ReadonlyArray<ExitTarget & { label: string; resetLevel: boolean; flag: string | null }>
 }
@@ -73,6 +76,12 @@ const T = {
   townReturn: [24, 26],
   fromStart: [24, 34]
 } as const
+/** where the townsfolk stand: clear of every path from an arrival to the services */
+const FOLK_AT = [
+  [11, 25],
+  [37, 25],
+  [16, 32]
+] as const
 const at = (k: keyof typeof T): { x: number; y: number } => ({ x: px(T[k][0]), y: px(T[k][1]) })
 
 const WALLS = 'hedge_trimmed'
@@ -130,6 +139,13 @@ export function buildTown(spec: TownSpec): Hw2Level {
     P.ids('OnTrue', [marker.id])
   ])
   lvl.link(entered, markIf)
+
+  // --- the townsfolk; their overhead icons say who has a job ------------------------
+  spec.folk.forEach((unit, i) => {
+    const [tx, ty] = FOLK_AT[i]
+    lvl.addUnit(unit, px(tx), px(ty))
+    addLight(lvl, px(tx), px(ty), WARM, 160)
+  })
 
   // --- shop stall -------------------------------------------------------------------
   const shop = at('shop')

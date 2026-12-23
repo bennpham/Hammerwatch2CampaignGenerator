@@ -77,6 +77,9 @@ describe('generateCampaign', () => {
       'tweak/hw2cg_42_travel.sval',
       'actors/npcs/hw2cg_42_giver.unit',
       'actors/npcs/hw2cg_42_keeper.unit',
+      'actors/npcs/hw2cg_42_folk1.unit',
+      'actors/npcs/hw2cg_42_folk2.unit',
+      'actors/npcs/hw2cg_42_folk3.unit',
       'gui/hw2cg_42_victory.gui',
       'levels/hw2cg_42/start.lvl',
       'levels/hw2cg_42/town.lvl',
@@ -410,7 +413,8 @@ describe('generateCampaign', () => {
     expect(num(check, 'State')).toBe(0)
     const inc = file(r.files, 'tweak/quests/hw2cg_42.inc')
     // one prompt per quest, in chain order, then the talk lines: after the victory, and until then
-    const prompts = [...inc.matchAll(/^\t(AddQuestPrompt|AddTimedPrompt)\("([^"]*)"\);/gm)]
+    const giver = inc.split('\tCreateDialog(').find((d) => d.startsWith('"hw2cg_42_giver"'))!
+    const prompts = [...giver.matchAll(/^\t(AddQuestPrompt|AddTimedPrompt)\("([^"]*)"\);/gm)]
     expect(prompts.map((m) => `${m[1]}:${m[2]}`)).toEqual(['AddQuestPrompt:hw2cg_42_mq_town', 'AddQuestPrompt:hw2cg_42_mq_act1', 'AddTimedPrompt:', 'AddTimedPrompt:'])
     expect(inc).toContain('AddConditional("<s>quest</s><s>not finished</s><s>hw2cg_42_mq_town</s>");')
     expect(inc).toContain('AddRewardQuest("hw2cg_42_mq_act1_boss");')

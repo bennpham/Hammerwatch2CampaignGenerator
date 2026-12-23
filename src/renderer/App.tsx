@@ -116,6 +116,14 @@ export function App(): React.JSX.Element {
             </select>
           </label>
           <label>
+            Side quests
+            <select value={params.sideQuests} onChange={(e) => set('sideQuests', e.target.value as CampaignParameters['sideQuests'])}>
+              <option value="none">None</option>
+              <option value="few">Few (one per act)</option>
+              <option value="some">Some (up to three per act)</option>
+            </select>
+          </label>
+          <label>
             Acts
             <input type="number" min={1} max={8} value={params.acts} onChange={(e) => set('acts', Number(e.target.value))} />
           </label>

@@ -141,7 +141,8 @@ describe('progression options', () => {
   })
 
   it('start gear is one piece per slot at the start tier, two accessories', () => {
-    const inc = file(gen({ startGear: 'rare', startTier: 'adept' }).files, 'tweak/quests/hw2cg_42.inc')
+    // hunts pay in gear too
+    const inc = file(gen({ startGear: 'rare', startTier: 'adept', sideQuests: 'none' }).files, 'tweak/quests/hw2cg_42.inc')
     const gear = inc.split('\n').filter((l) => l.includes('AddRewardEquipment')).map((l) => l.trim())
     expect(gear).toEqual(
       ['main', 'offhand', 'head', 'chest', 'hands', 'feet', 'accessory', 'accessory'].map((s) => `AddRewardEquipment("${s}", "rare", "adept");`)

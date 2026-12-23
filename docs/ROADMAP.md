@@ -66,9 +66,8 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - [x] **The Hookshot for everyone** (hw2cg_72, 2026-12-19): 5 of the game's random prison pieces are flooded or split and need it to cross, and it was never handed out. **Built 2026-12-19, played: row Z16.**
 - **Prison lever gates** (hw2cg_81, 2026-12-19): a cell block could leave the party facing only shut gates, with levers that must be shot through the bars (row Z17). Built: every prison floor opens its lever gates on arrival; key doors stay locked. To confirm in play: row Z18.
 - **A total-war campaign** (user idea, later, 2026-12-19): the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
-- **Random NPC dialogue** (user idea, 2026-12-15): town NPCs say a random line from a pool, picked per seed.
-
-- Side quests (kill, collect, find) with a density option.
+- [x] **Random NPC dialogue** (user idea, 2026-12-15) and **side quests** with a density option (`--side-quests none|few|some`, default few). **Built 2026-12-19; act 1's jobs played 2026-12-23, the rest awaiting play: rows Z19–Z24.** Three townsfolk in every town, one per kind of job (kill, hunt, find), who chat when they have nothing to offer. See DESIGN.md, Quests.
+- [ ] **Show who has a quest** (play note, 2026-12-23, hw2cg_96): a clear exclamation mark or similar on NPCs with a job. The game's own overhead quest icon should already show; check that first, then consider a marker like the quest giver's (`WaypointAdd{AttachTo}`).
 - Quest-gated shops, a trainer, and the tier-up option.
 - An optional custom victory slideshow.
 

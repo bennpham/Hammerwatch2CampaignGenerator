@@ -138,6 +138,8 @@ More in [../REFERENCE-CAMPAIGNS.md](../REFERENCE-CAMPAIGNS.md).
 - **Lever gates (prison only):** a lever fires `on` (the two-way lever also `left`/`right`) within 8 px of itself; a `GlobalEventTrigger` there, labelled with the event, runs the `DoorHelper`s of its gates. In the prison pieces and rooms these lead to nothing else, so `ExecuteScriptsGlobal{Type GlobalEventTrigger, ScriptComment on}` opens every lever gate (a test checks it). In `theme_hideout` and `theme_thievestower` the same event also fires traps. Opening an open gate does nothing, and the door saves its state.
 - **Key doors** (`DoorHelper` with `KeyItemID`) guard treasure. When a piece rolled no treasure, it swaps the key door for a plain one 1.1 s after it spawns.
 
+- **Quest spots:** `prefabs/loot/quest.pfb` (a `SpawnItem` labelled `script_spawnitem`) marks where stock quests put their items. Every room we use has at least one, at a fixed spot. `npm run scan` records them (`HW2_ROOM_QUEST_SPOTS`), leaving out those next to a treasure when the room has others. Our side quests put their targets there (→ Z21, Z22).
+
 The archived generator rebuilt this as `randomCaveFloor.ts` (see [../REUSE.md](../REUSE.md)). It is a quick way to get dense dungeon floors. The rooms are the game's own, so they look and play like the official random caves.
 
 **Where a room's deeper exits are** [VERIFIED by the scanner]:

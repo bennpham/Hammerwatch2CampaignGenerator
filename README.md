@@ -10,7 +10,7 @@ It is built for co-op (8 players by default) and for players who want to always 
 
 ## Status
 
-**M1: the thinnest end-to-end campaign.** It generates a short road into town, the town (quest giver, shop stall, well, waystone), one act of two random-cave floors, a boss arena with the Shock Widow, and a victory screen. It has been packed with PACKAGER but not yet played through; the checklist is [docs/VERIFICATION.md](docs/VERIFICATION.md#m-the-m1-campaign-hw2cg_42).
+**Playable from start to victory.** A campaign opens on a road, a wrecked beach, a prison escape or a desert, reaches a town (quest giver, shop, waystone, townsfolk with side quests), then runs through a chain of acts, each with an outdoor zone, random-cave floors and a boss. What has been played and what hasn't is in [docs/VERIFICATION.md](docs/VERIFICATION.md); what comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Path | Content |
 |---|---|

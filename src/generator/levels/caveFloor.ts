@@ -5,6 +5,8 @@ import type { RoomSize, SecondExit } from '../catalog/randomCave'
 import type { FloorTheme, Tier } from '../catalog/themes'
 import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance } from './common'
 import type { Guidance } from './common'
+import { addFloorSideQuest } from './sideQuests'
+import type { FloorSideQuest } from './sideQuests'
 
 /**
  * One act floor on the game's own random-cave system, ported from the
@@ -55,6 +57,8 @@ export interface CaveFloorSpec {
   setFlags: string[]
   /** quests finished on entry if they aren't yet: the town quest on act 1's way in, for a party that walked past the giver */
   finishQuests?: readonly string[]
+  /** hunts and finds with their target on this floor */
+  sideQuests?: readonly FloorSideQuest[]
   announce: { title: string; text: string }
 }
 
@@ -173,6 +177,8 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
     lvl.link(entered, addFinishQuest(lvl, quest, { x: -272, y }))
     y += 48
   }
+
+  for (const q of spec.sideQuests ?? []) addFloorSideQuest(lvl, q, entered)
 
   lvl.prefabs.push({ path: 'prefabs/system/level_setup.pfb', x: 0, y: -544 }, { path: RANDOM_CAVE_EXIT_SETUP, x: 0, y: 0 })
   return lvl

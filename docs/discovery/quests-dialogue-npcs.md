@@ -37,8 +37,9 @@ AddOptionsPrompt() + AddShopAsOption / AddCraftAsOption / AddTailorAsOption
 
 - **Text:** `SetText`, `SetActiveText`, `SetFinishedText`, `SetAfterText`; `SetAcceptText(text, button?, sprite?)`, `SetDecline()`, `SetDeclineText`.
   - Rewards placed after `SetDecline()` apply to the decline branch, as in EX `npc_matt`.
+- **Random lines:** `AddText(chance, textKey)`, several per prompt. The dialog rolls `randi(1000)` at every talk, subtracts each chance in turn and shows the first text that goes below 0. **The chances must add up to 1000,** or some talks show an empty text (stock's 3×333 can). [VERIFIED by code; → Z19]
 - **Presentation:** `SetIcon("quest-get|quest-wait|quest-return|talk|shop|craft|important|tier")`, `SetIconDistLimit`, `SetStyle`, `SetSound`.
-- **Conditions:** `AddConditional("<s>flag</s><s>is</s><s>x</s>")`. Keywords (`A/scripts/Utils/Conditional.as`):
+- **Conditions** (several on one prompt combine with AND): `AddConditional("<s>flag</s><s>is</s><s>x</s>")`. Keywords (`A/scripts/Utils/Conditional.as`):
   - `hp mana stamina players flag scalar state tag level buff affliction charging quest time item item-count summons-count dlc poi gold lvl tier true false`.
   - Examples: `<s>quest</s><s>finished</s><s>id</s>`, `<s>lvl</s><s>ge</s><i>5</i>`, `<s>tier</s><s>eq</s><s>apprentice</s>`, `<s>time</s><f>20</f><f>03</f>`. **The generator never emits `time`.**
 
@@ -52,6 +53,8 @@ SetObjectiveDescription(key)
 | Group | Calls |
 |---|---|
 | Missions | `AddMissionCollectItem(item, count, remove, hidden?)`, `AddMissionCollectGold`, `AddMissionFlag(flag, desc?)`, `AddMissionKillEnemyUnit(unitPath, count)` (also `…Units`, `…Tag`, `…Tags`), `AddMissionCheckQuestState(quest, state)` |
+| Kill missions | For several kinds of unit: `gen.m_activeQuest.AddMissionKillEnemy(array<string> units, count, array<string> tags, description, descriptionQuestLog)`. **Never `AddMissionKillEnemyUnits` or `…Tags`:** `GenerationHelper.inc` swaps its names as plain text, so the rule for `…Unit` hits `…Units` too, and the script no longer compiles (`'gen' is not a member of 'Quest'`). **One bad line loses every quest and dialog of the scenario** [IN-GAME, hw2cg_95's log]. No stock quest uses them. A test runs the helper's swaps over our whole script. The tracker shows the quest's objective description if it has one, else the mission's. The quest log shows its own "<names> n / N" only when `descriptionQuestLog` is empty. [VERIFIED by code; → Z20] |
+| Flag missions | Solved whenever the flag is set, also when it was set before the quest started. [VERIFIED by code] |
 | Rewards | `AddRewardItem`, `AddRewardGold` (negative = cost), `AddRewardExperience`, `AddRewardEquipment(slot, quality, tier)`, `AddRewardLoot`, `AddRewardFlag(flag, value, persistent=true)`, `AddRewardGlobalEvent(name)`, `AddRewardDelayedEvent`, `AddRewardQuest`, `AddRewardChangeQuestState`, `AddRewardTierUpgrade(tier)`, `AddRewardRefundPickedSkills/Stats` |
 | Start effects (run when the quest is accepted) | `AddStartItem`, `AddStartEquipment`, `AddStartGold`, `AddStartExperience`, `AddStartFlag`, `AddStartGlobalEvent`, `AddStartDelayedEvent`, `AddStartChangeQuestState`, `AddStartRemoveItem` |
 | Other | `SetSuppressNotification("Updated")`, hidden quests, turn-in |

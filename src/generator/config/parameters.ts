@@ -66,7 +66,15 @@ export interface CampaignParameters {
   start: StartChoice
   /** an outdoor zone before each act's first floor: down the town's hole, out of a cave mouth, along a trail, into the act */
   actZones: boolean
+  /**
+   * optional jobs from the townsfolk: `none` (they only chat), `few` (one per act) or
+   * `some` (up to three per act, one of each kind: kill, hunt, find)
+   */
+  sideQuests: SideQuestDensity
 }
+
+export const SIDE_QUEST_DENSITIES = ['none', 'few', 'some'] as const
+export type SideQuestDensity = (typeof SIDE_QUEST_DENSITIES)[number]
 
 export const START_KINDS = ['road', 'beach', 'escape', 'desert'] as const
 export type StartKind = (typeof START_KINDS)[number]
@@ -92,7 +100,8 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   startGear: 'none',
   firstActTier: 'start',
   start: 'random',
-  actZones: true
+  actZones: true,
+  sideQuests: 'few'
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
@@ -156,6 +165,9 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   }
   if (p.start !== 'random' && !(START_KINDS as readonly string[]).includes(p.start)) {
     errors.push(`start must be random or one of ${START_KINDS.join(', ')} (got "${p.start}")`)
+  }
+  if (!(SIDE_QUEST_DENSITIES as readonly string[]).includes(p.sideQuests)) {
+    errors.push(`sideQuests must be one of ${SIDE_QUEST_DENSITIES.join(', ')} (got "${p.sideQuests}")`)
   }
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }

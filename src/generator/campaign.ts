@@ -14,6 +14,9 @@ import { FROM_ACT } from './levels/town'
 import { ZONE_FROM_ABOVE, ZONE_FROM_BELOW } from './levels/outdoorZone'
 import { BIOME_IDS } from './outdoor/biomes'
 import type { BiomeId } from './outdoor/biomes'
+import { HW2_ENEMY_RACES } from './catalog/hw2Assets.generated'
+import { planTownsfolk } from './sideQuests'
+import type { Townsperson } from './sideQuests'
 
 /**
  * The campaign's shape, decided before any level is built. Pure function of
@@ -46,8 +49,11 @@ import type { BiomeId } from './outdoor/biomes'
  *   immediate repeat. Zones are built from `zoneSeed`, drawn from the same
  *   stream, so the outdoor builder's own draws never shift the plan's.
  *
- * The start and zone draws come after every older draw, so adding them left
- * the rest of each seed's plan as it was.
+ * - **Townsfolk and side quests** (sideQuests.ts): drawn from a seed of
+ *   their own.
+ *
+ * The start, zone and townsfolk draws come after every older draw, so adding
+ * them left the rest of each seed's plan as it was.
  *
  * Main quests: "Find <town>" (handed in at the quest giver), then per act
  * "Act N: <name>" (taken from the giver for act 1; finished on arrival) and
@@ -141,6 +147,8 @@ export interface CampaignPlan {
   start: StartPlan
   /** seeds the outdoor zones' builder (one `Rand` for all of them, in level order) */
   zoneSeed: number
+  /** the townsfolk, their side quests and their chatter */
+  folk: Townsperson[]
 }
 
 function pick<T>(rand: Rand, xs: readonly T[]): T {
@@ -255,6 +263,9 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     }
   }
   const zoneSeed = rand.nextInt(2 ** 31 - 1)
+  const folkSeed = rand.nextInt(2 ** 31 - 1)
+  const keeperBody = bodies.find((b) => b !== giverBody) ?? giverBody
+  const folk = planTownsfolk(folkSeed, { id, townName, giverName, acts, takenBodies: [giverBody, keeperBody] }, params.sideQuests, (r) => HW2_ENEMY_RACES[r].units)
 
   return {
     id,
@@ -262,7 +273,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     townName,
     giverName,
     giverBody,
-    keeperBody: bodies.find((b) => b !== giverBody) ?? giverBody,
+    keeperBody,
     roadRace,
     acts,
     paths: { start: `${dir}/start.lvl`, town: `${dir}/town.lvl` },
@@ -271,7 +282,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     waystone: `${id}_waystone`,
     freshFloors: params.freshFloors,
     start,
-    zoneSeed
+    zoneSeed,
+    folk
   }
 }
 

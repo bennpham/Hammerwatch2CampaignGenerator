@@ -98,12 +98,17 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 ## Quests
 
 - **Main chain:** generated per campaign; see above.
-- **Side quests** (density option `none | few | some`). Simple, local and resolved in the same act:
-  - "Kill N <race> on this floor" (`AddMissionKillEnemyUnit`/`Tag`);
-  - "Bring back <item>" (`AddMissionCollectItem` with an item placed in a side room);
-  - "Find the hidden room" (flag).
+- **Side quests** (`sideQuests`: `none | few | some`; `sideQuests.ts`). Three townsfolk each give one kind of job. `few` gives an act one job, never the same kind twice in a row; `some` gives it all three.
 
-  Rewards are gold, XP and gear. **Never time-gated.** Never "go back to an earlier act".
+  | Giver | Job | Target | Pays (act n) |
+  |---|---|---|---|
+  | Hunter | Kill N of the act's race | any pack of the act; N = 8 per floor + 10 for the zone, at most 40 | 750n gold, 750n XP |
+  | Warden | Hunt the race's leader | spawned on one of the act's floors, with a few guards | 750n gold, 750n XP, a rare piece of gear at the act's tier |
+  | Peddler | Find a lost thing | lying on one of the act's floors | 1500n gold, 750n XP |
+
+  - Targets stand on the room's own quest spots (`prefabs/loot/quest.pfb`), with a marker, and only while the job is active.
+  - A job is offered once its act is open, the newest act's first. It pays where it is done (no walk back), once. **Never time-gated, never in the way.**
+- **Townsfolk chatter:** with nothing to offer, the townsfolk say a random line. The lines are drawn per seed, and change after each boss, after a job of theirs, and after the victory.
 
 ## Progression options
 

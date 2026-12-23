@@ -1,4 +1,4 @@
-import { HW2_RANDOM_ROOMS, HW2_ROOM_EXITS, HW2_SECOND_EXIT_OFFSETS } from './hw2Assets.generated'
+import { HW2_RANDOM_ROOMS, HW2_ROOM_EXITS, HW2_ROOM_QUEST_SPOTS, HW2_SECOND_EXIT_OFFSETS } from './hw2Assets.generated'
 
 /**
  * The game's random-cave system (levels-and-linking.md, "The game's random
@@ -35,6 +35,16 @@ export function roomsWithExits(set: string, size: RoomSize): string[] {
 
 export function roomExits(room: string): SecondExit[] {
   return HW2_ROOM_EXITS[room] ?? []
+}
+
+/** A quest target this far from the arrival point isn't found by walking in. */
+const SPOT_MIN_DISTANCE = 200
+
+/** The room's own quest spots, away from the arrival point where it has any there. */
+export function roomQuestSpots(room: string): Array<{ x: number; y: number }> {
+  const all = HW2_ROOM_QUEST_SPOTS[room] ?? []
+  const away = all.filter((p) => Math.hypot(p.x, p.y) >= SPOT_MIN_DISTANCE)
+  return away.length > 0 ? away : all
 }
 
 /**

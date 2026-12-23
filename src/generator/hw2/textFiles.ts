@@ -50,16 +50,20 @@ export function renderQuestMas(incPath: string, questsOut: string, dialogOut: st
   ].join('\n')
 }
 
-/** A call in the quest `.inc`: `Fn(args)` with string args quoted, numbers and booleans bare. */
-export type QuestArg = string | number | boolean
+/** A call in the quest `.inc`: `Fn(args)` with string args quoted, numbers and booleans bare, string lists as `{"a", "b"}`. */
+export type QuestArg = string | number | boolean | readonly string[]
+
+function questArg(x: QuestArg): string {
+  if (typeof x === 'string') return `"${x.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+  return typeof x === 'object' ? `{${x.map(questArg).join(', ')}}` : String(x)
+}
 
 /** Builds the quest `.inc` body: API calls one per line, comments and blank lines between blocks. */
 export class QuestScript {
   private lines: string[] = []
 
   call(fn: string, ...args: QuestArg[]): this {
-    const a = args.map((x) => (typeof x === 'string' ? `"${x.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"` : String(x)))
-    this.lines.push(`\t${fn}(${a.join(', ')});`)
+    this.lines.push(`\t${fn}(${args.map(questArg).join(', ')});`)
     return this
   }
 
@@ -81,6 +85,10 @@ export class QuestScript {
 /** `<s>quest</s><s>op</s><s>id</s>` for `AddConditional`. */
 export function questConditional(op: 'not finished' | 'finished' | 'active' | 'not active' | 'solved' | 'not solved', questId: string): string {
   return `<s>quest</s><s>${op}</s><s>${questId}</s>`
+}
+
+export function flagConditional(flag: string): string {
+  return `<s>flag</s><s>is</s><s>${flag}</s>`
 }
 
 export interface NpcUnitSpec {

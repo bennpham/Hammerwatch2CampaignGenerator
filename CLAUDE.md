@@ -8,7 +8,7 @@ This project generates **full Hammerwatch 2 campaigns**:
 
 The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER.exe`.
 
-**Status: M1 done (played through 2026-11-27); M2 next.** The generator makes the thinnest end-to-end campaign: a start road, the town, one act of random-cave floors, a boss arena and victory. The probe scenarios in `probes/` verified the risky mechanics first (M0).
+**Status: M1–M3 built and largely played; M4 (quests and polish) in progress.** The generator makes a full campaign: a varied start, the town with its quest giver and townsfolk, a chain of acts (an outdoor zone, random-cave floors, a boss arena) and victory. Open work is in [docs/ROADMAP.md](docs/ROADMAP.md), unplayed rows in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Code map
 
@@ -16,7 +16,8 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 |---|---|
 | `src/generator/index.ts` | `generateCampaign(params, seed)`: builds every file, runs the checks, refuses to ship a problem |
 | `src/generator/campaign.ts` | The plan: names, rooms, quest ids, flags, paths. All randomness, in one `Rand` |
-| `src/generator/levels/` | `startZone`, `town`, `caveFloor`, `bossArena`, `outdoorZone`, and `common` (guidance, lights, walled areas) |
+| `src/generator/sideQuests.ts` | The townsfolk, their side quests and chatter (the words are in `catalog/townsfolk.ts` and `enemies.ts`) |
+| `src/generator/levels/` | `startZone`, `town`, `caveFloor`, `sideQuests` (targets on floors), `bossArena`, `outdoorZone`, and `common` (guidance, lights, walled areas) |
 | `src/generator/outdoor/` | The outdoor builder ported from AE `world/`: land mask, cliff rim and fence, trails, scatter, biomes |
 | `src/generator/hw2/` | SVAL, level model/writer/reader, tiles, walls, logo, `info.xml`, the text files (`.lang`, quests, NPC, travel) |
 | `src/generator/check.ts` | The scenario checks behind the invariants below |
@@ -38,7 +39,7 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 |---|---|
 | [docs/DESIGN.md](docs/DESIGN.md) | Campaign shape, hub models, guidance, quests, the option sheet |
 | [docs/discovery/](docs/discovery/README.md) | The HW2 fact base. Read the relevant page before emitting anything. |
-| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E/M/C/B/A/S) and their results |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E/M/C/B/A/S/O/Z) and their results |
 | [docs/REFERENCE-CAMPAIGNS.md](docs/REFERENCE-CAMPAIGNS.md) | Official HW2, Tranquility Shores, example_scenario, HW1AE Shaftlocke and Sun Temple |
 | [docs/REUSE.md](docs/REUSE.md) | What to port from the sibling generators, and what not to |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M0–M6 |
@@ -76,7 +77,7 @@ Every HW2 fact in the docs is tagged:
 ## Commands
 
 - `npm run typecheck && npm test`: the gate before every commit. Tests that need the game skip without it.
-- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--acts N`, `--floors N`, `--checkpoint-every N`, `--checkpoint-before-boss`, `--no-fresh-floors`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue in every arena), `--no-tier-ups` (no tier rewards from the town and act bosses), `--start road|beach|escape|desert|random` (default random), `--no-act-zones` (no outdoor zone before each act), `--keep-source`. Progression: `--xp N` (kill XP ×N via an install-time `Player.as` patch, quest XP scaled too), `--start-level N`, `--start-tier apprentice|adept|expert|master`, `--start-gold N`, `--start-gear none|common|…|legendary`, `--endgame` (level 50, master, 100,000 gold, epic gear; later `--start-*` flags still apply), `--first-act-tier start|apprentice|…` (act 1's enemy tier; `start` follows the start tier).
+- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--acts N`, `--floors N`, `--checkpoint-every N`, `--checkpoint-before-boss`, `--no-fresh-floors`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue in every arena), `--no-tier-ups` (no tier rewards from the town and act bosses), `--start road|beach|escape|desert|random` (default random), `--no-act-zones` (no outdoor zone before each act), `--side-quests none|few|some` (default few), `--keep-source`. Progression: `--xp N` (kill XP ×N via an install-time `Player.as` patch, quest XP scaled too), `--start-level N`, `--start-tier apprentice|adept|expert|master`, `--start-gold N`, `--start-gear none|common|…|legendary`, `--endgame` (level 50, master, 100,000 gold, epic gear; later `--start-*` flags still apply), `--first-act-tier start|apprentice|…` (act 1's enemy tier; `start` follows the start tier).
 - `npm run probe:bosses`: regenerate the boss probe `probes/hw2cg_probe_bosses/` (one bare arena per stock boss).
 - `npm run probe:outdoor [seed]`: regenerate the outdoor probe `probes/hw2cg_probe_outdoor/` (one zone per biome, chained).
 - `npm run dev`: the app.

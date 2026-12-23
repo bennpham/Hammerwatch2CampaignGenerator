@@ -16,7 +16,7 @@ import { renderLevel } from './hw2/levelWriter'
 import { scenarioLogoBase64 } from './hw2/logo'
 import { scaledQuestXp, xpScalePatch, xpToReachLevel } from './hw2/progression'
 import { renderInfoXml } from './hw2/scenario'
-import { LangTable, QuestScript, questConditional, renderNpcUnit, renderQuestMas, renderTravelSval } from './hw2/textFiles'
+import { LangTable, QuestScript, flagConditional, questConditional, renderNpcUnit, renderQuestMas, renderTravelSval } from './hw2/textFiles'
 import type { TravelAgency } from './hw2/textFiles'
 import { buildBossArena } from './levels/bossArena'
 import { renderVictoryPopup } from './hw2/victoryPopup'
@@ -25,6 +25,7 @@ import { addHookshot, addStartKit } from './levels/common'
 import { buildStartZone } from './levels/startZone'
 import { buildTown, FROM_ACT, FROM_START, TOWN_RETURN_START } from './levels/town'
 import { floorTheme } from './catalog/themes'
+import { floorSideQuests, sideQuestTitle, writeTownsfolk } from './sideQuests'
 
 export type { CampaignParameters } from './config/parameters'
 export type { GeneratedFile, InstallPatch } from './files'
@@ -46,6 +47,8 @@ export interface CampaignSummary {
     boss: string
     /** the outdoor zone's biome, or null */
     zone: string | null
+    /** the townsfolk's optional jobs, as the quest log names them */
+    sideQuests: string[]
     floors: Array<{ depth: number; room: string; size: string; exit: string; checkpoint: boolean }>
   }>
   progression: {
@@ -112,6 +115,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
         race: a.race,
         boss: a.boss.name,
         zone: a.zone?.biome ?? null,
+        sideQuests: plan.folk.flatMap((f) => f.quests.filter((q) => q.act === a.number).map((q) => `${sideQuestTitle(plan, q)} (${f.name})`)),
         floors: a.floors.map((f) => ({ depth: f.depth, room: f.room, size: f.size, exit: f.exit.dir, checkpoint: f.checkpoint !== null }))
       })),
       progression: {
@@ -179,12 +183,12 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('SetFinishedText', k('giver.act1.complete', `You found the way into ${first.name}.`))
   q.call('SetAfterText', k('giver.act1.after', `${capitalize(last.boss.called)} waits at the very bottom.`)).blank()
   q.call('AddTimedPrompt', '')
-  q.call('AddConditional', `<s>flag</s><s>is</s><s>${plan.flags.victory}</s>`)
+  q.call('AddConditional', flagConditional(plan.flags.victory))
   q.call('SetIcon', 'talk')
   q.call('SetText', k('giver.victory', `You did it! ${capitalize(last.boss.called)} is dead and ${townName} is safe. The waystone is yours if you want another fight.`))
   q.call('AddTimedPrompt', '')
   q.call('SetIcon', 'talk')
-  q.call('SetText', k('giver.talk', 'Go on. The hole leads to the furthest act you have opened, and the waystone to any act or checkpoint you have reached.')).blank()
+  q.call('SetText', k('giver.talk', `Go on. The hole leads to the furthest act you have opened, and the waystone to any act or checkpoint you have reached.${params.sideQuests === 'none' ? '' : ' Folk in town have jobs for you, too.'}`)).blank()
 
   // --- the shopkeeper: the stall's stock, highest act reached first (G1: first showable prompt) ----
   q.comment(`${TOWN_SHOP.keeperName}: stands behind the stall and opens its shop; better stock as acts are reached.`)
@@ -192,7 +196,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   const shopTiers = shopTierList(plan)
   for (const tier of [...shopTiers].reverse()) {
     q.call('AddShopPrompt', shopRef(tier.shopId))
-    if (tier.flag !== null) q.call('AddConditional', `<s>flag</s><s>is</s><s>${tier.flag}</s>`)
+    if (tier.flag !== null) q.call('AddConditional', flagConditional(tier.flag))
     q.call('SetText', k(`keeper.greet.${tier.tier}`, `${TOWN_SHOP.description}, for anyone headed below.`))
     q.call('SetShopDescription', k(`keeper.shop.${tier.tier}`, `${TOWN_SHOP.title}: ${tier.tier} stock`))
   }
@@ -246,6 +250,11 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     q.call('AddRewardTierUpgrade', a.tier)
     q.blank()
   }
+
+  // --- the townsfolk: side quests and chatter --------------------------------------------------
+  const folkDialog = (f: { key: string }): string => `${id}_${f.key}`
+  const folkUnit = (f: { key: string }): string => `actors/npcs/${id}_${f.key}.unit`
+  writeTownsfolk(q, plan, folkDialog, k, params.xpMultiplier)
 
   // --- the start kit: once per character, on creation (DESIGN.md, Progression options) -------------
   const kit = hasStartKit(params)
@@ -316,6 +325,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       questGiver: { unit: giverUnit, label: giverName, markWhileInactive: first.quests.reach },
       shop: { title: TOWN_SHOP.title, description: TOWN_SHOP.description, keeper: keeperUnit, tiers: shopTiers.map((t) => ({ shopId: t.shopId, flag: t.flag })) },
       waystoneAgency: plan.waystone,
+      folk: plan.folk.map(folkUnit),
       entrances: acts.map((a) => ({ ...actEntrance(plan, a), label: actLabel(a), flag: a.number === 1 ? null : openedFlag(plan, a) }))
     })
   })
@@ -361,6 +371,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           setFlags: flags,
           // act 1's way in, when it has no zone
           finishQuests: a.number === 1 && i === 0 && a.zone === null ? [plan.quests.town] : [],
+          sideQuests: floorSideQuests(plan.folk, a, i),
           announce: { title: a.name, text: f.checkpoint !== null ? `${where} Checkpoint!` : lastOfAct ? `${where} The lair is below.` : where }
         })
       })
@@ -429,6 +440,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     { path: `tweak/${id}_travel.sval`, content: renderTravelSval(travel) },
     { path: giverUnit, content: renderNpcUnit({ displayName: giverName, dialog: `${dialogFile}:${giverDialog}`, body: plan.giverBody }) },
     { path: keeperUnit, content: renderNpcUnit({ displayName: TOWN_SHOP.keeperName, dialog: `${dialogFile}:${keeperDialog}`, body: plan.keeperBody }) },
+    ...plan.folk.map((f) => ({ path: folkUnit(f), content: renderNpcUnit({ displayName: f.name, dialog: `${dialogFile}:${folkDialog(f)}`, body: f.body }) })),
     {
       path: victoryGui,
       content: victoryPopup

@@ -119,7 +119,19 @@ for (const race of sorted(Object.keys(races))) {
 // prefabs; recording where lets the generator pick the room and the exit itself
 // and put the waypoint arrow on it.
 const SECOND_EXIT = /<string>prefabs\/__levels\/__base\/___randomcave_second_exit_([nsew])\.pfb<\/string>\s*<vec3>(-?[\d.]+) (-?[\d.]+) [-\d.]+<\/vec3>/g
+// and its quest spots, `prefabs/loot/quest.pfb`: where the game puts its quest items. One near a
+// treasure can be behind a locked door, so those are left out when the room has others.
+const placed = (prefab) => new RegExp(`<string>${prefab.replace(/[.]/g, '\\.')}<\/string>\\s*<vec3>(-?[\\d.]+) (-?[\\d.]+) [-\\d.]+<\/vec3>`, 'g')
+const spotsOf = (text, prefab) => [...text.matchAll(placed(prefab))].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }))
+const TREASURE_CLEARANCE = 150
+function questSpots(text) {
+  const all = spotsOf(text, 'prefabs/loot/quest.pfb')
+  const treasure = [...text.matchAll(/<string>prefabs\/[^<]*special_treasure[^<]*\.pfb<\/string>\s*<vec3>(-?[\d.]+) (-?[\d.]+) [-\d.]+<\/vec3>/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }))
+  const clear = all.filter((p) => treasure.every((t) => Math.hypot(t.x - p.x, t.y - p.y) >= TREASURE_CLEARANCE))
+  return clear.length > 0 ? clear : all
+}
 const randomRooms = {}
+const roomQuestSpots = {}
 const roomExits = {}
 for (const theme of fs.readdirSync(path.join(assets, 'levels', '_random')).sort()) {
   for (const size of ['small', 'medium', 'large']) {
@@ -128,6 +140,7 @@ for (const theme of fs.readdirSync(path.join(assets, 'levels', '_random')).sort(
     const rooms = [...read(caller).matchAll(/<string name="Prefab">([^<]+)<\/string>/g)].map((m) => m[1]).filter(exists)
     ;(randomRooms[theme] ??= {})[size] = { caller, rooms: rooms.length, list: sorted(rooms) }
     for (const room of rooms) {
+      roomQuestSpots[room] = questSpots(read(room))
       roomExits[room] = [...read(room).matchAll(SECOND_EXIT)].map((m) => ({ dir: m[1], x: Number(m[2]), y: Number(m[3]) }))
     }
   }
@@ -219,6 +232,8 @@ const body =
   `export const HW2_RANDOM_ROOMS: Readonly<Record<string, Record<string, { caller: string; rooms: number; list: string[] }>>> = ${obj(randomRooms)}\n\n` +
   '/** Per random room: its hidden deeper exits (`___randomcave_second_exit_<dir>.pfb` origins, room-relative). */\n' +
   `export const HW2_ROOM_EXITS: Readonly<Record<string, Array<{ dir: string; x: number; y: number }>>> = ${obj(roomExits)}\n\n` +
+  '/** Per random room: its quest spots (`prefabs/loot/quest.pfb` origins, room-relative), clear of its treasure where it can be. */\n' +
+  `export const HW2_ROOM_QUEST_SPOTS: Readonly<Record<string, Array<{ x: number; y: number }>>> = ${obj(roomQuestSpots)}\n\n` +
   '/** Inside a second exit, relative to its origin: the `show_secondary_exit` link and the door (its LevelStart). */\n' +
   `export const HW2_SECOND_EXIT_OFFSETS: Readonly<Record<string, { reveal: [number, number]; door: [number, number] }>> = ${obj(secondExitOffsets)}\n\n` +
   '/** Files directly under actors/npcs (body textures, the _npc_*.inc wrappers). */\n' +
