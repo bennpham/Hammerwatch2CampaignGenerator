@@ -27,7 +27,10 @@ import { actTownLayout } from './levels/actTown'
 import { buildStartZone } from './levels/startZone'
 import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START } from './levels/town'
 import type { TownSpec } from './levels/town'
+import { ALLIES_PER_TIER } from './levels/war'
+import type { WarSpec } from './levels/war'
 import { floorTheme } from './catalog/themes'
+import type { Tier } from './catalog/themes'
 import { TRAINER_BODY, questShopFile, questShops, renderQuestShops, writeTrainer } from './townServices'
 import { floorSideQuests, sideQuestTitle, writeTownsfolk } from './sideQuests'
 
@@ -51,6 +54,10 @@ export interface CampaignSummary {
     tier: string
     race: string
     boss: string
+    /** the bosses who share its arena */
+    companions: string[]
+    /** total war: the race that drops into the act's packs, or null */
+    invaders: string | null
     /** the outdoor zone's biome, or null */
     zone: string | null
     /** hub model B: the name of the act's own town, or null */
@@ -123,6 +130,8 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
         tier: a.tier,
         race: a.race,
         boss: a.boss.name,
+        companions: a.companions.map((b) => b.name),
+        invaders: a.invaders,
         zone: a.zone?.biome ?? null,
         town: a.town?.name ?? null,
         sideQuests: plan.folk.flatMap((f) => f.quests.filter((q) => q.act === a.number).map((q) => `${sideQuestTitle(plan, q)} (${f.name})`)),
@@ -161,6 +170,8 @@ interface BuiltFiles {
 }
 
 const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
+/** what a level of `tier` needs to be a battlefield; undefined when there is no total war */
+const warOf = (invaders: string | null, tier: Tier): WarSpec | undefined => (invaders === null ? undefined : { invaders, allies: ALLIES_PER_TIER[tier] })
 const actLabel = (a: ActPlan): string => `Act ${a.number}: ${a.name}`
 
 function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles {
@@ -191,7 +202,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('AddConditional', questConditional('not finished', first.quests.reach))
   q.call(
     'SetText',
-    k('giver.act1.intro', `Evil gathers beneath ${townName}, ${acts.length === 1 ? 'in' : 'starting with'} ${first.name}. The hole ${layout.wayWords} leads down.`)
+    k('giver.act1.intro', `${params.totalWar ? 'The depths of hell have risen, and everyone fights everyone. The kingdom\'s soldiers are on your side. ' : ''}Evil gathers beneath ${townName}, ${acts.length === 1 ? 'in' : 'starting with'} ${first.name}. The hole ${layout.wayWords} leads down.`)
   )
   q.call('SetActiveText', k('giver.act1.active', `The way down is the hole ${layout.wayWords}.`))
   q.call('SetFinishedText', k('giver.act1.complete', `You found the way into ${first.name}.`))
@@ -240,6 +251,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     )
     q.call('SetObjectiveDescription', k(`quest.act${n}boss.objective`, `Find and slay ${a.boss.called}`))
     q.call('AddMissionKillEnemyUnit', a.boss.unit, 1, k(`quest.act${n}boss.mission`, `Slay ${a.boss.called}`))
+    for (const b of a.companions) q.call('AddMissionKillEnemyUnit', b.unit, 1, k(`quest.act${n}boss.${b.id}`, `Slay ${b.called}`))
     q.call('SetTurnIn', false)
     q.call('AddRewardGold', 2000 * n)
     const next = acts[n]
@@ -426,6 +438,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           text: `Find the cave mouth into ${a.name}.`,
           race: a.race,
           tier: a.tier,
+          war: warOf(a.invaders, a.tier),
           packs: 4,
           packType: 'several'
         })
@@ -452,6 +465,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           // act 1's way in, when it has no zone
           finishQuests: a.number === 1 && i === 0 && a.zone === null ? [plan.quests.town] : [],
           sideQuests: floorSideQuests(plan.folk, a, i),
+          war: warOf(a.invaders, a.tier),
           announce: { title: a.name, text: f.checkpoint !== null ? `${where} Checkpoint!` : lastOfAct ? `${where} The lair is below.` : where }
         })
       })
@@ -464,13 +478,16 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       level: buildBossArena({
         theme: a.theme,
         boss: a.boss,
+        companions: a.companions,
+        companionTeam: params.totalWar ? undefined : a.boss.team,
+        allies: params.totalWar ? ALLIES_PER_TIER[a.tier] : undefined,
         quest: a.quests.boss,
         victoryFlag: a.clearedFlag,
         home: { level: actTownPath(plan, a), startId: TOWN_RETURN_START },
         onward: onward ?? undefined,
         victoryPopup: final ? victoryGui : undefined,
         announce: { title: `${a.boss.name}'s Lair`, text: `Step forward to face ${a.boss.called}.` },
-        fight: { title: a.boss.name, text: a.boss.setup?.legion !== undefined ? `Break ${a.boss.called}'s legion!` : `Slay ${a.boss.called}!` },
+        fight: a.companions.length > 0 ? { title: `${a.boss.name} and ${a.companions.length} more`, text: params.totalWar ? 'They fight each other, too. Slay them all!' : 'Slay them all!' } : { title: a.boss.name, text: a.boss.setup?.legion !== undefined ? `Break ${a.boss.called}'s legion!` : `Slay ${a.boss.called}!` },
         victory: final
           ? { title: 'Victory!', text: `${capitalize(a.boss.called)} is slain. You won!` }
           : { title: `Act ${a.number} cleared`, text: `Onward to ${nextAct!.name}.` },
@@ -506,7 +523,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         name: `${params.name} #${plan.seed}${params.debugTools ? ' (debug)' : ''}`,
         description:
           `${START_TEXT[plan.start.kind].blurb(townName)} ${acts.length} act${acts.length === 1 ? '' : 's'} of ${params.floorsPerAct} floor${params.floorsPerAct === 1 ? '' : 's'}, ` +
-          `${first.tier} to ${last.tier}, down to ${last.boss.called}.${progressionBlurb(params)} Seed ${plan.seed}.`,
+          `${first.tier} to ${last.tier}, down to ${last.boss.called}.${params.totalWar ? ' Total war: everyone fights everyone.' : ''}${progressionBlurb(params)} Seed ${plan.seed}.`,
         tags: ['Campaign'],
         starts: [{ name: START_TEXT[plan.start.kind].name(townName), level: plan.paths.start }],
         persistentCharacters: params.persistentCharacters,
@@ -555,7 +572,7 @@ const START_TEXT: Record<CampaignPlan['start']['kind'], { name: (town: string) =
 function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path: string, spec: OutdoorZoneSpec) => Hw2Level): LevelFile[] {
   const town = plan.townName
   const intoTown = { level: plan.paths.town, startId: FROM_START }
-  const common = { arrivalStartId: 'arrival', defaultStart: true, firstQuest: plan.quests.town, race: plan.roadRace, packs: 3, packType: 'few' }
+  const common = { arrivalStartId: 'arrival', defaultStart: true, firstQuest: plan.quests.town, race: plan.roadRace, war: warOf(plan.roadInvaders, firstActTierOf(params)), packs: 3, packType: 'few' }
   const { start } = plan
   switch (start.kind) {
     case 'road':
@@ -567,7 +584,8 @@ function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path
             text: `Follow the road north into ${town}.`,
             firstQuest: plan.quests.town,
             exit: intoTown,
-            race: plan.roadRace
+            race: plan.roadRace,
+            war: warOf(plan.roadInvaders, firstActTierOf(params))
           })
         }
       ]
@@ -616,6 +634,7 @@ function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path
             exit: esc.exit,
             tier: firstActTierOf(params),
             race: plan.roadRace,
+            war: warOf(plan.roadInvaders, firstActTierOf(params)),
             lootChance: params.lootChance,
             up: null,
             down: { level: esc.surface, startId: ZONE_FROM_ABOVE },

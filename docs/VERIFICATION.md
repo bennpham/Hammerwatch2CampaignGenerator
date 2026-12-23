@@ -265,3 +265,21 @@ Everything here is an option that is off by default (the commands at the end of 
 | F13 | The trainer, unlearning | At master with 30,000 gold they offer to make you forget your skills. Accepting takes the gold and gives the skill points back. | ☐ |
 | F14 | A townsperson after their job is done. **ASSUMED: a shop file of our own with the game's loot tables loads** | Talking to them opens a shop: the hunter sells weapons and healing, the warden armor and keys, the peddler trinkets and potions, of the job's act's tier. A newer job of theirs is offered before the shop. | ☐ |
 | F15 | Main path untouched | The campaign can be finished without ever talking to the trainer or doing a job; the Armory sells from the start. | ☐ |
+
+**Several bosses per arena.** `--bosses-per-arena 3`, best with an overpowered start.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F16 | The fight starts. **ASSUMED: `TeamOverride` works on a boss** (stock levels use it on trolls and horde only) | Three bosses appear apart from each other, each with its own health bar, and attack the party, not each other. Creatures a companion summons by its own skills may still pick a fight with the others. | ☐ |
+| F17 | Killing one, then two | The fight goes on, and no hole opens. | ☐ |
+| F18 | Killing the last. On the final act, with Archibald: his legion counts as him | The victory text, the quest finished with all its kills ticked, and the holes. On the final act, the victory window. | ☐ |
+
+**Total war.** `--total-war`, best with an overpowered start.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F19 | Coming near a pack in a zone or on a floor. **ASSUMED: the same spot can be filled a second time by another race** | A second race and two to four kingdom soldiers drop in, "For the kingdom!" shows, and all three sides fight. It happens once per spot. | ☐ |
+| F20 | The soldiers. **ASSUMED: `kingdom` units spawned by script fight for the party** | They attack enemies, never the party, and the party can't hurt them. Many die. | ☐ |
+| F21 | An arena. **ASSUMED: bosses of different teams fight each other** | Three bosses who go for each other as well as for you. Soldiers arrive every 20 seconds, for two minutes at most. | ☐ |
+| F22 | The end of an arena, also when another boss or a soldier lands the last blow | The same victory as always. No more soldiers arrive. | ☐ |
+| F23 | The frame rate | No worse than in a normal boss fight, also with the soldiers of several waves alive. | ☐ |

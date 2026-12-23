@@ -1,10 +1,11 @@
 import { Hw2Level, P } from '../hw2/model'
 import type { Hw2Script } from '../hw2/model'
-import type { BossEventSpawn, BossSetup } from '../catalog/bosses'
+import type { BossDef, BossEventSpawn, BossSetup } from '../catalog/bosses'
 import type { FloorTheme } from '../catalog/themes'
 import type { ExitTarget } from './caveFloor'
 import { CHANGE_SET, CHANGE_SUBTRACT, COMPARE_EQUAL, EVENT_CREATED_CHARACTER, FLAG_LEVEL, FLAG_RUN, QUEST_FINISHED, TOGGLE_ENABLE, WAYPOINT_FORWARD, addGuidance, addLight, paintWalledArea, px } from './common'
 import type { Point } from './common'
+import { addReinforcements } from './war'
 
 /** total XP for level 50 (PlayerRecord.as: 1000 · L², cumulative), as the P2 probe gave */
 const LEVEL_50_XP = 2401000
@@ -32,6 +33,15 @@ export const FROM_ACT_FLOOR = 'from_floor'
 export interface BossArenaSpec {
   theme: FloorTheme
   boss: { unit: string; name: string; events?: readonly BossEventSpawn[]; setup?: BossSetup }
+  /** more bosses at the same time (`bossesPerArena`, at most three): the arena is won when all are dead */
+  companions?: readonly BossDef[]
+  /**
+   * companions take this team (`TeamOverride`), so they stand with the main boss and not against it;
+   * without it every boss keeps its own team and fights the others too (total war)
+   */
+  companionTeam?: string
+  /** total war: kingdom soldiers per wave of reinforcements */
+  allies?: number
   /** quest the kill finishes (it also has a kill mission; this makes sure); none in probes */
   quest?: string
   victoryFlag: string
@@ -220,6 +230,63 @@ function addPerch(lvl: Hw2Level, stepIn: Hw2Script, perch: Point): void {
   on(perch.x + 64, perch.y + 128, 'event_landed', [flag(perch.x + 96, perch.y + 128, 'flying', false), flag(perch.x + 128, perch.y + 128, 'landing', false)])
 }
 
+/** where companions stand, clear of the main boss; the last one is for a main boss on the west perch */
+const COMPANION_AT = {
+  east: { x: px(29), y: px(15) },
+  west: { x: px(11), y: px(13) },
+  south: { x: px(W / 2), y: px(21) }
+}
+
+/** One more boss: spawned, set up and answered like the main one. Returns its spawner. */
+function addCompanion(lvl: Hw2Level, stepIn: Hw2Script, b: BossDef, at: Point, delayMs: number, team: string | undefined): Hw2Script {
+  const own = team === undefined ? [] : [P.str('UnitProperties', `TeamOverride=${team}`)]
+  const spawn = lvl.addScript('SpawnUnit', at.x, at.y, [P.str('UnitType', b.unit), ...own], { label: b.name })
+  lvl.link(stepIn, spawn, delayMs)
+  if (b.setup?.bar !== undefined) {
+    const bar = lvl.addScript('CreateBossBar', at.x - 32, at.y, [
+      P.str('Portrait', b.setup.bar),
+      P.int('SortOrder', -1),
+      P.str('Style', 'gui/bossbar/default_boss_bar.gui'),
+      P.sources('#Actors', [[spawn.id, 'LastSpawned']])
+    ])
+    lvl.link(stepIn, bar, delayMs + 100)
+  }
+  for (const ev of b.setup?.events ?? []) {
+    const send = lvl.addScript('GlobalEventRanged', at.x, at.y + 16, [P.str('EventName', ev.event), P.bool('AlertUnits', true), P.int('Radius', ev.radius)], { label: ev.event })
+    lvl.link(stepIn, send, delayMs + 1000)
+    lvl.link(stepIn, send, delayMs + 3000)
+  }
+  if (b.setup?.patrol !== undefined) addPatrolLoop(lvl, b.setup.patrol)
+  for (const [n, ev] of (b.events ?? []).entries()) {
+    const heard = lvl.addScript('UnitEventTrigger', at.x + 32, at.y - 48 * (n + 1), [P.str('EventName', ev.event), P.sources('#Units', [[spawn.id, 'LastSpawned']])], { label: ev.event })
+    for (let i = 0; i < ev.count; i++) {
+      // round the middle of the hall, where there is room on every side
+      const a = (2 * Math.PI * i) / ev.count
+      const s = lvl.addScript('SpawnUnit', Math.round(BOSS_AT.x + 160 * Math.cos(a)), Math.round(BOSS_AT.y + 112 + 96 * Math.sin(a)), [P.str('UnitType', ev.unit), ...own])
+      lvl.link(heard, s, 30 * i)
+    }
+  }
+  return spawn
+}
+
+/**
+ * The end of a fight with several bosses: a `Variable` counts them down
+ * (as `addLegion` counts its waves), and at 0 the victory runs. Each boss
+ * counts once, whatever reports it: its death, or for Archibald his legion's end.
+ */
+function addCountdown(lvl: Hw2Level, ends: ReadonlyArray<readonly Hw2Script[]>, won: Hw2Script): void {
+  const at = { x: px(W / 2 + 4), y: px(2) }
+  const left = lvl.addScript('Variable', at.x, at.y, [P.int('Value', ends.length)], { label: 'bosses left' })
+  const down = lvl.addScript('ChangeVariables', at.x + 32, at.y, [P.int('Function', CHANGE_SUBTRACT), P.int('Value', 1), P.ids('Variables', [left.id])])
+  const check = lvl.addScript('CheckVariables', at.x + 64, at.y, [P.int('Function', COMPARE_EQUAL), P.int('Value', 0), P.ids('Variable', [left.id]), P.ids('OnTrue', [won.id])])
+  lvl.link(down, check)
+  ends.forEach((reports, i) => {
+    const fell = lvl.addScript('ScriptLink', at.x + 32 * i, at.y + 32, [], { triggerTimes: 1, label: `boss ${i + 1} falls` })
+    for (const r of reports) lvl.link(r, fell)
+    lvl.link(fell, down)
+  })
+}
+
 export function arenaSize(): { width: number; height: number } {
   return { width: W, height: H }
 }
@@ -306,8 +373,21 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
   })
   // the victory, once: from the boss's death, or the end of its legion
   const won = lvl.addScript('ScriptLink', BOSS_AT.x + 64, BOSS_AT.y + 32, [], { triggerTimes: 1, label: 'won' })
-  lvl.link(dead, won)
-  if (legion !== null) lvl.link(legion.end, won)
+  const others: Hw2Script[] = []
+  if ((spec.companions ?? []).length === 0) {
+    lvl.link(dead, won)
+    if (legion !== null) lvl.link(legion.end, won)
+  } else {
+    const free = setup.perch === 'west' ? [BOSS_AT, COMPANION_AT.east, COMPANION_AT.south] : [COMPANION_AT.east, COMPANION_AT.west, COMPANION_AT.south]
+    const ends: Hw2Script[][] = [legion === null ? [dead] : [dead, legion.end]]
+    for (const [i, b] of spec.companions!.slice(0, free.length).entries()) {
+      const other = addCompanion(lvl, stepIn, b, free[i], spawnDelay + 400 * (i + 1), spec.companionTeam)
+      others.push(other)
+      ends.push([lvl.addScript('UnitDestroyedTrigger', free[i].x + 64, free[i].y, [P.sources('#Units', [[other.id, 'LastSpawned']])], { triggerTimes: 1, label: `${b.name} dead` })])
+    }
+    addCountdown(lvl, ends, won)
+  }
+  if (spec.allies !== undefined) addReinforcements(lvl, { x: ARRIVE_AT.x, y: px(H - 9) }, spec.allies, stepIn, won)
   const win = lvl.addScript('AnnounceText', BOSS_AT.x + 96, BOSS_AT.y, [P.str('Title', spec.victory.title), P.str('Text', spec.victory.text)])
   lvl.link(won, win)
   if (spec.quest !== undefined) {
@@ -374,7 +454,7 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     const sensor = lvl.addCircleSensor(at.x, at.y + 16, 32)
     const use = lvl.addScript('UseTrigger', at.x + 32, at.y + 48, [P.ids('Areas', [sensor.id]), P.int('Icon', 1)], { label: 'debug: kill the boss' })
     const kill = lvl.addScript('DamageUnits', at.x + 64, at.y + 48, [
-      P.sources('#Units', [[spawn.id, 'AllSpawned']]),
+      P.sources('#Units', [spawn, ...others].map((s) => [s.id, 'AllSpawned'])),
       P.int('Damage', 1000000),
       P.int('PureDamage', 1000000),
       P.bool('CanKill', true),

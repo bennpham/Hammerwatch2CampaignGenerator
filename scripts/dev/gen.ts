@@ -3,7 +3,7 @@
 //                  [--no-fresh-floors] [--theme random|cave_light|cave_dark|prison] [--players N]
 //                  [--no-persist] [--debug] [--xp N] [--start-level N] [--start-tier T] [--start-gold N] [--start-gear none|Q] [--endgame] [--first-act-tier start|T]
 //                  [--start road|beach|escape|desert|random] [--no-act-zones] [--side-quests none|few|some] [--zone-size small|medium|large]
-//                  [--town square|haarts|scalem|aventurine|camp|random] [--hub single|acts] [--trainer] [--quest-shops]
+//                  [--town square|haarts|scalem|aventurine|camp|random] [--hub single|acts] [--trainer] [--quest-shops] [--bosses-per-arena N] [--total-war]
 //                  [--out DIR] [--install [--hw2 DIR] [--keep-source]]
 // Writes the unpacked scenario folder to DIR (default ./out-scenarios/<id>);
 // --install instead packs it into <HW2>/scenarios/<id>.hsc with PACKAGER (Steam must be running).
@@ -42,6 +42,8 @@ if (opt('town') !== undefined) params.town = opt('town') as CampaignParameters['
 if (opt('hub') !== undefined) params.hub = opt('hub') as CampaignParameters['hub']
 if (args.includes('--trainer')) params.trainer = true
 if (args.includes('--quest-shops')) params.questShops = true
+params.bossesPerArena = num('bosses-per-arena') ?? params.bossesPerArena
+if (args.includes('--total-war')) params.totalWar = true
 if (args.includes('--endgame')) Object.assign(params, ENDGAME_START)
 params.xpMultiplier = num('xp') ?? params.xpMultiplier
 params.startLevel = num('start-level') ?? params.startLevel
@@ -63,7 +65,7 @@ const kit = s.progression.startKit
 if (kit !== null) console.log(`  start kit, once per character: level ${kit.level}, ${kit.tier}, ${kit.gold} gold${kit.gear !== 'none' ? `, ${kit.gear} gear` : ''}`)
 for (const p of result.patches) console.log(`  install-time patch: ${p.file}, ${p.note}`)
 for (const a of s.acts) {
-  console.log(`  act ${a.number}: ${a.name} (${a.theme}, ${a.tier}, ${a.race}), boss ${a.boss}${a.zone !== null ? `, outdoors: ${a.zone}` : ''}${a.town !== null ? `, town: ${a.town}` : ''}`)
+  console.log(`  act ${a.number}: ${a.name} (${a.theme}, ${a.tier}, ${a.race}), boss ${[a.boss, ...a.companions].join(' + ')}${a.invaders !== null ? `, invaded by ${a.invaders}` : ''}${a.zone !== null ? `, outdoors: ${a.zone}` : ''}${a.town !== null ? `, town: ${a.town}` : ''}`)
   for (const q of a.sideQuests) console.log(`    side quest: ${q}`)
   for (const f of a.floors) {
     console.log(`    depth ${String(f.depth).padStart(2)}: ${f.room.split('/').pop()} (${f.size}), exit ${f.exit}${f.checkpoint ? '  [checkpoint]' : ''}`)

@@ -27,3 +27,15 @@ export function campaignFile(rel: string): string {
 export function assetFile(rel: string): string {
   return readFileSync(join(HW2_ROOT!, 'unpacked_assets_137', rel), 'utf-8')
 }
+
+/** A unit's own `actor_teams.sval` team, or its first include's that names one. */
+export function teamOf(unit: string): string | undefined {
+  const text = assetFile(unit)
+  const own = /name="team">([^<]+)</.exec(text)
+  if (own) return own[1]
+  for (const m of text.matchAll(/%include "([^"]+)"/g)) {
+    const t = /name="team">([^<]+)</.exec(assetFile(m[1]))
+    if (t) return t[1]
+  }
+  return undefined
+}

@@ -2,7 +2,8 @@ import { Rand } from './core/rand'
 import { hw2AssetExists } from './catalog/assets'
 import { STOCK_TOWN_IDS } from './catalog/stockTowns'
 import type { StockTownId } from './catalog/stockTowns'
-import { BOSSES } from './catalog/bosses'
+import { BOSSES, COMPANIONS } from './catalog/bosses'
+import { atWar } from './catalog/enemies'
 import type { BossDef } from './catalog/bosses'
 import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomCave'
 import type { RoomSize, SecondExit } from './catalog/randomCave'
@@ -110,6 +111,10 @@ export interface ActPlan {
   tier: Tier
   race: string
   boss: BossDef
+  /** more bosses in the same arena (`bossesPerArena`, total war) */
+  companions: BossDef[]
+  /** total war: the race that drops into this act's packs, or null */
+  invaders: string | null
   floors: FloorPlan[]
   arena: string
   /** Run flag set on the act's first floor */
@@ -145,6 +150,8 @@ export interface CampaignPlan {
   /** the shopkeeper's body: the first available one that isn't the giver's (no RNG draw) */
   keeperBody: string
   roadRace: string
+  /** total war: the race that drops into the start's packs, or null */
+  roadInvaders: string | null
   acts: ActPlan[]
   paths: { start: string; town: string }
   quests: { town: string; kit: string }
@@ -184,6 +191,18 @@ export function bossLadder(acts: number): BossDef[] {
   const usable = BOSSES.filter((b) => b.status !== 'broken')
   if (acts === 1) return [usable[usable.length - 1]]
   return Array.from({ length: acts }, (_, i) => usable[Math.round((i * (usable.length - 1)) / (acts - 1))])
+}
+
+/** total war: at least this many bosses per arena */
+export const WAR_BOSSES = 3
+
+/** The bosses who join `main`: drawn from those nearest to it on the ladder, each once. */
+function drawCompanions(rand: Rand, main: BossDef, count: number): BossDef[] {
+  const rung = BOSSES.indexOf(main)
+  const near = COMPANIONS.filter((b) => b !== main)
+    .sort((a, b) => Math.abs(BOSSES.indexOf(a) - rung) - Math.abs(BOSSES.indexOf(b) - rung) || BOSSES.indexOf(a) - BOSSES.indexOf(b))
+    .slice(0, count + 1)
+  return Array.from({ length: count }, () => near.splice(rand.nextInt(near.length), 1)[0])
 }
 
 export function planCampaign(params: CampaignParameters, seed: number): CampaignPlan {
@@ -245,6 +264,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       tier,
       race,
       boss: ladder[a - 1],
+      companions: [],
+      invaders: null,
       floors,
       arena: `${dir}/act${a}_boss.lvl`,
       reachedFlag: `${id}_act${a}_reached`,
@@ -286,6 +307,15 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     }
   }
 
+  const bosses = params.totalWar ? Math.max(WAR_BOSSES, params.bossesPerArena) : params.bossesPerArena
+  if (bosses > 1) for (const act of acts) act.companions = drawCompanions(rand, act.boss, bosses - 1)
+  let roadInvaders: string | null = null
+  if (params.totalWar) {
+    const rival = (race: string, tier: Tier): string => pick(rand, racesForTier(tier).filter((r) => atWar(r, race)))
+    roadInvaders = rival(roadRace, firstTier)
+    for (const act of acts) act.invaders = rival(act.race, act.tier)
+  }
+
   return {
     id,
     seed,
@@ -294,6 +324,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     giverBody,
     keeperBody,
     roadRace,
+    roadInvaders,
     acts,
     paths: { start: `${dir}/start.lvl`, town: `${dir}/town.lvl` },
     quests: { town: `${id}_mq_town`, kit: `${id}_start_kit` },

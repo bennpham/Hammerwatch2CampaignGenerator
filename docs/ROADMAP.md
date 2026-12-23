@@ -11,8 +11,8 @@ Each milestone ends with something that boots in game and with its rows ticked i
 3. Nicer towns from the stock ones (M4). **Built 2026-12-23, awaiting play: rows F4–F7.**
 4. Hub model B, a town per act (M2). **Built 2026-12-23, awaiting play: rows F8–F11.**
 5. A trainer and quest-gated shops (M4). **Built 2026-12-23, awaiting play: rows F12–F15.**
-6. Several bosses in one arena (M2).
-7. The total-war campaign (M4).
+6. Several bosses in one arena (M2). **Built 2026-12-23, awaiting play: rows F16–F18.**
+7. The total-war campaign (M4). **Built 2026-12-23, awaiting play: rows F19–F23.**
 8. A victory slideshow (M4).
 9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6).
 
@@ -50,7 +50,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - [x] Tier-ups (found missing 2026-12-05: a character stayed apprentice all game): the town gives act 1's tier, each act boss the next act's, a late joiner its act's (`tierUps`, rows A6, A7).
 - [x] Hub model B: act towns, each with its own Town respawn point. **Built 2026-12-23 as an option (`--hub acts`), awaiting play: rows F8–F11.**
 - [x] Boss ladder per act and a final boss (`catalog/bosses.ts`, spread by HP; the boss probe `hw2cg_probe_bosses` checks each stock boss in a bare arena, rows B1–B9, all ✅ 2026-12-05). The first act's boss must suit an apprentice party: in the M1 playtest (M11) the Shock Widow was too strong. Survey each boss's official arena before using it. Sinkage, Barrington, Dace and Judge fought as they were; Malgar, Blight, Doombringer and Judge's bar needed the minimum of their arena (`BossDef.setup`: path nodes, a start event, perch flags, a boss bar); Archibald fights as a legion (waves of his soldiers, then he yields).
-  - Later, an idea (user, 2026-12-04): several bosses in one arena, as the AE generator does, for strong starts.
+  - [x] Several bosses in one arena, for strong starts (user idea, 2026-12-04). **Built 2026-12-23 as an option (`--bosses-per-arena N`), awaiting play: rows F16–F18.** The companions take the main boss's team, or they would fight each other.
 - [x] **Progression options (moved up from M5, 2026-11-27).** Characters never carry over from the official campaign, other campaigns or other builds (M1, P8), so every campaign starts from level 1. Leniency must come from the generator:
   - XP multiplier: the install-time `Player.as` `XPScale` patch (P5), with quest and script XP scaled by the generator;
   - start level, tier and gold, and the "Endgame start" preset (level 50, master, generous gold);
@@ -79,7 +79,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
   - The waystone lists every open act as well as the checkpoints, and the town's hole leads to the furthest one. A boss's death opens the next act.
 - [x] **The Hookshot for everyone** (hw2cg_72, 2026-12-19): 5 of the game's random prison pieces are flooded or split and need it to cross, and it was never handed out. **Built 2026-12-19, played: row Z16.**
 - **Prison lever gates** (hw2cg_81, 2026-12-19): a cell block could leave the party facing only shut gates, with levers that must be shot through the bars (row Z17). Built: every prison floor opens its lever gates on arrival; key doors stay locked. To confirm in play: row Z18.
-- **A total-war campaign** (user idea, later, 2026-12-19): the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
+- [x] **A total-war campaign** (user idea, 2026-12-19). **Built 2026-12-23 as an option (`--total-war`), awaiting play: rows F19–F23.** The idea: the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
 - [x] **Random NPC dialogue** (user idea, 2026-12-15) and **side quests** with a density option (`--side-quests none|few|some`, default few). **Built 2026-12-19; act 1's jobs played 2026-12-23, the rest awaiting play: rows Z19–Z24.** Three townsfolk in every town, one per kind of job (kill, hunt, find), who chat when they have nothing to offer. See DESIGN.md, Quests.
 - [x] **Show who has a quest** (play note, 2026-12-23, hw2cg_96). **Built 2026-12-23, awaiting play: row Z25.** The game's own icon does show by its code, but it is a 13×19 px green "?", and the giver's marker went out within 200 px of the player (a `WaypointAdd` default). Now a marker over the head of everyone with a job on offer, visible across town and up close, plus "Has a job for you!" when you walk up. Taking the job takes both down.
 - [x] Quest-gated shops, a trainer, and the tier-up option. **Built 2026-12-23 as options (`--quest-shops`, `--trainer`), awaiting play: rows F12–F15.** The tier-up option was built in M2 (`--no-tier-ups`).

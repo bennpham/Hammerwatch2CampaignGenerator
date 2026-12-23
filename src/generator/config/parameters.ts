@@ -85,6 +85,13 @@ export interface CampaignParameters {
   trainer: boolean
   /** the townsfolk open shops of their own once a job of theirs is done; needs side quests */
   questShops: boolean
+  /** bosses in each act's arena, side by side: more is for strong starts */
+  bossesPerArena: number
+  /**
+   * total war (levels/war.ts): a rival race drops into the packs, the kingdom's soldiers fight on the
+   * party's side, and every arena holds at least three bosses, who also fight each other
+   */
+  totalWar: boolean
 }
 
 export const HUB_MODELS = ['single', 'acts'] as const
@@ -131,7 +138,9 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   town: 'square',
   hub: 'single',
   trainer: false,
-  questShops: false
+  questShops: false,
+  bossesPerArena: 1,
+  totalWar: false
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
@@ -151,6 +160,7 @@ export const LIMITS = {
   acts: [1, 8],
   floorsPerAct: [1, 5],
   checkpointEvery: [1, 6],
+  bossesPerArena: [1, 4],
   startLevel: [1, 50],
   startGold: [0, 1_000_000]
 } as const
@@ -174,7 +184,8 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('acts', p.acts)
   intIn('floorsPerAct', p.floorsPerAct)
   intIn('checkpointEvery', p.checkpointEvery)
-  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops'] as const) bool(b)
+  intIn('bossesPerArena', p.bossesPerArena)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar'] as const) bool(b)
   if (p.theme !== 'random' && !FLOOR_THEMES.some((t) => t.id === p.theme)) {
     errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
   }

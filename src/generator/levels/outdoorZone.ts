@@ -19,6 +19,8 @@ import type { Site } from '../outdoor/sites'
 import type { Tier } from '../catalog/themes'
 import type { ZoneSize } from '../config/parameters'
 import type { ExitTarget } from './caveFloor'
+import { MAX_FRONTS, addFront, spreadFronts } from './war'
+import type { WarSpec } from './war'
 import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, alwaysShown, px } from './common'
 
 /**
@@ -85,6 +87,8 @@ export interface OutdoorZoneSpec {
   packs: number
   /** `EnemyPlacement` type: `few`, `some`, … */
   packType?: string
+  /** total war: packs become fronts */
+  war?: WarSpec
   /** scatter density, 0–100 */
   density?: number
   /** default `small` */
@@ -358,6 +362,9 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts
 
   // enemies: `_autostart` comes from level_setup.pfb, which we don't place, so start them here (as the start road does)
   for (const p of packs) lvl.addScript('EnemyPlacement', px(p.x) + 8, px(p.y) + 8, [P.int('Spread', 24), P.str('Type', spec.packType ?? 'few')], { label: 'pack' })
+  // a spot that two packs share is crowded enough
+  const single = packs.filter((p) => packs.filter((q) => q.x === p.x && q.y === p.y).length === 1)
+  if (spec.war !== undefined) for (const p of spreadFronts(single, MAX_FRONTS)) addFront(lvl, { x: px(p.x) + 8, y: px(p.y) + 8 }, spec.war)
   for (const s of sites?.sites ?? []) {
     lvl.addScript('EnemyPlacement', px(s.pack.x) + 8, px(s.pack.y) + 8, [P.int('Spread', 24), P.str('Type', s.kind === 'camp' ? 'several' : 'few')], { label: `pack: ${s.kind}` })
   }

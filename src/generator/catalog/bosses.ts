@@ -49,6 +49,8 @@ export interface BossSetup {
 
 export interface BossDef {
   id: string
+  /** its `actor_teams.sval` team: bosses of different teams fight each other (total war) */
+  team: string
   /** as a name: "Shock Widow", "Commodore Sinkage" */
   name: string
   /** in running text: "the Shock Widow", "Commodore Sinkage" */
@@ -64,6 +66,7 @@ export interface BossDef {
 
 const boss = (
   id: string,
+  team: string,
   name: string,
   called: string,
   unit: string,
@@ -71,39 +74,39 @@ const boss = (
   status: BossStatus,
   row: string,
   more: { events?: BossEventSpawn[]; setup?: BossSetup } = {}
-): BossDef => ({ id, name, called, unit, hp, status, row, ...more })
+): BossDef => ({ id, team, name, called, unit, hp, status, row, ...more })
 
 export const BOSSES: readonly BossDef[] = [
   // `_boss_sinkage.lvl` answers summon_reinforcements with six pirate_raider_sinkage
-  boss('sinkage', 'Commodore Sinkage', 'Commodore Sinkage', 'actors/bosses/commodore_sinkage/boss_sinkage.unit', 1200, 'in-game', 'B1', {
+  boss('sinkage', 'pirates', 'Commodore Sinkage', 'Commodore Sinkage', 'actors/bosses/commodore_sinkage/boss_sinkage.unit', 1200, 'in-game', 'B1', {
     events: [{ event: 'summon_reinforcements', unit: 'actors/humans/pirates/pirate_raider_sinkage.unit', count: 6 }]
   }),
-  boss('barrington', 'Barrington', 'Barrington', 'actors/bosses/barrington/boss_barrington.unit', 6000, 'in-game', 'B2'),
-  boss('shock_widow', 'Shock Widow', 'the Shock Widow', 'actors/bosses/shock_widow/boss_shock_widow.unit', 15000, 'in-game', 'E1'),
-  boss('dace', 'Dace Arden', 'Dace Arden', 'actors/bosses/dace_arden/boss_dace_arden.unit', 15000, 'in-game', 'B3'),
+  boss('barrington', 'thieves', 'Barrington', 'Barrington', 'actors/bosses/barrington/boss_barrington.unit', 6000, 'in-game', 'B2'),
+  boss('shock_widow', 'spiders', 'Shock Widow', 'the Shock Widow', 'actors/bosses/shock_widow/boss_shock_widow.unit', 15000, 'in-game', 'E1'),
+  boss('dace', 'horde', 'Dace Arden', 'Dace Arden', 'actors/bosses/dace_arden/boss_dace_arden.unit', 15000, 'in-game', 'B3'),
   // close in and he drops into state_patrol: untargetable, walking the malgar_wp nodes
   // his arena lays out (28 in a loop); with none he stood frozen and unhittable (B4)
-  boss('malgar', 'Malgar', 'Malgar', 'actors/bosses/malgar/boss_malgar.unit', 18000, 'in-game', 'B4', { setup: { patrol: 'malgar_wp' } }),
+  boss('malgar', 'horde', 'Malgar', 'Malgar', 'actors/bosses/malgar/boss_malgar.unit', 18000, 'in-game', 'B4', { setup: { patrol: 'malgar_wp' } }),
   // his unit has no bossbar block: his arena raises CreateBossBar (B5: no health shown)
-  boss('judge', 'Judge Supreme', 'the Judge Supreme', 'actors/bosses/judge_supreme/boss_judge.unit', 35000, 'in-game', 'B5', {
+  boss('judge', 'archons', 'Judge Supreme', 'the Judge Supreme', 'actors/bosses/judge_supreme/boss_judge.unit', 35000, 'in-game', 'B5', {
     setup: { bar: 'gui/bossbar/portraits.sval:judge' }
   }),
   // state_start is immortal until event_intro re-arms skill_sphere_stop_intro (his
   // arena sends it, radius 360). His later sphere ends by itself: only his arena
   // sets the flag event_sphere that holds it (B6: invincible without the event)
-  boss('blight', 'Blight the Horrible', 'Blight the Horrible', 'actors/bosses/blight_the_horrible/boss_blight.unit', 50000, 'in-game', 'B6', {
+  boss('blight', 'rotten', 'Blight the Horrible', 'Blight the Horrible', 'actors/bosses/blight_the_horrible/boss_blight.unit', 50000, 'in-game', 'B6', {
     setup: { events: [{ event: 'event_intro', radius: 360 }] }
   }),
   // state_intro (immortal, flying high) holds until doombringer_introduced (B7: a
   // silhouette that never came down)
-  boss('doombringer', 'Doombringer', 'the Doombringer', 'actors/bosses/doombringer/boss_doombringer.unit', 60000, 'in-game', 'B7', {
+  boss('doombringer', 'dragon', 'Doombringer', 'the Doombringer', 'actors/bosses/doombringer/boss_doombringer.unit', 60000, 'in-game', 'B7', {
     setup: { perch: 'west' }
   }),
   // his fight is the soldier formations his arena spawns until he yields (196 nodes; B8:
   // a bare arena gave nothing to fight). He stays immortal (state_waypoints) and can't
   // yield outside the official level paths, so the arena runs a legion of waves and then
   // fades him out. 30 soldiers in four waves here; his arena counts 128 in formations.
-  boss('archibald', 'Archibald Steelwill', 'Archibald Steelwill', 'actors/bosses/archibald_steelwill/boss_brother.unit', 100000, 'in-game', 'B8', {
+  boss('archibald', 'empire', 'Archibald Steelwill', 'Archibald Steelwill', 'actors/bosses/archibald_steelwill/boss_brother.unit', 100000, 'in-game', 'B8', {
     setup: {
       legion: [
         [{ unit: 'actors/humans/empire/empire_footman_archibald.unit', count: 6 }],
@@ -126,6 +129,13 @@ export const BOSSES: readonly BossDef[] = [
     }
   })
 ]
+
+/**
+ * Bosses that can join another's fight: not the Doombringer (his perch takes
+ * the west wall and his flags the level) nor Archibald (he never dies, his
+ * legion's end is the victory).
+ */
+export const COMPANIONS: readonly BossDef[] = BOSSES.filter((b) => b.status !== 'broken' && b.setup?.perch === undefined && b.setup?.legion === undefined)
 
 export function bossById(id: string): BossDef | undefined {
   return BOSSES.find((b) => b.id === id)

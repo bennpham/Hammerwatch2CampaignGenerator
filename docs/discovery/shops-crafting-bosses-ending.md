@@ -92,6 +92,14 @@ Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reas
   - wave scripting with `UnitDestroyedTrigger`, `SpawnUnit`, `ProjectileShooter`;
   - then `GiveExperience` on completion.
 
+### Teams, and who fights whom
+
+- Every unit has a `team` (`A/tweak/actor_teams.sval`); an actor targets every other team unless a relationship there sets `target-scale` 0 (`CompositeActorBehavior.SearchForTarget`, `ActorTeam.as`) [VERIFIED]. `rotten` leaves the `horde` alone, but not the other way round.
+- Bosses: Sinkage `pirates`, Barrington `thieves`, Shock Widow `spiders`, Dace and Malgar `horde`, Judge `archons`, Blight `rotten`, Doombringer `dragon`, Archibald `empire` [VERIFIED, and tested against the install]. So two bosses in one arena are enemies by default. In play: ASSUMED → **F21**.
+- `SpawnUnit{UnitProperties "TeamOverride=<team>"}` puts a unit on another team. The property is the base class's (`CompositeActorBehavior.TeamOverride`), which bosses share; stock levels use it on trolls and horde troops only. On a boss: ASSUMED → **F16**.
+- The `kingdom` race is on the `player` team [VERIFIED]. Its units are of master tier (a footman has 1400 HP, a pirate raider 60). Fighting beside the party: ASSUMED → **F20**.
+- Boss bars stack: the HUD sorts them by `sort-order` (`HUD.as`) [VERIFIED].
+
 ## Ending a campaign
 
 - **`EndOfCampaign` is unusable:** its `[WorldScript]` attribute is commented out [VERIFIED].

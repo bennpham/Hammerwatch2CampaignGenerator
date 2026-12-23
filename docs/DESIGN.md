@@ -145,10 +145,21 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Biomes and themes | all | Per act, drawn without immediate repeats |
 | Enemy races per tier | all | The same tier/race picker as the archived generator |
 | Bosses | auto | Act bosses from the stock boss ladder (E1) or mini-boss encounters. The final boss is the strongest available. |
+| Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
+| Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
 | Day/night | cosmetic | cosmetic (`outside.env`) / off (fixed outdoor env). Never gates anything. |
 | Loot amount | normal | low / normal / high |
 | Side quests | few | none / few / some |
 | Seed | random | Deterministic: same parameters + seed give the same files |
+
+## Total war
+
+An option (`totalWar`, `--total-war`, off): the depths of hell have risen, and everyone fights everyone. Every race and boss already has a team, and an actor attacks any other team it sees; the official levels just keep them apart. The `kingdom` race is on the party's team.
+
+- **Fronts** (zones, the start road, floors): when the party comes near a pack, a pack of a rival race and a few kingdom soldiers drop into it. The rival is of the act's tier and drawn per act.
+- **Arenas:** at least three bosses, each on its own side, who fight each other as well as the party. The kingdom sends soldiers in waves until the fight is won.
+- **Unit budget** (`levels/war.ts`), so the frame rate holds: a front fires once; at most 6 per zone and 2 per floor; 2 to 4 soldiers each, by tier; 6 waves per arena, 20 seconds apart.
+- Fallen allies pay nothing. Kills made by others give the party nothing either, but an arena is won however its bosses die.
 
 ## What we deliberately don't do
 
