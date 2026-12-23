@@ -309,7 +309,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   const zoneRand = new Rand(plan.zoneSeed)
   const problems: string[] = []
   const zone = (path: string, spec: OutdoorZoneSpec): Hw2Level => {
-    const z = buildOutdoorZone(zoneRand, spec)
+    const z = buildOutdoorZone(zoneRand, { size: params.zoneSize, tier: firstActTierOf(params), ...spec })
     if (z !== null) return z.level
     problems.push(`${path}: no outdoor zone after every attempt`)
     return buildStartZone({ title: '', text: '', firstQuest: plan.quests.town, exit: { level: plan.paths.town, startId: FROM_START }, race: plan.roadRace })
@@ -350,6 +350,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           title: a.name,
           text: `Find the cave mouth into ${a.name}.`,
           race: a.race,
+          tier: a.tier,
           packs: 4,
           packType: 'several'
         })

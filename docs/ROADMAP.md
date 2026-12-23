@@ -7,7 +7,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 **Decided 2026-12-23 (user):** nothing below is fixed piecemeal any more; one big run builds it all, in this order. Details are in the milestones.
 
 1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24). **Built 2026-12-23, awaiting play: rows Z24, Z25.**
-2. Bigger outdoor zones (M3).
+2. Bigger outdoor zones (M3). **Built 2026-12-23, awaiting play: rows F1–F3.**
 3. Nicer towns from the stock ones (M4).
 4. Hub model B, a town per act (M2).
 5. A trainer and quest-gated shops (M4).
@@ -68,7 +68,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
   - an outdoor zone before each act (`actZones`, default on), in and out by cave mouths.
 - [x] The desert start's oasis. **Built 2026-12-15, awaiting play: row Z10.** A pool off the trail, ringed with grass, palms and reeds, fenced past its first row.
 - [x] **Coast zone art** (play note, 2026-12-15, hw2cg_62): "some map art looks weird". **Built 2026-12-15, awaiting play: row Z8.** A rounded outcrop with props on top, in an ellipse of land; the stock coasts' palette (grass edged with `grass_1_sparse`, `stones_river` paths, granite cliffs).
-- [ ] **Bigger open-world zones** (user wish, later, 2026-12-15): the zones feel a bit small. The builder already takes `width`/`height` (default 60×84 tiles); bigger zones want more than one site (AE's multi-site worlds: plateaus, side clearings, a camp or shrine), longer trails with branches, and more packs, so the extra space isn't empty.
+- [x] **Bigger open-world zones** (user wish, 2026-12-15). **Built 2026-12-23 as an option, awaiting play: rows F1–F3.** `zoneSize` (`--zone-size small|medium|large`, default small). Medium has 3 sites and large 6, each at the end of a side trail: plateaus with stairs, camps, shrines and clearings, with a chest and a pack. The main trail is the wider one, and its marker shows from anywhere.
 
 ## M4: quests and guidance polish
 

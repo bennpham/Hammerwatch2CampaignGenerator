@@ -226,3 +226,15 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 - hw2cg_96 (2026-12-23): act 1's three jobs work. The run stopped before act 1's boss, so Z18, Z23, Z24 and act 2 are open. Two notes, **not fixed yet**:
   - **It isn't clear which NPCs have a quest;** the user expects an exclamation mark or similar, as in the official campaign. By code (`DialogDef.as`, `NPCBehavior.as`) a townsperson with a job should already show the game's quest icon overhead, so first check whether it shows at all or is just easy to miss. ROADMAP M4.
   - **Side quests have no turn-in.** This is by design (`SetTurnIn(false)`: paid on the spot, no walk back), not a leftover of the earlier quest bugs. The user is fine with keeping it.
+
+## F: the finish-roadmap run (2026-12-23)
+
+Everything here is an option that is off by default (the commands at the end of the run are in the pull request). Nothing in this section has been seen in play.
+
+**Bigger outdoor zones.** Any build with `--zone-size large`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F1 | A large zone, start to end | Clearly bigger than before, with one wide trail that winds to the exit and narrower side trails. The way-forward marker shows the whole time, also from far away. You never have to take a side trail. The frame rate stays as good as in a small zone. | ☐ |
+| F2 | The sites. **ASSUMED: our scattered chests and camps look right** | Side trails end at a camp (fire, log, crates), a shrine (a statue between two braziers, gravestones), a clearing (crates and barrels) and raised plateaus. Each has a chest of the act's tier that opens, and a pack guarding it. No prop floats, overlaps another or blocks its chest. | ☐ |
+| F3 | Plateau stairs. **ASSUMED: `_stairs.unit` in a generated south face can be walked** | You can walk up the stairs in the middle of the plateau's front, open the chest on top and walk down again. You can't leave the top anywhere else, or get stuck. Enemies may follow you up. | ☐ |

@@ -71,7 +71,13 @@ export interface CampaignParameters {
    * `some` (up to three per act, one of each kind: kill, hunt, find)
    */
   sideQuests: SideQuestDensity
+  /** size of every outdoor zone (starts and act zones): bigger ones have side trails to plateaus, camps, shrines and clearings */
+  zoneSize: ZoneSize
 }
+
+/** outdoor zone sizes: `small` is the original; the others add ground, side trails, sites and packs */
+export const ZONE_SIZE_IDS = ['small', 'medium', 'large'] as const
+export type ZoneSize = (typeof ZONE_SIZE_IDS)[number]
 
 export const SIDE_QUEST_DENSITIES = ['none', 'few', 'some'] as const
 export type SideQuestDensity = (typeof SIDE_QUEST_DENSITIES)[number]
@@ -101,7 +107,8 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   firstActTier: 'start',
   start: 'random',
   actZones: true,
-  sideQuests: 'few'
+  sideQuests: 'few',
+  zoneSize: 'small'
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
@@ -169,5 +176,6 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   if (!(SIDE_QUEST_DENSITIES as readonly string[]).includes(p.sideQuests)) {
     errors.push(`sideQuests must be one of ${SIDE_QUEST_DENSITIES.join(', ')} (got "${p.sideQuests}")`)
   }
+  if (!(ZONE_SIZE_IDS as readonly string[]).includes(p.zoneSize)) errors.push(`zoneSize must be one of ${ZONE_SIZE_IDS.join(', ')} (got "${p.zoneSize}")`)
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
 }

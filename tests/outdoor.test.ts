@@ -244,7 +244,25 @@ describe('the campaign: starts and act zones', () => {
     }
   })
 
-  it('rejects an unknown start', () => {
+  it('rejects an unknown start or zone size', () => {
     expect(generateCampaign({ ...DEFAULT_PARAMETERS, start: 'volcano' as never }, 1).ok).toBe(false)
+    expect(generateCampaign({ ...DEFAULT_PARAMETERS, zoneSize: 'vast' as never }, 1).ok).toBe(false)
+  })
+
+  it('sizes every outdoor zone, off by default, and leaves the rest of the campaign alone', () => {
+    const small = run({ start: 'beach' })
+    const large = run({ start: 'beach', zoneSize: 'large' })
+    expect(DEFAULT_PARAMETERS.zoneSize).toBe('small')
+    expect(large.r.summary).toEqual(small.r.summary)
+    const chests = (l: Hw2Level | undefined) => l!.units.filter((u) => u.path.startsWith('items/misc/chest_')).map((u) => u.path.split('_')[1])
+    for (const zone of ['start', 'act1_outside', 'act2_outside']) {
+      expect(chests(small.levels.get(zone)), zone).toEqual([])
+      expect(chests(large.levels.get(zone)).length, zone).toBeGreaterThanOrEqual(4)
+    }
+    // chests of the act's own tier: two acts run from apprentice to master
+    expect(new Set(chests(large.levels.get('act2_outside')))).toEqual(new Set(['master']))
+    const zones = new Set(['start.lvl', 'act1_outside.lvl', 'act2_outside.lvl'])
+    const rest = (r: typeof small.r) => r.files.filter((f) => !zones.has(f.path.split('/').pop()!)).map((f) => f.content)
+    expect(rest(large.r)).toEqual(rest(small.r))
   })
 })

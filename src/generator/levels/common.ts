@@ -73,6 +73,8 @@ export interface Guidance {
   reveal: Point & { radius: number }
   /** where the waypoint goes, or null for none */
   forward: Point | null
+  /** show that waypoint from any distance: by default it hides beyond 550 px */
+  forwardFromAnywhere?: boolean
 }
 
 export interface GuidanceScripts {
@@ -88,7 +90,7 @@ export function addGuidance(lvl: Hw2Level, g: Guidance, at: Point): GuidanceScri
   lvl.link(entered, reveal)
   let waypoint: Hw2Script | null = null
   if (g.forward !== null) {
-    waypoint = lvl.addScript('WaypointAdd', g.forward.x, g.forward.y, [P.str('Sprite', WAYPOINT_FORWARD), P.bool('ShowDistance', true)], {
+    waypoint = lvl.addScript('WaypointAdd', g.forward.x, g.forward.y, [P.str('Sprite', WAYPOINT_FORWARD), P.bool('ShowDistance', true), ...(g.forwardFromAnywhere === true ? alwaysShown() : [])], {
       label: 'way forward'
     })
     lvl.link(entered, waypoint)

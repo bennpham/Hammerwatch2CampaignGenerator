@@ -19,7 +19,7 @@ The archived rogue-like generator treated HW2 like Hammerwatch 1. It chained cav
 2. **No backtracking, but no checkpoint rushing.** You never walk back through ground you've cleared to reach town or an earlier act. Checkpoints are spaced out, though (see [Checkpoint spacing](#checkpoint-spacing)): after a death you go back to the last checkpoint, which can be a few floors behind the front.
 3. **No day/night locks.** Nothing is gated by the hour. NPCs are always there.
 4. **Die → back to town.** You respawn at the latest town; the stock gold and time penalties stay.
-5. **Dense, compact levels.** Small outdoor zones and floors full of fights and loot, not vast empty maps.
+5. **Dense, compact levels.** Small outdoor zones and floors full of fights and loot, not vast empty maps. Bigger zones are an option (`zoneSize`), and fill their extra ground with side trails to camps, shrines, clearings and plateaus.
 6. **Your pace.** XP rate and start-state options, up to "start maxed, buy gear, go to the end".
 7. **Co-op first.** 8 players by default.
 
