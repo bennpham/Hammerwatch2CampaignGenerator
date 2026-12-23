@@ -48,3 +48,41 @@ export function renderVictoryPopup(t: VictoryPopupText): string {
     ''
   ].join('\n')
 }
+
+export interface VictorySlideText {
+  /** `.lang` key references */
+  title: string
+  text: string
+  button: string
+}
+
+/**
+ * One slide of the optional victory slideshow: a popup like the one above, on
+ * a black screen (the stock `slideshow.gui`'s rect) with a wrapped text (as in
+ * its `intro/slide_*.gui`).
+ *
+ * Not `OpenSlideShow`: that unlocks the player's Steam victory achievements,
+ * and the playtester got stuck in the stock outro (E5). The slides are opened
+ * last first on top of the victory window instead (`buildBossArena`), and
+ * closing one shows the next. Every one closes with its button or with Escape,
+ * and none waits for a timer or another player.
+ */
+export function renderVictorySlide(t: VictorySlideText): string {
+  return [
+    '<gui>',
+    '\t<sprites>',
+    '\t\t%include "gui/scalablebutton_sprites.inc"',
+    '\t</sprites>',
+    '',
+    '\t<doc>',
+    '\t\t<group>',
+    '\t\t\t<rect width="100%" height="100%" color="#000000"></rect>',
+    `\t\t\t<text text="${t.title}" align="center" font="gui/fonts/arial11_bold.fnt" anchor="0.5 0.5" offset="0 -60" color="#FFC000FF" />`,
+    `\t\t\t<text text="${t.text}" align="center" width="440" font="gui/fonts/arial11.fnt" anchor="0.5 0.5" offset="0 0" />`,
+    `\t\t\t<scalebutton text="${t.button}" spriteset="scalebutton-regular" width="100" anchor="0.5 0.5" offset="0 80" textoffset="0 0" font="gui/fonts/arial11.fnt" func="close" action="MenuAccept" />`,
+    '\t\t</group>',
+    '\t</doc>',
+    '</gui>',
+    ''
+  ].join('\n')
+}

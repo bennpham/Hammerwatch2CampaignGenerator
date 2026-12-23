@@ -283,3 +283,9 @@ Everything here is an option that is off by default (the commands at the end of 
 | F21 | An arena. **ASSUMED: bosses of different teams fight each other** | Three bosses who go for each other as well as for you. Soldiers arrive every 20 seconds, for two minutes at most. | ☐ |
 | F22 | The end of an arena, also when another boss or a soldier lands the last blow | The same victory as always. No more soldiers arrive. | ☐ |
 | F23 | The frame rate | No worse than in a normal boss fight, also with the soldiers of several waves alive. | ☐ |
+
+**Victory slides.** `--victory-slides`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F24 | After the final boss. **ASSUMED: popups opened on top of each other close one at a time** (by code they do; no stock level opens two at once) | Three black screens with a title, a short story text and a Next button, in order: how it began, the way down, what comes after. Next (or Escape) closes one at a time. Then the usual victory window, then the hole home. The game log shows no error. | ☐ |

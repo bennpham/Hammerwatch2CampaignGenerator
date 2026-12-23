@@ -92,6 +92,8 @@ export interface CampaignParameters {
    * party's side, and every arena holds at least three bosses, who also fight each other
    */
   totalWar: boolean
+  /** a few story slides before the victory window (hw2/victoryPopup.ts) */
+  victorySlides: boolean
 }
 
 export const HUB_MODELS = ['single', 'acts'] as const
@@ -140,7 +142,8 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   trainer: false,
   questShops: false,
   bossesPerArena: 1,
-  totalWar: false
+  totalWar: false,
+  victorySlides: false
 }
 
 /** The "Endgame start" preset (DESIGN.md): start maxed, go shopping, then straight for the final boss. */
@@ -185,7 +188,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('floorsPerAct', p.floorsPerAct)
   intIn('checkpointEvery', p.checkpointEvery)
   intIn('bossesPerArena', p.bossesPerArena)
-  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar'] as const) bool(b)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar', 'victorySlides'] as const) bool(b)
   if (p.theme !== 'random' && !FLOOR_THEMES.some((t) => t.id === p.theme)) {
     errors.push(`theme must be random or one of ${FLOOR_THEMES.map((t) => t.id).join(', ')} (got "${p.theme}")`)
   }

@@ -53,7 +53,7 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
   - the arena is entered with `ResetLevel`;
   - there is no respawn point inside, so a wipe means back to town and a fresh fight. This works around the engine's lost-boss-bar-on-reload bug (E2).
 - **Final descent:** the last act's floors lead to the final boss arena.
-- **Victory:** the final boss dies → "Victory" announcement → our own victory popup (one Continue button), and only then the hole home, so nobody leaves without seeing it (Z15). Back in town the giver congratulates the party.
+- **Victory:** the final boss dies → "Victory" announcement → our own victory popup (one Continue button), and only then the hole home, so nobody leaves without seeing it (Z15). Back in town the giver congratulates the party. Optional (`victorySlides`, `--victory-slides`, off): three slides that tell the campaign's story come before the popup. Each closes with a button or Escape, so nobody can get stuck.
 
 ### Hub model (a generator option)
 
@@ -147,6 +147,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Bosses | auto | Act bosses from the stock boss ladder (E1) or mini-boss encounters. The final boss is the strongest available. |
 | Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
 | Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
+| Victory slides (`victorySlides`, `--victory-slides`) | off | on / off |
 | Day/night | cosmetic | cosmetic (`outside.env`) / off (fixed outdoor env). Never gates anything. |
 | Loot amount | normal | low / normal / high |
 | Side quests | few | none / few / some |

@@ -112,5 +112,6 @@ Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reas
   - `OpenPopupWindow{Filename gui/slideshow/popup_end.gui, Class EndPopupWindow}` straight after the final boss dies. Stock usage: `_boss_barrington.lvl`. **IN-GAME 2026-11-26 (E4):** it shows Continue / Exit game, and Continue closes it. **But its buttons throw `Null pointer access`** (game log, hw2cg_70): `EndPopupWindow.OnFunc` calls its parent window, and a script-opened popup has none. Only a slideshow gives it one.
   - **Ours:** `OpenPopupWindow{Filename gui/<id>_victory.gui}` with no `Class`. The plain `PopupWindow` handles the func `close` without a parent [VERIFIED by code]. That a scenario can ship its own `.gui` is ASSUMED (Z15).
   - `OpenSlideShow` unlocks the player's Steam victory achievements (`ach_victory_<class>`) [VERIFIED by code], so a generated campaign must not use it.
+  - **Our slideshow** (`victorySlides`): popups of the same kind, opened last slide first. By code each new one is added on top (`AddWidgetRoot`), only the top one takes input (`BlocksLower`), and closing it shows the one below. No stock level opens two at once: ASSUMED → **F24**.
   - **Don't use the stock outro:** it is about 4 minutes of HW2's own story credits, and the playtester got stuck in it (E5).
   - Plus `AnnounceText` "Victory!", a reward chest, and a portal home.

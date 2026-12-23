@@ -51,6 +51,8 @@ export interface BossArenaSpec {
   onward?: ExitTarget & { resetLevel: boolean }
   /** the campaign's last boss: the scenario's victory popup GUI to open; none on an act boss */
   victoryPopup?: string
+  /** the optional slideshow before it: one GUI per slide, first to last */
+  victorySlides?: readonly string[]
   announce: { title: string; text: string }
   fight: { title: string; text: string }
   victory: { title: string; text: string }
@@ -77,6 +79,7 @@ const ARRIVE_AT = { x: px(W / 2), y: px(H - 5) }
 /** the party crosses this line to start the fight */
 const FIGHT_LINE_Y = px(H - 14)
 const VICTORY_POPUP_DELAY_MS = 1500
+const VICTORY_SLIDE_GAP_MS = 100
 const HOLES_DELAY_MS = 1500
 /** after the final boss: later than the popup, which freezes the controls until it is closed */
 const FINAL_HOLE_DELAY_MS = 3000
@@ -424,6 +427,11 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     // no Class: the plain PopupWindow, whose `close` works without a parent window (EndPopupWindow's doesn't)
     const popup = lvl.addScript('OpenPopupWindow', BOSS_AT.x + 192, BOSS_AT.y, [P.str('Filename', spec.victoryPopup)], { label: 'victory popup' })
     lvl.link(won, popup, VICTORY_POPUP_DELAY_MS)
+    // a window opened later lies on top, so the last slide opens first and closing one shows the next
+    for (const [i, gui] of [...(spec.victorySlides ?? [])].reverse().entries()) {
+      const slide = lvl.addScript('OpenPopupWindow', BOSS_AT.x + 192, BOSS_AT.y + 32 * (i + 1), [P.str('Filename', gui)], { label: 'victory slide' })
+      lvl.link(won, slide, VICTORY_POPUP_DELAY_MS + VICTORY_SLIDE_GAP_MS * (i + 1))
+    }
   }
 
   if (spec.testKit !== undefined) {
