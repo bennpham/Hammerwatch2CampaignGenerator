@@ -223,13 +223,26 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 - hw2cg_68 (2026-12-15): after act 1's boss, the giver's "Act 1" prompt could be accepted over and over, each time paying its XP. **Cause (2026-12-19, from the game logs):** every quest was created before the quest it rewards, so `GiveQuest` held a null quest. Finishing "Act 1" paid the XP, then threw a null pointer access; the dialog never closed and "Slay <boss>" never started. See quests-dialogue-npcs.md. Row Z11.
 - hw2cg_69 (2026-12-15): a first fix gave "Find <town>" a quest reward too, which put the same crash on the town hand-in: worse. Reverted the same day; redone on 2026-12-19 with the order fixed.
 - hw2cg_95 (2026-12-19): no dialogue and no quests at all. **Cause (game log):** the kill job used `AddMissionKillEnemyUnits`, which the game's own helper mangles, so the quest file didn't compile and every quest and dialog was missing. Fixed the same day, with a test; rows Z19–Z24 moved to seed 96. See quests-dialogue-npcs.md.
-- hw2cg_96 (2026-12-23): act 1's three jobs work. The run stopped before act 1's boss, so Z18, Z23, Z24 and act 2 are open. Two notes, **not fixed yet**:
+- hw2cg_96 (2026-12-23): act 1's three jobs work. The run stopped before act 1's boss, so Z18, Z23, Z24 and act 2 are open. Two notes, **built on 2026-12-23** (row Z25), not played yet:
   - **It isn't clear which NPCs have a quest;** the user expects an exclamation mark or similar, as in the official campaign. By code (`DialogDef.as`, `NPCBehavior.as`) a townsperson with a job should already show the game's quest icon overhead, so first check whether it shows at all or is just easy to miss. ROADMAP M4.
   - **Side quests have no turn-in.** This is by design (`SetTurnIn(false)`: paid on the spot, no walk back), not a leftover of the earlier quest bugs. The user is fine with keeping it.
 
 ## F: the finish-roadmap run (2026-12-23)
 
-Everything here is an option that is off by default (the commands at the end of the run are in the pull request). Nothing in this section has been seen in play.
+Everything here is an option that is off by default. Nothing in this section has been seen in play.
+
+Installed on 2026-12-23. All but the last start at level 50 with legendary gear, two acts of one floor, and a statue in each arena that kills the bosses.
+
+| Build | Options | Rows |
+|---|---|---|
+| #201 | `--start road --theme prison --side-quests some --quest-shops --zone-size large` | Z18, Z19, Z23–Z25, F1–F3, F14, F15 |
+| #202 | `--hub acts --town haarts --trainer --start-tier apprentice --victory-slides` | F4–F7 (Haart's Landing), F8–F12, F24 |
+| #203 | `--bosses-per-arena 3 --town scalem --trainer --zone-size medium` | F4–F7 (Scalem), F13, F16–F18 |
+| #204 | `--total-war --town aventurine` | F4–F7 (Aventurine), F19–F23 |
+| #205 | `--town camp --loot high --day-night off --start road` | F4–F7 (the forest camp), F27 |
+| #206 | none: a normal campaign | nothing old broke |
+
+Each of the first five is `npm run gen -- --seed N <options> --debug --endgame --start-gear legendary --first-act-tier apprentice --acts 2 --floors 1 --install`.
 
 **Bigger outdoor zones.** Any build with `--zone-size large`.
 

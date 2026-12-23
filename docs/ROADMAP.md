@@ -2,9 +2,9 @@
 
 Each milestone ends with something that boots in game and with its rows ticked in [VERIFICATION.md](VERIFICATION.md).
 
-## Next: everything left, in one run
+## Now: play what the one big run built
 
-**Decided 2026-12-23 (user):** nothing below is fixed piecemeal any more; one big run builds it all, in this order. Details are in the milestones.
+Everything that was left was built in one run on 2026-12-23 (branch `finish-roadmap`). Nothing from it has been played: every option is off by default until its rows in [VERIFICATION.md](VERIFICATION.md), section F, pass.
 
 1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24). **Built 2026-12-23, awaiting play: rows Z24, Z25.**
 2. Bigger outdoor zones (M3). **Built 2026-12-23, awaiting play: rows F1–F3.**
@@ -15,6 +15,16 @@ Each milestone ends with something that boots in game and with its rows ticked i
 7. The total-war campaign (M4). **Built 2026-12-23, awaiting play: rows F19–F23.**
 8. A victory slideshow (M4). **Built 2026-12-23, awaiting play: row F24.**
 9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6). **Built 2026-12-23; rows F25–F27.**
+
+**Unproven in game** (the ASSUMED rows): a level put together from an official town's scenery (F4), generated plateau stairs (F3), our own shop files (F14), `TeamOverride` on a boss (F16), filling an enemy spot a second time (F19), kingdom soldiers beside the party (F20), bosses fighting each other (F21), stacked popups (F24), and a hunt after a save (Z24). Still open from before: Z18, Z19 (the lines after a boss and the victory), Z23, Z25.
+
+**Left out, and why:**
+- Archibald and the Doombringer as extra bosses in another's arena: their fights need the arena to themselves.
+- The bosses' own formations, pillars and levers from their official arenas (as before).
+- Mini-boss encounters instead of act bosses: the ladder has enough bosses for 8 acts.
+- Pictures in the victory slides: the stock ones tell the official story, and the repo ships no game files.
+- A side-quest turn-in: the user is fine with being paid on the spot.
+- A changing light in the outdoor zones: each biome keeps its fixed one, which the art was picked for.
 
 ## M0: discovery and probes (this phase)
 

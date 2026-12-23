@@ -8,7 +8,7 @@ This project generates **full Hammerwatch 2 campaigns**:
 
 The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER.exe`.
 
-**Status: M1–M3 built and largely played; M4 (quests and polish) in progress.** The generator makes a full campaign: a varied start, the town with its quest giver and townsfolk, a chain of acts (an outdoor zone, random-cave floors, a boss arena) and victory. Open work is in [docs/ROADMAP.md](docs/ROADMAP.md), unplayed rows in [docs/VERIFICATION.md](docs/VERIFICATION.md).
+**Status: M1–M6 built.** M1–M3 are largely played; the options from the finish-roadmap run (section F of VERIFICATION) are not, and are off by default. The generator makes a full campaign: a varied start, the town with its quest giver and townsfolk, a chain of acts (an outdoor zone, random-cave floors, a boss arena) and victory. What is left is in [docs/ROADMAP.md](docs/ROADMAP.md), unplayed rows in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Code map
 
@@ -24,7 +24,11 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 | `src/generator/catalog/stockTowns.ts`, `hw2/townImport.ts` | Official towns as our town: the service spots, and the install-time scenery import |
 | `src/generator/check.ts` | The scenario checks behind the invariants below |
 | `src/generator/catalog/` | The asset snapshot (`npm run scan`), random-cave rooms, act themes |
-| `src/main/`, `src/renderer/` | The Electron app; `src/main/packer.ts` installs with PACKAGER |
+| `src/generator/config/` | `parameters` (every option, its default and check), `choices` (what the list options can hold), `parametersFile` (`parameters.txt`) |
+| `src/cli/flags.ts` | One flag per option, for `npm run gen` |
+| `src/main/`, `src/renderer/` | The Electron app (`ParameterSheet`, `ActChain`); `src/main/packer.ts` installs with PACKAGER |
+
+A new option needs: a field in `parameters.ts`, a note in `parametersFile.ts`, a flag in `flags.ts`, a control in `ParameterSheet.tsx`. The types or a test fail for each one left out.
 
 ## Pillars (see [docs/DESIGN.md](docs/DESIGN.md))
 
@@ -41,7 +45,7 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 |---|---|
 | [docs/DESIGN.md](docs/DESIGN.md) | Campaign shape, hub models, guidance, quests, the option sheet |
 | [docs/discovery/](docs/discovery/README.md) | The HW2 fact base. Read the relevant page before emitting anything. |
-| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E/M/C/B/A/S/O/Z) and their results |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | In-game check rows (K/L/P/G/E/M/C/B/A/S/O/Z/F) and their results |
 | [docs/REFERENCE-CAMPAIGNS.md](docs/REFERENCE-CAMPAIGNS.md) | Official HW2, Tranquility Shores, example_scenario, HW1AE Shaftlocke and Sun Temple |
 | [docs/REUSE.md](docs/REUSE.md) | What to port from the sibling generators, and what not to |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M0–M6 |
@@ -79,7 +83,7 @@ Every HW2 fact in the docs is tagged:
 ## Commands
 
 - `npm run typecheck && npm test`: the gate before every commit. Tests that need the game skip without it.
-- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--acts N`, `--floors N`, `--checkpoint-every N`, `--checkpoint-before-boss`, `--no-fresh-floors`, `--theme`, `--players N`, `--no-persist`, `--debug` (a boss-kill statue in every arena), `--no-tier-ups` (no tier rewards from the town and act bosses), `--start road|beach|escape|desert|random` (default random), `--no-act-zones` (no outdoor zone before each act), `--zone-size small|medium|large` (outdoor zones; default small), `--town square|haarts|scalem|aventurine|camp|random` (default square; the others take their scenery from the install), `--hub single|acts` (default single; `acts` gives each later act a small town of its own), `--trainer` (tiers and forgetting skills, for gold), `--quest-shops` (the townsfolk sell once their job is done), `--bosses-per-arena N` (1–4, default 1), `--total-war` (rival races, allies and warring bosses), `--victory-slides` (three story slides before the victory window), `--side-quests none|few|some` (default few), `--keep-source`. Progression: `--xp N` (kill XP ×N via an install-time `Player.as` patch, quest XP scaled too), `--start-level N`, `--start-tier apprentice|adept|expert|master`, `--start-gold N`, `--start-gear none|common|…|legendary`, `--endgame` (level 50, master, 100,000 gold, epic gear; later `--start-*` flags still apply), `--first-act-tier start|apprentice|…` (act 1's enemy tier; `start` follows the start tier).
+- `npm run gen -- --seed N [--install]`: generate headless into `out-scenarios/<id>/`, or install and pack into the game. Also `--acts N`, `--floors N`, `--checkpoint-every N`, `--checkpoint-before-boss`, `--no-fresh-floors`, `--theme cave_light,cave_dark,prison`, `--biomes`, `--races`, `--bosses` (comma-separated lists, or `all`), `--loot low|normal|high`, `--day-night cosmetic|off`, `--name`, `--params FILE` / `--save-params FILE` (a `parameters.txt`), `--players N`, `--no-persist`, `--debug` (a boss-kill statue in every arena), `--no-tier-ups` (no tier rewards from the town and act bosses), `--start road|beach|escape|desert|random` (default random), `--no-act-zones` (no outdoor zone before each act), `--zone-size small|medium|large` (outdoor zones; default small), `--town square|haarts|scalem|aventurine|camp|random` (default square; the others take their scenery from the install), `--hub single|acts` (default single; `acts` gives each later act a small town of its own), `--trainer` (tiers and forgetting skills, for gold), `--quest-shops` (the townsfolk sell once their job is done), `--bosses-per-arena N` (1–4, default 1), `--total-war` (rival races, allies and warring bosses), `--victory-slides` (three story slides before the victory window), `--side-quests none|few|some` (default few), `--keep-source`. Progression: `--xp N` (kill XP ×N via an install-time `Player.as` patch, quest XP scaled too), `--start-level N`, `--start-tier apprentice|adept|expert|master`, `--start-gold N`, `--start-gear none|common|…|legendary`, `--endgame` (level 50, master, 100,000 gold, epic gear; `--start-*` flags still apply beside it), `--first-act-tier start|apprentice|…` (act 1's enemy tier; `start` follows the start tier).
 - `npm run probe:bosses`: regenerate the boss probe `probes/hw2cg_probe_bosses/` (one bare arena per stock boss).
 - `npm run probe:outdoor [seed]`: regenerate the outdoor probe `probes/hw2cg_probe_outdoor/` (one zone per biome, chained).
 - `npm run dev`: the app.
