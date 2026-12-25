@@ -229,7 +229,7 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 - hw2cg_206 (2026-12-24, default options): works so far through the first 2 floors, quests included. Not reached yet: floor 3, act 1's boss and everything after it. One note:
   - **The town is boring:** the user expected a proper town. No square at all, says the user. Changed the same day: the default is one of the official towns (`town: random`), and the square only comes when asked for. If a town fails F4–F7, take it out of the draw. ROADMAP M4.
 - hw2cg_205 (2026-12-24): the forest camp works as a town, and the campaign was beaten: "perfect no problem". The game log shows no error either. Dying and coming back (F6), the houses (F7) and the extra loot (F27) were not mentioned by name, so those rows stay open.
-  - **"Why do we still have blank boss arenas?"** They were bare rooms, built to prove each boss fights outside its official arena. Answered the same day with a look per boss (rows F28–F30); #201–#206 were packed before it and still have the bare rooms.
+  - **"Why do we still have blank boss arenas?"** They were bare rooms, built to prove each boss fights outside its official arena. Answered the same day with a look per boss (rows F28–F30); #201–#204 and #206 were repacked with the new rooms the same evening; #205 still has the bare ones.
 - hw2cg_204 (2026-12-24): the town (Aventurine) works, and the allies fight alongside the party. The bosses' own war (F21, F22) and the frame rate (F23) are not reported yet. Two ideas from the user are in ROADMAP, "Ideas for later": a town overrun by monsters that you free first, and respec.
 
 ## F: the finish-roadmap run (2026-12-23)
@@ -240,7 +240,7 @@ Installed on 2026-12-23. All but the last start at level 50 with legendary gear,
 
 | Build | Options | Rows |
 |---|---|---|
-| #201 | `--start road --theme prison --side-quests some --quest-shops --zone-size large` | Z18, Z19, Z23–Z25, F1–F3, F14, F15 |
+| #201 (repacked 2026-12-24 with Haart's Landing as its town) | `--start road --theme prison --side-quests some --quest-shops --zone-size large` | Z18, Z19, Z23–Z25, F1–F3, F14, F15 |
 | #202 | `--hub acts --town haarts --trainer --start-tier apprentice --victory-slides` | F4–F7 (Haart's Landing), F8–F12, F24 |
 | #203 | `--bosses-per-arena 3 --town scalem --trainer --zone-size medium` | F4–F7 (Scalem), F13, F16–F18 |
 | #204 | `--total-war --town aventurine` | F4–F7 (Aventurine), F19–F23 |
