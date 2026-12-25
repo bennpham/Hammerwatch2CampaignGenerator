@@ -117,12 +117,12 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
         <h2>Towns</h2>
         <div className="grid">
           {select('town', 'Town look', [
-            ['square', 'Our own square'],
+            ['random', 'Random'],
             ['haarts', "Haart's Landing"],
             ['scalem', 'Scalem'],
             ['aventurine', 'Aventurine'],
             ['camp', 'The forest camp'],
-            ['random', 'Random']
+            ['square', 'Plain square (fallback)']
           ])}
           {select('hub', 'Hub', [
             ['single', 'One town with a waystone'],

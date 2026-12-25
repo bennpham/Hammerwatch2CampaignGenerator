@@ -226,10 +226,13 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 - hw2cg_96 (2026-12-23): act 1's three jobs work. The run stopped before act 1's boss, so Z18, Z23, Z24 and act 2 are open. Two notes, **built on 2026-12-23** (row Z25), not played yet:
   - **It isn't clear which NPCs have a quest;** the user expects an exclamation mark or similar, as in the official campaign. By code (`DialogDef.as`, `NPCBehavior.as`) a townsperson with a job should already show the game's quest icon overhead, so first check whether it shows at all or is just easy to miss. ROADMAP M4.
   - **Side quests have no turn-in.** This is by design (`SetTurnIn(false)`: paid on the spot, no walk back), not a leftover of the earlier quest bugs. The user is fine with keeping it.
+- hw2cg_206 (2026-12-24, default options): works so far through the first 2 floors, quests included. Not reached yet: floor 3, act 1's boss and everything after it. One note:
+  - **The town is boring:** the user expected a proper town. No square at all, says the user. Changed the same day: the default is one of the official towns (`town: random`), and the square only comes when asked for. If a town fails F4–F7, take it out of the draw. ROADMAP M4.
+- hw2cg_205 (2026-12-24): the forest camp works as a town. Dying and coming back (F6) and the houses (F7) were not mentioned, so those rows stay open.
 
 ## F: the finish-roadmap run (2026-12-23)
 
-Everything here is an option that is off by default. Nothing in this section has been seen in play.
+Everything here is an option that is off by default, except the official towns, which are the default since 2026-12-24. Seen in play so far: the forest camp (F4).
 
 Installed on 2026-12-23. All but the last start at level 50 with legendary gear, two acts of one floor, and a statue in each arena that kills the bosses.
 
@@ -240,7 +243,7 @@ Installed on 2026-12-23. All but the last start at level 50 with legendary gear,
 | #203 | `--bosses-per-arena 3 --town scalem --trainer --zone-size medium` | F4–F7 (Scalem), F13, F16–F18 |
 | #204 | `--total-war --town aventurine` | F4–F7 (Aventurine), F19–F23 |
 | #205 | `--town camp --loot high --day-night off --start road` | F4–F7 (the forest camp), F27 |
-| #206 | none: a normal campaign | nothing old broke |
+| #206 | none: a normal campaign (built when the square was still the default) | nothing old broke. Good so far: first 2 floors and quests (2026-12-24) |
 
 Each of the first five is `npm run gen -- --seed N <options> --debug --endgame --start-gear legendary --first-act-tier apprentice --acts 2 --floors 1 --install`.
 
@@ -252,11 +255,11 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | F2 | The sites. **ASSUMED: our scattered chests and camps look right** | Side trails end at a camp (fire, log, crates), a shrine (a statue between two braziers, gravestones), a clearing (crates and barrels) and raised plateaus. Each has a chest of the act's tier that opens, and a pack guarding it. No prop floats, overlaps another or blocks its chest. | ☐ |
 | F3 | Plateau stairs. **ASSUMED: `_stairs.unit` in a generated south face can be walked** | You can walk up the stairs in the middle of the plateau's front, open the chest on top and walk down again. You can't leave the top anywhere else, or get stuck. Enemies may follow you up. | ☐ |
 
-**Stock towns** (discovery/towns.md). One build per town: `--town haarts`, `scalem`, `aventurine` or `camp`.
+**Stock towns** (discovery/towns.md). A default campaign has one of them. One build per town: `--town haarts`, `scalem`, `aventurine` or `camp`.
 
 | Row | Check | Expected | Result |
 |---|---|---|---|
-| F4 | The town loads. **ASSUMED: a level put together from an official one's scenery plus our scripts works** | The town looks like the official place, with houses, trees and ground, and a rough hedge closes it off. No black gaps inside the hedge or at the screen's edge. No official NPCs, quests or enemies, by day or by night. | ☐ |
+| F4 | The town loads. **ASSUMED: a level put together from an official one's scenery plus our scripts works** | The town looks like the official place, with houses, trees and ground, and a rough hedge closes it off. No black gaps inside the hedge or at the screen's edge. No official NPCs, quests or enemies, by day or by night. | ✅ in part (2026-12-24, hw2cg_205, the forest camp: "town is working"). Haart's Landing, Scalem and Aventurine are open |
 | F5 | Our services in it | The announcement says which way is down, and the marker leads there. The hole, waystone, stall with its shopkeeper, well, giver and townsfolk all stand on open ground and work as in the square town. | ☐ |
 | F6 | Coming back | Dying and reviving, "To town" from an arena, and coming up from an act all land on open ground in the town. | ☐ |
 | F7 | Houses | Doors open and you can walk in and out. You can't get stuck inside, or out past the hedge. | ☐ |

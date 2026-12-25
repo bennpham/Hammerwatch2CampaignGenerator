@@ -37,7 +37,7 @@ const NOTES: Readonly<Record<keyof CampaignParameters, string>> = {
   actZones: "an outdoor zone before each act's floors",
   sideQuests: 'none, few or some',
   zoneSize: 'small, medium or large',
-  town: 'square, haarts, scalem, aventurine, camp or random',
+  town: 'random, haarts, scalem, aventurine, camp, or square (a plain one of our own, never drawn by random)',
   hub: 'single (one town) or acts (a small town for each later act)',
   trainer: 'a trainer in town: a higher tier, or your skill points back, for gold',
   questShops: 'the townsfolk sell once a job of theirs is done; needs side quests',

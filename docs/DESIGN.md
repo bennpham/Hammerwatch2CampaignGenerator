@@ -140,7 +140,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Checkpoint every | 3 floors | 1–6. Waystone checkpoints along the whole descent; see [Checkpoint spacing](#checkpoint-spacing) |
 | Checkpoint before bosses | off | on: the floor before each boss arena is always a checkpoint |
 | Fresh floors | on | Downward exits and waystone destinations reset the floor (see [Checkpoint spacing](#checkpoint-spacing)). Off: floors stay cleared. |
-| Town look (`town`, `--town`) | square | square / haarts / scalem / aventurine / camp / random. All but `square` take an official town's scenery from the user's install when the campaign is installed; the services are ours. See [discovery/towns.md](discovery/towns.md). |
+| Town look (`town`, `--town`) | random | random / haarts / scalem / aventurine / camp / square. `random` is one of the official towns; the plain `square` is a fallback and never drawn. All but `square` take an official town's scenery from the user's install when the campaign is installed; the services are ours. See [discovery/towns.md](discovery/towns.md). |
 | Outdoor zone per act (`actZones`, `--no-act-zones`) | on | on / off |
 | Biomes and themes (`biomes`, `themes`; `--biomes`, `--theme`) | all | Any of them, comma-separated. Drawn per act without immediate repeats. |
 | Enemy races (`races`, `--races`) | all | An act draws from its own tier's; a tier with none of the chosen ones uses all of its own. |

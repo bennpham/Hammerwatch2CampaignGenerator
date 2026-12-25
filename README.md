@@ -10,7 +10,7 @@ It is built for co-op (8 players by default) and for players who want to always 
 
 ## Status
 
-**Playable from start to victory.** A campaign opens on a road, a wrecked beach, a prison escape or a desert, reaches a town (quest giver, shop, waystone, townsfolk with side quests), then runs through a chain of acts, each with an outdoor zone, random-cave floors and a boss. The newer options (official towns, a town per act, bigger zones, a trainer, quest shops, several bosses per arena, total war, victory slides) are built but not played yet, so they are off by default. What has been played and what hasn't is in [docs/VERIFICATION.md](docs/VERIFICATION.md); what comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
+**Playable from start to victory.** A campaign opens on a road, a wrecked beach, a prison escape or a desert, reaches a town (quest giver, shop, waystone, townsfolk with side quests), then runs through a chain of acts, each with an outdoor zone, random-cave floors and a boss. The town is one of the official campaign's, built from your own install; this is new and not played yet. The other newer options (a town per act, bigger zones, a trainer, quest shops, several bosses per arena, total war, victory slides) are built but not played yet, so they are off by default. What has been played and what hasn't is in [docs/VERIFICATION.md](docs/VERIFICATION.md); what comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Path | Content |
 |---|---|

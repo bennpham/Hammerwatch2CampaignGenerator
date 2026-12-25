@@ -4,7 +4,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 ## Now: play what the one big run built
 
-Everything that was left was built in one run on 2026-12-23 (branch `finish-roadmap`). Nothing from it has been played: every option is off by default until its rows in [VERIFICATION.md](VERIFICATION.md), section F, pass.
+Everything that was left was built in one run on 2026-12-23 (branch `finish-roadmap`). Of it, only the forest camp as a town has been played so far: every option is off by default until its rows in [VERIFICATION.md](VERIFICATION.md), section F, pass, except the official towns (item 3).
 
 1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24). **Built 2026-12-23, awaiting play: rows Z24, Z25.**
 2. Bigger outdoor zones (M3). **Built 2026-12-23, awaiting play: rows F1–F3.**
@@ -16,7 +16,7 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 8. A victory slideshow (M4). **Built 2026-12-23, awaiting play: row F24.**
 9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6). **Built 2026-12-23; rows F25–F27.**
 
-**Unproven in game** (the ASSUMED rows): a level put together from an official town's scenery (F4), generated plateau stairs (F3), our own shop files (F14), `TeamOverride` on a boss (F16), filling an enemy spot a second time (F19), kingdom soldiers beside the party (F20), bosses fighting each other (F21), stacked popups (F24), and a hunt after a save (Z24). Still open from before: Z18, Z19 (the lines after a boss and the victory), Z23, Z25.
+**Unproven in game** (the ASSUMED rows): a level put together from an official town's scenery (F4: the forest camp works, three towns are open), generated plateau stairs (F3), our own shop files (F14), `TeamOverride` on a boss (F16), filling an enemy spot a second time (F19), kingdom soldiers beside the party (F20), bosses fighting each other (F21), stacked popups (F24), and a hunt after a save (Z24). Still open from before: Z18, Z19 (the lines after a boss and the victory), Z23, Z25.
 
 **Left out, and why:**
 - Archibald and the Doombringer as extra bosses in another's arena: their fights need the arena to themselves.
@@ -83,7 +83,8 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 ## M4: quests and guidance polish
 
 - [x] **Brighter boss arenas** (play note, 2026-12-14): they are dark and hard to see. **Built 2026-12-15, awaiting play: row Z9.** A grid of 30 lights of 320 px, as the stock arenas light theirs.
-- [x] **Nicer towns** (user idea, 2026-12-14). **Built 2026-12-23 as an option, awaiting play: rows F4–F7.** `town` (`--town square|haarts|scalem|aventurine|camp|random`, default square): the installer takes the scenery from the user's own official campaign and puts our services in it. See [discovery/towns.md](discovery/towns.md).
+- [x] **Nicer towns** (user idea, 2026-12-14). **Built 2026-12-23 as an option, awaiting play: rows F4–F7.** `town` (`--town random|haarts|scalem|aventurine|camp|square`, default random): the installer takes the scenery from the user's own official campaign and puts our services in it. See [discovery/towns.md](discovery/towns.md).
+  - **No boring square (user, 2026-12-24, hw2cg_206):** the default is now `random`, one of the four official towns, also before F4–F7 are played. The square only comes when asked for.
 - [x] **The victory screen and the way back from town** (hw2cg_70 and 71, 2026-12-19). **Built 2026-12-19, played: rows Z13–Z15.**
   - The stock popup's buttons throw `Null pointer access` when a script opens it, and the hole home opened before it did. Now a popup of our own, with the hole after it.
   - The waystone lists every open act as well as the checkpoints, and the town's hole leads to the furthest one. A boss's death opens the next act.

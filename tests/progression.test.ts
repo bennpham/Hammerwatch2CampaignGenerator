@@ -36,7 +36,7 @@ const KIT = 'hw2cg_42_start_kit'
 describe('progression options', () => {
   it('emit nothing at the defaults: no patch, no kit quest, no kit trigger, stock quest XP', () => {
     const r = gen()
-    expect(r.patches).toEqual([])
+    expect(r.patches.filter((p) => p.kind !== 'town')).toEqual([])
     expect(r.files.some((f) => f.path.startsWith('scripts/'))).toBe(false)
     const inc = file(r.files, 'tweak/quests/hw2cg_42.inc')
     expect(inc).not.toContain(KIT)
@@ -50,7 +50,7 @@ describe('progression options', () => {
 
   it('XP ×N: an install-time Player.as patch, never a shipped game file, and quest XP scaled by N', () => {
     const r = gen({ xpMultiplier: 2.5 })
-    expect(r.patches).toEqual([
+    expect(r.patches.filter((p) => p.kind !== 'town')).toEqual([
       { file: 'scripts/Data/Player.as', find: 'const float XPScale = 1.0f;', replace: 'const float XPScale = 2.5f;', note: expect.any(String) }
     ])
     // invariant 8: the generator hands back the edit, not the file

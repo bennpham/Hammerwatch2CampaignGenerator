@@ -17,9 +17,10 @@ const townOf = (r: ReturnType<typeof gen>): TownImport => r.patches.find((p): p 
 const townFile = (r: ReturnType<typeof gen>): string => r.files.find((f) => f.path.endsWith('/town.lvl'))!.content
 
 describe('stock towns', () => {
-  it('are off by default, and leave the rest of the campaign alone', () => {
-    expect(DEFAULT_PARAMETERS.town).toBe('square')
-    const square = gen({})
+  it('are the default, and leave the rest of the campaign alone', () => {
+    expect(DEFAULT_PARAMETERS.town).toBe('random')
+    expect(townOf(gen({}))).toBeDefined()
+    const square = gen({ town: 'square' })
     expect(square.patches).toEqual([])
     const haarts = gen({ town: 'haarts' })
     const rest = (r: ReturnType<typeof gen>) => r.files.filter((f) => !/town\.lvl$|\.lang$/.test(f.path)).map((f) => [f.path, f.content])
@@ -27,14 +28,14 @@ describe('stock towns', () => {
     expect(haarts.summary.townLook).toBe('haarts')
   })
 
-  it('are all drawn by random, and move nothing else in the plan', () => {
+  it('are all drawn by random, the square never, and move nothing else in the plan', () => {
     const seen = new Set<string>()
     for (let seed = 0; seed < 60; seed++) {
       const a = planCampaign({ ...DEFAULT_PARAMETERS, town: 'random' }, seed)
       seen.add(a.town)
-      expect({ ...a, town: 'square' }).toEqual(planCampaign(DEFAULT_PARAMETERS, seed))
+      expect({ ...a, town: 'square' }).toEqual(planCampaign({ ...DEFAULT_PARAMETERS, town: 'square' }, seed))
     }
-    expect([...seen].sort()).toEqual(['square', ...STOCK_TOWN_IDS].sort())
+    expect([...seen].sort()).toEqual([...STOCK_TOWN_IDS].sort())
   })
 
   it('refuse to install without the official levels, naming the way out', () => {

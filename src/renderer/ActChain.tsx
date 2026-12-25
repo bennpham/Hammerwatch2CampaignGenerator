@@ -15,7 +15,7 @@ export function ActChain({ summary }: { summary: CampaignSummary }): React.JSX.E
       <li className="stop town">
         <strong>{summary.town}</strong>
         <span>town</span>
-        <span className="muted">{summary.townLook === 'square' ? 'our own square' : `looks like ${words(summary.townLook)}`}</span>
+        <span className="muted">{summary.townLook === 'square' ? 'plain square' : `looks like ${words(summary.townLook)}`}</span>
       </li>
       {acts.map((a) => (
         <li key={a.number} className="act">

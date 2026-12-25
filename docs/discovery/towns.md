@@ -1,6 +1,6 @@
 # Stock towns (M4)
 
-How a campaign's town can be made of an official one. Read on build 137; the option is `town` (`--town`), default `square`.
+How a campaign's town can be made of an official one. Read on build 137; the option is `town` (`--town`), default `random`: one of the official towns, never our own `square`.
 
 ## Where the official towns are [VERIFIED]
 

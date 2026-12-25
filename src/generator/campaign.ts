@@ -165,7 +165,7 @@ export interface CampaignPlan {
   zoneSeed: number
   /** the townsfolk, their side quests and their chatter */
   folk: Townsperson[]
-  /** the town's look: our square, or an official town */
+  /** the town's look: an official town, or our square when it was asked for */
   town: 'square' | StockTownId
 }
 
@@ -309,7 +309,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const folkSeed = rand.nextInt(2 ** 31 - 1)
   const keeperBody = bodies.find((b) => b !== giverBody) ?? giverBody
   const folk = planTownsfolk(folkSeed, { id, townName, giverName, acts, takenBodies: [giverBody, keeperBody] }, params.sideQuests, (r) => HW2_ENEMY_RACES[r].units)
-  const town = params.town === 'random' ? pick(rand, ['square', ...STOCK_TOWN_IDS] as const) : params.town
+  const town = params.town === 'random' ? pick(rand, STOCK_TOWN_IDS) : params.town
   if (params.hub === 'acts') {
     const names = TOWN_NAMES.filter((n) => n !== townName)
     for (const act of acts.slice(1)) {

@@ -83,7 +83,7 @@ export interface CampaignParameters {
   sideQuests: SideQuestDensity
   /** size of every outdoor zone (starts and act zones): bigger ones have side trails to plateaus, camps, shrines and clearings */
   zoneSize: ZoneSize
-  /** what the town looks like: our `square`, one of the official towns (scenery from the user's own install), or `random` */
+  /** what the town looks like: one of the official towns (scenery from the user's own install), `random` (one of them), or our plain `square` */
   town: TownChoice
   /**
    * how the acts are tied together (DESIGN.md, Hub models): `single`, one town with a waystone to every
@@ -116,7 +116,10 @@ export type DayNight = (typeof DAY_NIGHT)[number]
 export const HUB_MODELS = ['single', 'acts'] as const
 export type HubModel = (typeof HUB_MODELS)[number]
 
-/** `square`: our own hedged plaza. The others are made from the official campaign's towns at install time; `random` draws from all of them */
+/**
+ * The official towns are made from the user's own official campaign at install time, and `random` draws from
+ * them. `square`, our own hedged plaza, needs no game files; it is a fallback that is never drawn (play note, hw2cg_206).
+ */
 export const TOWN_CHOICES = ['square', ...STOCK_TOWN_IDS, 'random'] as const
 export type TownChoice = (typeof TOWN_CHOICES)[number]
 
@@ -158,7 +161,7 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   actZones: true,
   sideQuests: 'few',
   zoneSize: 'small',
-  town: 'square',
+  town: 'random',
   hub: 'single',
   trainer: false,
   questShops: false,
