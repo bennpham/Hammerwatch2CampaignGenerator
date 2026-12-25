@@ -1,0 +1,22 @@
+# Big open zones, a new town for every act, two bosses per arena. Starts at adept.
+seed = 352
+name = Lords of the Sands
+acts = 3
+floorsPerAct = 2
+checkpointEvery = 2
+start = desert
+town = aventurine
+hub = acts
+zoneSize = large
+bossesPerArena = 2
+sideQuests = some
+questShops = true
+trainer = true
+lootAmount = high
+xpMultiplier = 8
+startLevel = 8
+startTier = adept
+startGold = 3000
+startGear = uncommon
+bosses = barrington, shock_widow, dace, malgar, blight
+victorySlides = true

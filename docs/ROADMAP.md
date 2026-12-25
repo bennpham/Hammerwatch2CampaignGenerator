@@ -101,6 +101,8 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 - [x] Quest-gated shops, a trainer, and the tier-up option. **Built 2026-12-23 as options (`--quest-shops`, `--trainer`), awaiting play: rows F12–F15.** The tier-up option was built in M2 (`--no-tier-ups`).
 - [x] An optional custom victory slideshow. **Built 2026-12-23 (`--victory-slides`, off), awaiting play: row F24.** Three story slides as popups of our own, stacked on the victory window: not `OpenSlideShow`, which unlocks Steam achievements.
 
+- **The burning town** (user idea, 2026-12-25). Built, awaiting play: rows F31–F34. `demos/` holds three ready-made campaigns to play with friends.
+
 ## M5: progression options
 
 Moved into M2 (2026-11-27). "Raise to at least" for persistent characters is no longer needed: every character is created in its own campaign, so start bonuses apply once at creation.

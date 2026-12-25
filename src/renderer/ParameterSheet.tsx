@@ -179,6 +179,7 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
           {number('bossesPerArena', 'Bosses per arena', 'strong starts')}
         </div>
         {check('totalWar', 'Total war: everyone fights everyone, with the kingdom on your side')}
+        {check('burningTown', 'Burning town: houses on fire, and a raid on the town in every act')}
         {chips('races', 'Enemy races')}
         <p className="muted small">An act only draws from its own tier. A tier with nothing ticked uses all of its races.</p>
         {chips('bosses', 'Act bosses')}

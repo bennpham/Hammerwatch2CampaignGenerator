@@ -25,10 +25,11 @@ import { buildCaveFloor } from './levels/caveFloor'
 import { addHookshot, addStartKit } from './levels/common'
 import { actTownLayout } from './levels/actTown'
 import { buildStartZone } from './levels/startZone'
-import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START } from './levels/town'
+import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START, townSpots } from './levels/town'
 import type { TownSpec } from './levels/town'
 import { ALLIES_PER_TIER } from './levels/war'
 import type { WarSpec } from './levels/war'
+import type { Raid } from './levels/siege'
 import { floorTheme } from './catalog/themes'
 import type { Tier } from './catalog/themes'
 import { TRAINER_BODY, questShopFile, questShops, renderQuestShops, writeTrainer } from './townServices'
@@ -198,7 +199,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('AddConditional', questConditional('not finished', plan.quests.town))
   q.call('SetText', k('giver.town.intro', `Welcome to ${townName}, traveller.`))
   q.call('SetActiveText', k('giver.town.active', `You found ${townName}. Come, talk to me.`))
-  q.call('SetFinishedText', k('giver.town.complete', `Welcome to ${townName}. We need help: something stirs below the town.`))
+  q.call('SetFinishedText', k('giver.town.complete', `${params.burningTown ? `${townName} burns, and you came anyway. Good. They climb out of the hole faster than we can put out the fires.` : `Welcome to ${townName}. We need help: something stirs below the town.`}`))
   q.call('SetAfterText', k('giver.town.after', 'Talk to me again.')).blank()
   q.call('AddQuestPrompt', first.quests.reach)
   q.call('AddConditional', questConditional('not finished', first.quests.reach))
@@ -383,6 +384,9 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     acts
       .filter((a) => a.number >= from.number)
       .map((a) => ({ ...(a === from ? actDescent(plan, a) : actEntrance(plan, a)), label: actLabel(a), flag: a === from ? null : openedFlag(plan, a) }))
+  // a burning town is raided once per act: with a town per act, each by its own act's enemies
+  const raid = (a: ActPlan, openFlag: string | null): Raid => ({ race: a.race, openFlag, doneFlag: `${id}_raid${a.number}`, allies: ALLIES_PER_TIER[a.tier] })
+  const mainRaids = (params.hub === 'acts' ? acts.slice(0, 1) : acts).map((a) => raid(a, a === first ? null : openedFlag(plan, a)))
   const townsfolk: TownSpec['folk'] = plan.folk.map((f) => ({
     unit: folkUnit(f),
     name: f.name,
@@ -400,7 +404,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       waystoneAgency: plan.waystone,
       trainer: params.trainer ? trainerUnit : undefined,
       folk: townsfolk,
-      entrances: waysFrom(first)
+      entrances: waysFrom(first),
+      raids: params.burningTown ? mainRaids : undefined
     }, layout)
   })
   for (const a of acts) {
@@ -419,7 +424,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
             waystoneAgency: a.town.waystone,
             trainer: params.trainer ? trainerUnit : undefined,
             folk: townsfolk,
-            entrances: waysFrom(a)
+            entrances: waysFrom(a),
+            raids: params.burningTown ? [raid(a, null)] : undefined
           },
           small
         )
@@ -534,7 +540,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         name: `${params.name} #${plan.seed}${params.debugTools ? ' (debug)' : ''}`,
         description:
           `${START_TEXT[plan.start.kind].blurb(townName)} ${acts.length} act${acts.length === 1 ? '' : 's'} of ${params.floorsPerAct} floor${params.floorsPerAct === 1 ? '' : 's'}, ` +
-          `${first.tier} to ${last.tier}, down to ${last.boss.called}.${params.totalWar ? ' Total war: everyone fights everyone.' : ''}${progressionBlurb(params)} Seed ${plan.seed}.`,
+          `${first.tier} to ${last.tier}, down to ${last.boss.called}.${params.totalWar ? ' Total war: everyone fights everyone.' : ''}${params.burningTown ? ' The town is burning.' : ''}${progressionBlurb(params)} Seed ${plan.seed}.`,
         tags: ['Campaign'],
         starts: [{ name: START_TEXT[plan.start.kind].name(townName), level: plan.paths.start }],
         persistentCharacters: params.persistentCharacters,
@@ -564,7 +570,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   const towns: TownImport[] = []
   if (stock !== undefined && layout.area !== null) {
     const overlay = files.find((f) => f.path === plan.paths.town)!.content
-    towns.push({ kind: 'town', file: plan.paths.town, source: stock.source, area: layout.area, overlay, note: `the scenery of ${stock.label}, from your own levels/${stock.source}` })
+    towns.push({ kind: 'town', file: plan.paths.town, source: stock.source, area: layout.area, overlay, ...(params.burningTown ? { burn: townSpots(layout) } : {}), note: `the scenery of ${stock.label}, from your own levels/${stock.source}` })
   }
   return { problems, files, levels, lang: L, travel, towns }
 }

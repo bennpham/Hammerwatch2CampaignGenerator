@@ -42,7 +42,7 @@ const SOLDIERS = ['footman', 'defender', 'sentry', 'footman', 'warlock'].map((s)
 /** how near the party comes before a front fills up: about the edge of the screen */
 const FRONT_RADIUS = 260
 
-function soldier(lvl: Hw2Level, i: number, at: Point, jitter: number, aggro: boolean): Hw2Script {
+export function soldier(lvl: Hw2Level, i: number, at: Point, jitter: number, aggro: boolean): Hw2Script {
   // no loot and no XP: a dead ally must not pay
   return lvl.addScript(
     'SpawnUnit',

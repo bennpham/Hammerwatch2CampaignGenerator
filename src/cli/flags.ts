@@ -40,6 +40,7 @@ export const FLAGS: Readonly<Record<keyof CampaignParameters, string>> = {
   questShops: 'quest-shops',
   bossesPerArena: 'bosses-per-arena',
   totalWar: 'total-war',
+  burningTown: 'burning-town',
   victorySlides: 'victory-slides'
 }
 

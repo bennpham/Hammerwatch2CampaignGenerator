@@ -149,6 +149,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Bosses (`bosses`, `--bosses`) | all | Spread over the acts by hit points, weakest first. The final boss is the strongest chosen. With more acts than bosses some come twice. |
 | Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
 | Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
+| Burning town (`burningTown`, `--burning-town`) | off | See [The burning town](#the-burning-town) |
 | Victory slides (`victorySlides`, `--victory-slides`) | off | on / off |
 | Day/night (`dayNight`, `--day-night`) | cosmetic | cosmetic (`outside.env` in towns and on the start road) / off (`_day.env` there). The outdoor zones always have their biome's fixed light. Never gates anything. |
 | Loot amount (`lootAmount`, `--loot`) | normal | low / normal / high: the chance that a floor's reward and secret spots hold something, 40% / 75% (stock) / 100%. An act's last floor always fills them. |
@@ -165,6 +166,14 @@ An option (`totalWar`, `--total-war`, off): the depths of hell have risen, and e
 - **Arenas:** at least three bosses, each on its own side, who fight each other as well as the party. The kingdom sends soldiers in waves until the fight is won.
 - **Unit budget** (`levels/war.ts`), so the frame rate holds: a front fires once; at most 6 per zone and 2 per floor; 2 to 4 soldiers each, by tier; 6 waves per arena, 20 seconds apart.
 - Fallen allies pay nothing. Kills made by others give the party nothing either, but an arena is won however its bosses die.
+
+## The burning town
+
+An option (`burningTown`, `--burning-town`, off): the war has reached the town. It goes with total war, but works without it.
+
+- **Fires** (`levels/siege.ts`): a campfire at each front corner of a house and a glow over it, at most 14 houses, never within 40 px of a service. An official town's houses are known at install time only, so its fires are placed then. Apple trees become burned oaks. The light is a fixed evening, also with `dayNight` off.
+- **Raids:** the first time the party comes to town with an act open, three waves of four of that act's enemies climb out of the hole, against a few kingdom soldiers. Once per act, remembered by a Run flag. With a town per act, each town has its own act's raid.
+- **Nothing waits for a raid.** The hole, waystone and stall work throughout, and entering act 1 finishes "Find the town" without the giver, so the campaign goes on whatever happens to the townsfolk.
 
 ## What we deliberately don't do
 

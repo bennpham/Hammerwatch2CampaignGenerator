@@ -24,6 +24,8 @@ import {
   rect
 } from './common'
 import type { Point } from './common'
+import { SIEGE_ENV, addCornerFires, addHouseFires, addRaids } from './siege'
+import type { Raid } from './siege'
 
 /**
  * The town hub (hub model A, M1 size): a walled plaza, `WorldGameMode` with
@@ -123,6 +125,13 @@ export interface TownSpec {
   folk: readonly TownFolk[]
   /** where the hole leads, act 1 first; `flag` is the Run flag that opens a later act (null for act 1) */
   entrances: ReadonlyArray<ExitTarget & { label: string; resetLevel: boolean; flag: string | null }>
+  /** the burning town: the raids on it, act by act; none by default */
+  raids?: readonly Raid[]
+}
+
+/** Every spot of a town somebody has to stand on, arrive at or use. */
+export function townSpots(l: TownLayout): Point[] {
+  return [l.entrance, l.fromAct, l.waystone, l.shop, { x: l.shop.x, y: l.shop.y + 28 }, l.giver, l.well, l.townReturn, l.fromStart, l.trainer, ...l.folk]
 }
 
 const W = 48
@@ -244,7 +253,7 @@ function addJobMarker(lvl: Hw2Level, at: Point, f: TownFolk): Hw2Script | null {
 export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2Level {
   const at = (k: 'entrance' | 'fromAct' | 'waystone' | 'shop' | 'giver' | 'well' | 'townReturn' | 'fromStart'): Point => layout[k]
   const { area, built } = layout
-  const lvl = new Hw2Level(built?.env ?? 'effects/env/outside.env')
+  const lvl = new Hw2Level(spec.raids !== undefined ? SIEGE_ENV : (built?.env ?? 'effects/env/outside.env'))
   lvl.gameMode = { cls: 'WorldGameMode', defaultRegion: layout.region }
   if (built !== undefined) {
     paintWalledArea(lvl, built.width, built.height, { floor: built.ground, walls: built.walls, inner: { tileset: built.plaza, tiles: built.plazaTiles }, bare: built.bare })
@@ -391,6 +400,15 @@ export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2
     )
   })
   if (furthest !== null) lvl.link(entered, furthest)
+
+  if (spec.raids !== undefined) {
+    // a stock town's houses arrive with its scenery, and are lit then
+    if (built !== undefined) {
+      addHouseFires(lvl, built.houses, townSpots(layout), middle)
+      addCornerFires(lvl, built.width, built.height)
+    }
+    addRaids(lvl, spec.raids, entrance, at('fromAct'), entered)
+  }
 
   // a lamp on each side of the arrival road
   for (const dx of [-3, 3]) addLight(lvl, at('fromStart').x + px(dx), at('fromStart').y, WARM, 160)

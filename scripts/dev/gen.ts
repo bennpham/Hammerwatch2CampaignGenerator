@@ -6,7 +6,7 @@
 //                      --start road|beach|escape|desert|random --side-quests none|few|some --zone-size small|medium|large
 //                      --town random|haarts|scalem|aventurine|camp|square --hub single|acts --loot low|normal|high --day-night cosmetic|off
 //   lists (or all)     --theme cave_light,cave_dark,prison --biomes coast,… --races pirate,… --bosses dace,…
-//   switches           --debug --checkpoint-before-boss --trainer --quest-shops --total-war --victory-slides
+//   switches           --debug --checkpoint-before-boss --trainer --quest-shops --total-war --burning-town --victory-slides
 //   on by default      --no-persist --no-fresh-floors --no-tier-ups --no-act-zones
 // --params FILE loads a parameters.txt first; --save-params FILE writes one, with the seed used.
 // Writes the unpacked scenario folder to DIR (default ./out-scenarios/<id>);

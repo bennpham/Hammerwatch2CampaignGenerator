@@ -1,6 +1,7 @@
 import type { TownImport } from '../files'
 import { readLevel } from './levelReader'
 import { renderLevel } from './levelWriter'
+import { addHouseFires } from '../levels/siege'
 
 /**
  * A stock town, built at install time out of the user's own official campaign
@@ -51,5 +52,9 @@ export function importTown(town: TownImport, source: string): { ok: true; conten
   for (const u of units) lvl.addUnit(u.path, u.x, u.y, u.state)
   lvl.statics.push(...statics)
   lvl.prefabs.push(...stock.prefabs.filter((p) => near(p) && isTownPrefab(p.path)))
+  if (town.burn !== undefined) {
+    for (const p of lvl.prefabs) if (p.path === 'prefabs/misc/tree_oak_apple.pfb') p.path = 'prefabs/misc/tree_oak_burned.pfb'
+    addHouseFires(lvl, lvl.prefabs, town.burn, { x: (x0 + x1) / 2, y: (y0 + y1) / 2 })
+  }
   return { ok: true, content: renderLevel(lvl) }
 }

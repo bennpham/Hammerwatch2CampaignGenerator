@@ -15,6 +15,8 @@
     "test:watch": "vitest",
     "scan": "node scripts/scan-hw2-assets.mjs",
     "gen": "node scripts/run-ts.mjs scripts/dev/gen.ts",
+    "demo": "node scripts/run-ts.mjs scripts/dev/demo.ts",
+    "demo:zip": "node scripts/dev/demo-zip.mjs",
     "probe:bosses": "node scripts/run-ts.mjs scripts/dev/bossProbe.ts",
     "probe:outdoor": "node scripts/run-ts.mjs scripts/dev/outdoorProbe.ts",
     "dist": "npm run build && electron-builder",

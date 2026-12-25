@@ -1,0 +1,16 @@
+# A regular campaign, start to finish: 4 acts of 3 floors, official town, jobs, shops, trainer.
+seed = 194
+name = The Long Road
+acts = 4
+floorsPerAct = 3
+checkpointEvery = 2
+start = beach
+town = haarts
+zoneSize = medium
+sideQuests = some
+questShops = true
+trainer = true
+lootAmount = high
+xpMultiplier = 6
+bosses = sinkage, shock_widow, judge, doombringer
+victorySlides = true

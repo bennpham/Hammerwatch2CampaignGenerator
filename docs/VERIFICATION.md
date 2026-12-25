@@ -302,6 +302,15 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | F22 | The end of an arena, also when another boss or a soldier lands the last blow | The same victory as always. No more soldiers arrive. | ☐ |
 | F23 | The frame rate | No worse than in a normal boss fight, also with the soldiers of several waves alive. | ☐ |
 
+**The burning town.** `npm run demo -- fire`, or `--burning-town`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F31 | Arrive in town. **ASSUMED: `campfire.unit` burns by itself, and `_evening.env` is dark enough for the glow** | It is evening. Fires burn at the front corners of the houses, with an orange glow over them, and no door, path or service is blocked. | ☐ |
+| F32 | The raid. **ASSUMED: enemies spawned in a `WorldGameMode` town fight as they do elsewhere** | About 4 s after arriving, "The town is under attack!", then three waves of four climb out of the hole, 8 s apart. Kingdom soldiers fight them. | ☐ |
+| F33 | The townsfolk in a raid. **ASSUMED: raiders leave NPCs alone, or can't kill them** | The giver, shopkeeper and townsfolk are still there afterwards and can be talked to. | ☐ |
+| F34 | Coming back | No second raid after dying or going home. A new one, of the next act's enemies, the first time you come to town after an act's boss. | ☐ |
+
 **Victory slides.** `--victory-slides`.
 
 | Row | Check | Expected | Result |

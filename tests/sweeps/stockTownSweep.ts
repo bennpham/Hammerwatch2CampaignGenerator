@@ -20,8 +20,8 @@ export function stockTownSweep(id: StockTownId): void {
   const official = join(HW2_ROOT ?? '', 'scenarios', 'hammerwatch2', 'levels', t.source)
   const ASSETS = join(HW2_ROOT ?? '', 'unpacked_assets_137')
   describe.skipIf(HW2_ROOT === null || !existsSync(official))('stock towns, built from the install', () => {
-    it(`${id}: every service is free, dry and in walking reach of the arrival`, () => {
-      const r = generateCampaign({ ...DEFAULT_PARAMETERS, start: 'road', actZones: false, acts: 2, floorsPerAct: 1, town: id, sideQuests: 'some' }, 42)
+    it.each([false, true])(`${id}, burning %s: every service is free, dry and in walking reach of the arrival`, (burningTown) => {
+      const r = generateCampaign({ ...DEFAULT_PARAMETERS, start: 'road', actZones: false, acts: 2, floorsPerAct: 1, town: id, sideQuests: 'some', burningTown }, 42)
       if (!r.ok) throw new Error(r.errors.join('\n'))
       const built = importTown(r.patches.find((p): p is TownImport => p.kind === 'town')!, readFileSync(official, 'utf-8'))
       if (!built.ok) throw new Error(built.message)

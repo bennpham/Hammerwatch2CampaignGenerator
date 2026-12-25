@@ -43,6 +43,7 @@ const NOTES: Readonly<Record<keyof CampaignParameters, string>> = {
   questShops: 'the townsfolk sell once a job of theirs is done; needs side quests',
   bossesPerArena: '1 to 4',
   totalWar: 'everyone fights everyone, with the kingdom on your side',
+  burningTown: 'the town burns, and raiders climb out of the hole once per act; soldiers help you hold it',
   victorySlides: 'three story slides before the victory window'
 }
 
