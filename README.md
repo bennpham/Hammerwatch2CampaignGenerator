@@ -10,16 +10,16 @@ It is built for co-op (8 players by default) and for players who want to always 
 
 ## Status
 
-**Playable from start to victory.** A campaign opens on a road, a wrecked beach, a prison escape or a desert, reaches a town (quest giver, shop, waystone, townsfolk with side quests), then runs through a chain of acts, each with an outdoor zone, random-cave floors and a boss. What has been played and what hasn't is in [docs/VERIFICATION.md](docs/VERIFICATION.md); what comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
+**Playable from start to victory.** A campaign opens on a road, a wrecked beach, a prison escape or a desert, reaches a town (quest giver, shop, waystone, townsfolk with side quests), then runs through a chain of acts, each with an outdoor zone, random-cave floors and a boss. The town is one of the official campaign's, built from your own install; this is new and not played yet. The other newer options (a town per act, bigger zones, a trainer, quest shops, several bosses per arena, total war, victory slides) are built but not played yet, so they are off by default. What has been played and what hasn't is in [docs/VERIFICATION.md](docs/VERIFICATION.md); what comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Path | Content |
 |---|---|
 | [src/generator/](src/generator/index.ts) | The generator: pure TypeScript, deterministic per seed |
-| [docs/DESIGN.md](docs/DESIGN.md) | What a generated campaign is and the options it will have |
+| [docs/DESIGN.md](docs/DESIGN.md) | What a generated campaign is, and its options |
 | [docs/discovery/](docs/discovery/README.md) | Everything we've learned about HW2's scenario format and mechanics, each fact tagged VERIFIED / IN-GAME / ASSUMED |
 | [docs/REFERENCE-CAMPAIGNS.md](docs/REFERENCE-CAMPAIGNS.md) | What we learned from the official campaign, Tranquility Shores, and HW1AE's Shaftlocke Tower and Temple of the Sun |
 | [probes/](probes/README.md) | Four small test scenarios that check the riskiest mechanics in game before we build on them |
-| [docs/VERIFICATION.md](docs/VERIFICATION.md) | The in-game checklist: the probes' rows and the M1 campaign's |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | The in-game checklist: what was played, and what still has to be |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What gets built next |
 
 ## Why a new project
@@ -35,6 +35,16 @@ npm ci
 npm run gen -- --seed 42 --install   # packs scenarios/hw2cg_42.hsc into the game
 npm run dev                          # or use the app
 ```
+
+Every option in the app also has a flag: see the top of [scripts/dev/gen.ts](scripts/dev/gen.ts), or [docs/DESIGN.md](docs/DESIGN.md) for what each one does. For example:
+
+```sh
+npm run gen -- --acts 2 --floors 1 --endgame --total-war --install
+npm run gen -- --town haarts --hub acts --save-params parameters.txt --install
+npm run gen -- --params parameters.txt --install   # the same campaign again
+```
+
+The app loads and saves the same `parameters.txt`, and shows the chain of acts before you install.
 
 Then pick "Hammerwatch 2 Campaign #42" in the scenario list. Turn off Workshop resource mods while testing.
 

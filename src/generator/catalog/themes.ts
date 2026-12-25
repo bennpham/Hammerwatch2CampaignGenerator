@@ -9,7 +9,7 @@ import type { RoomSize } from './randomCave'
  * Only the theme/room pairings the stock campaign uses are listed
  * (levels-and-linking.md): `theme_cave_light` with cave_light rooms,
  * `theme_cave_dark` with dark or light rooms, `theme_prison` with prison rooms.
- * The arena tileset and wall set give the act's boss arena the same look.
+ * Boss arenas have looks of their own, one per boss (`arenas.ts`).
  */
 
 export const TIERS = ['apprentice', 'adept', 'expert', 'master'] as const
@@ -22,8 +22,6 @@ export interface FloorTheme {
   roomSets: string[]
   region: string
   environment: string
-  arenaTileset: string
-  arenaWalls: string
   /**
    * events the levers of this theme's pieces fire to open their gates (see
    * `openLeverGates` in caveFloor.ts); empty when the theme has no lever gates
@@ -41,8 +39,6 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     roomSets: ['cave_light'],
     region: 'level_mysterious',
     environment: 'effects/env/grotto.env',
-    arenaTileset: 'tilesets/cave_light.tileset',
-    arenaWalls: 'cave_light',
     gateEvents: [],
     actNames: ['The Glimmering Caves', 'The Amber Hollows', 'The Sunken Grotto', 'The Echoing Deep']
   },
@@ -53,8 +49,6 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     roomSets: ['cave_dark', 'cave_light'],
     region: 'level_mysterious',
     environment: 'effects/env/grotto.env',
-    arenaTileset: 'tilesets/cave_dark.tileset',
-    arenaWalls: 'cave_dark',
     gateEvents: [],
     actNames: ['The Gloomdeep', 'The Shadow Warrens', 'The Black Hollows', 'The Lightless Depths']
   },
@@ -65,8 +59,6 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     roomSets: ['prison'],
     region: 'prison2',
     environment: 'effects/env/grotto.env',
-    arenaTileset: 'tilesets/prison_dirt.tileset',
-    arenaWalls: 'prison',
     gateEvents: ['on', 'left'],
     actNames: ['The Old Oubliette', 'The Sunken Gaol', 'The Forgotten Cells', 'The Iron Warrens']
   }

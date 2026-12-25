@@ -2,6 +2,35 @@
 
 Each milestone ends with something that boots in game and with its rows ticked in [VERIFICATION.md](VERIFICATION.md).
 
+## Now: play what the one big run built
+
+Everything that was left was built in one run on 2026-12-23 (branch `finish-roadmap`). Played so far: the build with the forest camp, from start to victory, and the town and the soldiers of the total-war build. Every option is off by default until its rows in [VERIFICATION.md](VERIFICATION.md), section F, pass, except the official towns (item 3) and the arena looks (item 10).
+
+1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24). **Built 2026-12-23, awaiting play: rows Z24, Z25.**
+2. Bigger outdoor zones (M3). **Built 2026-12-23, awaiting play: rows F1–F3.**
+3. Nicer towns from the stock ones (M4). **Built 2026-12-23, awaiting play: rows F4–F7.**
+4. Hub model B, a town per act (M2). **Built 2026-12-23, awaiting play: rows F8–F11.**
+5. A trainer and quest-gated shops (M4). **Built 2026-12-23, awaiting play: rows F12–F15.**
+6. Several bosses in one arena (M2). **Built 2026-12-23, awaiting play: rows F16–F18.**
+7. The total-war campaign (M4). **Built 2026-12-23, awaiting play: rows F19–F23.**
+8. A victory slideshow (M4). **Built 2026-12-23, awaiting play: row F24.**
+9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6). **Built 2026-12-23; rows F25–F27.**
+10. Boss arenas that look like something: one room per boss (user, 2026-12-24: "why do we still have blank boss arenas?"). **Built 2026-12-24, awaiting play: rows F28–F30.**
+
+**Ideas for later** (from play, not planned yet):
+- **A town to save first** (user, 2026-12-24). You arrive and monsters have taken the town over. Free it and its people first; only then do the shops, the giver and the jobs open. To settle: the way on must still be clear if the party dies there (they revive in town), nobody may be locked out of a town that is never freed, and an official town needs its enemy spots chosen by hand. Pieces we have: the shops that open by a flag (`--quest-shops`), the fronts and soldiers of `--total-war`.
+- **Respec** (user, 2026-12-24). The game has both kinds; see [discovery/progression.md](discovery/progression.md#respec). Skills: our `--trainer` already sells it (row F13, not played). Attributes: not in our towns yet. Smallest step: let the trainer refund attributes too, for the potion's 10,000 gold.
+
+**Unproven in game** (the ASSUMED rows): a level put together from an official town's scenery (F4: the forest camp and Aventurine work, two towns are open), generated plateau stairs (F3), our own shop files (F14), `TeamOverride` on a boss (F16), filling an enemy spot a second time (F19), kingdom soldiers beside the party (F20), bosses fighting each other (F21), stacked popups (F24), and a hunt after a save (Z24). Still open from before: Z18, Z19 (the lines after a boss and the victory), Z23, Z25.
+
+**Left out, and why:**
+- Archibald and the Doombringer as extra bosses in another's arena: their fights need the arena to themselves.
+- The bosses' own formations, pillars and levers from their official arenas (as before).
+- Mini-boss encounters instead of act bosses: the ladder has enough bosses for 8 acts.
+- Pictures in the victory slides: the stock ones tell the official story, and the repo ships no game files.
+- A side-quest turn-in: the user is fine with being paid on the spot.
+- A changing light in the outdoor zones: each biome keeps its fixed one, which the art was picked for.
+
 ## M0: discovery and probes (this phase)
 
 - [x] Discovery docs ([discovery/](discovery/README.md)), design ([DESIGN.md](DESIGN.md)), references, reuse plan
@@ -34,9 +63,9 @@ Each milestone ends with something that boots in game and with its rows ticked i
 - [x] Checkpoint spacing: a waystone checkpoint every N floors across the descent (default 3), never in a boss arena.
 - [x] Fresh floors: downward exits and waystone destinations enter floors with `ResetLevel` / `reset-level`; upward exits don't (rows C1–C3).
 - [x] Tier-ups (found missing 2026-12-05: a character stayed apprentice all game): the town gives act 1's tier, each act boss the next act's, a late joiner its act's (`tierUps`, rows A6, A7).
-- [ ] Hub model B: act towns, each with its own Town respawn point.
+- [x] Hub model B: act towns, each with its own Town respawn point. **Built 2026-12-23 as an option (`--hub acts`), awaiting play: rows F8–F11.**
 - [x] Boss ladder per act and a final boss (`catalog/bosses.ts`, spread by HP; the boss probe `hw2cg_probe_bosses` checks each stock boss in a bare arena, rows B1–B9, all ✅ 2026-12-05). The first act's boss must suit an apprentice party: in the M1 playtest (M11) the Shock Widow was too strong. Survey each boss's official arena before using it. Sinkage, Barrington, Dace and Judge fought as they were; Malgar, Blight, Doombringer and Judge's bar needed the minimum of their arena (`BossDef.setup`: path nodes, a start event, perch flags, a boss bar); Archibald fights as a legion (waves of his soldiers, then he yields).
-  - Later, an idea (user, 2026-12-04): several bosses in one arena, as the AE generator does, for strong starts.
+  - [x] Several bosses in one arena, for strong starts (user idea, 2026-12-04). **Built 2026-12-23 as an option (`--bosses-per-arena N`), awaiting play: rows F16–F18.** The companions take the main boss's team, or they would fight each other.
 - [x] **Progression options (moved up from M5, 2026-11-27).** Characters never carry over from the official campaign, other campaigns or other builds (M1, P8), so every campaign starts from level 1. Leniency must come from the generator:
   - XP multiplier: the install-time `Player.as` `XPScale` patch (P5), with quest and script XP scaled by the generator;
   - start level, tier and gold, and the "Endgame start" preset (level 50, master, generous gold);
@@ -54,22 +83,25 @@ Each milestone ends with something that boots in game and with its rows ticked i
   - an outdoor zone before each act (`actZones`, default on), in and out by cave mouths.
 - [x] The desert start's oasis. **Built 2026-12-15, awaiting play: row Z10.** A pool off the trail, ringed with grass, palms and reeds, fenced past its first row.
 - [x] **Coast zone art** (play note, 2026-12-15, hw2cg_62): "some map art looks weird". **Built 2026-12-15, awaiting play: row Z8.** A rounded outcrop with props on top, in an ellipse of land; the stock coasts' palette (grass edged with `grass_1_sparse`, `stones_river` paths, granite cliffs).
-- [ ] **Bigger open-world zones** (user wish, later, 2026-12-15): the zones feel a bit small. The builder already takes `width`/`height` (default 60×84 tiles); bigger zones want more than one site (AE's multi-site worlds: plateaus, side clearings, a camp or shrine), longer trails with branches, and more packs, so the extra space isn't empty.
+- [x] **Bigger open-world zones** (user wish, 2026-12-15). **Built 2026-12-23 as an option, awaiting play: rows F1–F3.** `zoneSize` (`--zone-size small|medium|large`, default small). Medium has 3 sites and large 6, each at the end of a side trail: plateaus with stairs, camps, shrines and clearings, with a chest and a pack. The main trail is the wider one, and its marker shows from anywhere.
 
 ## M4: quests and guidance polish
 
 - [x] **Brighter boss arenas** (play note, 2026-12-14): they are dark and hard to see. **Built 2026-12-15, awaiting play: row Z9.** A grid of 30 lights of 320 px, as the stock arenas light theirs.
-- **Nicer towns** (user idea, 2026-12-14): sometimes port a stock town (e.g. Haart's Landing, Scalem, Aventurine) instead of our generated square. Needs discovery: which towns are self-contained, how to retarget their exits, NPCs and quests, and the user's own install as the source (invariant 8: never copy game files into the repo).
+- [x] **Nicer towns** (user idea, 2026-12-14). **Built 2026-12-23 as an option, awaiting play: rows F4–F7.** `town` (`--town random|haarts|scalem|aventurine|camp|square`, default random): the installer takes the scenery from the user's own official campaign and puts our services in it. See [discovery/towns.md](discovery/towns.md).
+  - **No boring square (user, 2026-12-24, hw2cg_206):** the default is now `random`, one of the four official towns, also before F4–F7 are played. The square only comes when asked for.
 - [x] **The victory screen and the way back from town** (hw2cg_70 and 71, 2026-12-19). **Built 2026-12-19, played: rows Z13–Z15.**
   - The stock popup's buttons throw `Null pointer access` when a script opens it, and the hole home opened before it did. Now a popup of our own, with the hole after it.
   - The waystone lists every open act as well as the checkpoints, and the town's hole leads to the furthest one. A boss's death opens the next act.
 - [x] **The Hookshot for everyone** (hw2cg_72, 2026-12-19): 5 of the game's random prison pieces are flooded or split and need it to cross, and it was never handed out. **Built 2026-12-19, played: row Z16.**
 - **Prison lever gates** (hw2cg_81, 2026-12-19): a cell block could leave the party facing only shut gates, with levers that must be shot through the bars (row Z17). Built: every prison floor opens its lever gates on arrival; key doors stay locked. To confirm in play: row Z18.
-- **A total-war campaign** (user idea, later, 2026-12-19): the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
+- [x] **A total-war campaign** (user idea, 2026-12-19). **Built 2026-12-23 as an option (`--total-war`), awaiting play: rows F19–F23.** The idea: the depths of hell overrun the earth and everyone fights everyone. Total carnage: a bunch of bosses at once, with allies fighting around the party and getting slaughtered. The `kingdom` race is on the `player` team, so its knights could be the party's allies against the invaders.
 - [x] **Random NPC dialogue** (user idea, 2026-12-15) and **side quests** with a density option (`--side-quests none|few|some`, default few). **Built 2026-12-19; act 1's jobs played 2026-12-23, the rest awaiting play: rows Z19–Z24.** Three townsfolk in every town, one per kind of job (kill, hunt, find), who chat when they have nothing to offer. See DESIGN.md, Quests.
-- [ ] **Show who has a quest** (play note, 2026-12-23, hw2cg_96): a clear exclamation mark or similar on NPCs with a job. The game's own overhead quest icon should already show; check that first, then consider a marker like the quest giver's (`WaypointAdd{AttachTo}`).
-- Quest-gated shops, a trainer, and the tier-up option.
-- An optional custom victory slideshow.
+- [x] **Show who has a quest** (play note, 2026-12-23, hw2cg_96). **Built 2026-12-23, awaiting play: row Z25.** The game's own icon does show by its code, but it is a 13×19 px green "?", and the giver's marker went out within 200 px of the player (a `WaypointAdd` default). Now a marker over the head of everyone with a job on offer, visible across town and up close, plus "Has a job for you!" when you walk up. Taking the job takes both down.
+- [x] Quest-gated shops, a trainer, and the tier-up option. **Built 2026-12-23 as options (`--quest-shops`, `--trainer`), awaiting play: rows F12–F15.** The tier-up option was built in M2 (`--no-tier-ups`).
+- [x] An optional custom victory slideshow. **Built 2026-12-23 (`--victory-slides`, off), awaiting play: row F24.** Three story slides as popups of our own, stacked on the victory window: not `OpenSlideShow`, which unlocks Steam achievements.
+
+- **The burning town** (user idea, 2026-12-25). Built, awaiting play: rows F31–F34. `demos/` holds three ready-made campaigns to play with friends.
 
 ## M5: progression options
 
@@ -77,6 +109,9 @@ Moved into M2 (2026-11-27). "Raise to at least" for persistent characters is no 
 
 ## M6: GUI and parameters
 
-- A new parameter sheet with the [DESIGN.md](DESIGN.md) options; **max players defaults to 8**.
-- `parameters.txt` load/save; install, export folder, export zip.
-- A map or flow preview of the act chain.
+**Built 2026-12-23, awaiting play: rows F25–F27.** The app was started and driven by script (the sheet and the preview were looked at); its file dialogs were not.
+
+- [x] A parameter sheet with every [DESIGN.md](DESIGN.md) option (a test fails when one is missing); **max players defaults to 8**.
+- [x] `parameters.txt` load/save, by hand-editable `option = value` lines; install, export folder, export zip.
+- [x] A flow preview of the act chain after Generate.
+- [x] A CLI flag for every option (`src/cli/flags.ts`), and `--params` / `--save-params`.

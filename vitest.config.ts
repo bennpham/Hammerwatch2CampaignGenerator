@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // the app's components are rendered to text in src/renderer/*.test.tsx
+  esbuild: { jsx: 'automatic' },
   test: {
     /**
      * Vitest's 5s default is too tight here: suites generate whole campaigns

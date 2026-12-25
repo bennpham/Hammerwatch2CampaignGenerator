@@ -210,7 +210,8 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 | Z21 | Hunt job (the Warden), same build. **ASSUMED: `UnitDestroyedTrigger` on a script-spawned target, in a random room** | Once taken, the act's floor says "Your quarry is here" about 5 s after you arrive, and a marker leads to the leader, with a few guards. The marker can be reached. Killing the leader removes the marker, finishes the job and gives a rare piece of gear. Without the job there are only the guards. | ✅ (2026-12-23, hw2cg_96: started, solved and finished once in act 1, from the game log) |
 | Z22 | Find job (the Peddler), same build | Once taken, a marker on the act's floor leads to the lost thing, lying where it can be reached. Using it makes it vanish, removes the marker, finishes the job and pays gold. | ✅ (2026-12-23, hw2cg_96: started, solved and finished once in act 1, from the game log) |
 | Z23 | Side quests never block: same build | Both acts can be finished without taking a job. Act 2's jobs show up only after act 1's boss. An untaken act 1 job is still offered, after act 2's is done. | ☐ |
-| Z24 | Save and Continue on a floor with a hunt under way (known risk: the target's death trigger may not survive the save) | After Continue the marker is back, and killing the leader still finishes the job. If it doesn't, entering the floor again from above resets it. | ☐ |
+| Z24 | Save and Continue on a floor with a hunt under way, before killing the leader. **Changed 2026-12-23, ASSUMED:** the leader's own death trigger may be lost in the save, so once a saved `Variable` says he is already out, entering again also listens for any death of his kind (`GameEventTrigger` 11, as Archibald's stock arena counts his soldiers) | After Continue the marker is back, and killing the leader finishes the job, once. If one of the act's packs holds another leader of the same kind, that kill may count too. If nothing finishes it, entering the floor again from above resets it. | ☐ |
+| Z25 | Who has a job (hw2cg_96: "it isn't clear"). Any build with side quests | In town a marker hangs over the head of every townsperson with a job on offer, and over the giver while they have the main quest. You see it from anywhere in town (at the screen's edge when they are off screen) and it stays when you stand next to them. Walking up shows "Has a job for you!". Accepting the job takes the marker down at once. After act 1's boss it is back for act 2's jobs. | ☐ |
 
 **Notes from the hw2cg_61 play (2026-12-14):**
 - The boss arenas are dark and hard to see. To do: light them (more lights, or a brighter env than the theme's `grotto.env`). ROADMAP M4. Fixed 2026-12-15, row Z9: our arenas used `boss_challange.env` (ambient 50/0/25) with four 260-px corner lights; the stock arenas light a dark env with 20–30 lights of about 300 px.
@@ -222,6 +223,112 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 - hw2cg_68 (2026-12-15): after act 1's boss, the giver's "Act 1" prompt could be accepted over and over, each time paying its XP. **Cause (2026-12-19, from the game logs):** every quest was created before the quest it rewards, so `GiveQuest` held a null quest. Finishing "Act 1" paid the XP, then threw a null pointer access; the dialog never closed and "Slay <boss>" never started. See quests-dialogue-npcs.md. Row Z11.
 - hw2cg_69 (2026-12-15): a first fix gave "Find <town>" a quest reward too, which put the same crash on the town hand-in: worse. Reverted the same day; redone on 2026-12-19 with the order fixed.
 - hw2cg_95 (2026-12-19): no dialogue and no quests at all. **Cause (game log):** the kill job used `AddMissionKillEnemyUnits`, which the game's own helper mangles, so the quest file didn't compile and every quest and dialog was missing. Fixed the same day, with a test; rows Z19–Z24 moved to seed 96. See quests-dialogue-npcs.md.
-- hw2cg_96 (2026-12-23): act 1's three jobs work. The run stopped before act 1's boss, so Z18, Z23, Z24 and act 2 are open. Two notes, **not fixed yet**:
+- hw2cg_96 (2026-12-23): act 1's three jobs work. The run stopped before act 1's boss, so Z18, Z23, Z24 and act 2 are open. Two notes, **built on 2026-12-23** (row Z25), not played yet:
   - **It isn't clear which NPCs have a quest;** the user expects an exclamation mark or similar, as in the official campaign. By code (`DialogDef.as`, `NPCBehavior.as`) a townsperson with a job should already show the game's quest icon overhead, so first check whether it shows at all or is just easy to miss. ROADMAP M4.
   - **Side quests have no turn-in.** This is by design (`SetTurnIn(false)`: paid on the spot, no walk back), not a leftover of the earlier quest bugs. The user is fine with keeping it.
+- hw2cg_206 (2026-12-24, default options): works so far through the first 2 floors, quests included. Not reached yet: floor 3, act 1's boss and everything after it. One note:
+  - **The town is boring:** the user expected a proper town. No square at all, says the user. Changed the same day: the default is one of the official towns (`town: random`), and the square only comes when asked for. If a town fails F4–F7, take it out of the draw. ROADMAP M4.
+- hw2cg_205 (2026-12-24): the forest camp works as a town, and the campaign was beaten: "perfect no problem". The game log shows no error either. Dying and coming back (F6), the houses (F7) and the extra loot (F27) were not mentioned by name, so those rows stay open.
+  - **"Why do we still have blank boss arenas?"** They were bare rooms, built to prove each boss fights outside its official arena. Answered the same day with a look per boss (rows F28–F30); #201–#204 and #206 were repacked with the new rooms the same evening; #205 still has the bare ones.
+- hw2cg_204 (2026-12-24): the town (Aventurine) works, and the allies fight alongside the party. The bosses' own war (F21, F22) and the frame rate (F23) are not reported yet. Two ideas from the user are in ROADMAP, "Ideas for later": a town overrun by monsters that you free first, and respec.
+
+## F: the finish-roadmap run (2026-12-23)
+
+Everything here is an option that is off by default, except the official towns and the boss arenas' looks, which are the default since 2026-12-24. Seen in play so far: all of #205, and the town and the soldiers of #204.
+
+Installed on 2026-12-23. All but the last start at level 50 with legendary gear, two acts of one floor, and a statue in each arena that kills the bosses.
+
+| Build | Options | Rows |
+|---|---|---|
+| #201 (repacked 2026-12-24 with Haart's Landing as its town) | `--start road --theme prison --side-quests some --quest-shops --zone-size large` | Z18, Z19, Z23–Z25, F1–F3, F14, F15 |
+| #202 | `--hub acts --town haarts --trainer --start-tier apprentice --victory-slides` | F4–F7 (Haart's Landing), F8–F12, F24 |
+| #203 | `--bosses-per-arena 3 --town scalem --trainer --zone-size medium` | F4–F7 (Scalem), F13, F16–F18 |
+| #204 | `--total-war --town aventurine` | F4–F7 (Aventurine), F19–F23 |
+| #205 | `--town camp --loot high --day-night off --start road` | F4–F7 (the forest camp), F27. **Beaten with no problems (2026-12-24)** |
+| #206 | none: a normal campaign (built when the square was still the default) | nothing old broke. Good so far: first 2 floors and quests (2026-12-24) |
+
+Each of the first five is `npm run gen -- --seed N <options> --debug --endgame --start-gear legendary --first-act-tier apprentice --acts 2 --floors 1 --install`.
+
+**Bigger outdoor zones.** Any build with `--zone-size large`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F1 | A large zone, start to end | Clearly bigger than before, with one wide trail that winds to the exit and narrower side trails. The way-forward marker shows the whole time, also from far away. You never have to take a side trail. The frame rate stays as good as in a small zone. | ☐ |
+| F2 | The sites. **ASSUMED: our scattered chests and camps look right** | Side trails end at a camp (fire, log, crates), a shrine (a statue between two braziers, gravestones), a clearing (crates and barrels) and raised plateaus. Each has a chest of the act's tier that opens, and a pack guarding it. No prop floats, overlaps another or blocks its chest. | ☐ |
+| F3 | Plateau stairs. **ASSUMED: `_stairs.unit` in a generated south face can be walked** | You can walk up the stairs in the middle of the plateau's front, open the chest on top and walk down again. You can't leave the top anywhere else, or get stuck. Enemies may follow you up. | ☐ |
+
+**Stock towns** (discovery/towns.md). A default campaign has one of them. One build per town: `--town haarts`, `scalem`, `aventurine` or `camp`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F4 | The town loads. **ASSUMED: a level put together from an official one's scenery plus our scripts works** | The town looks like the official place, with houses, trees and ground, and a rough hedge closes it off. No black gaps inside the hedge or at the screen's edge. No official NPCs, quests or enemies, by day or by night. | ✅ in part (2026-12-24, hw2cg_205, the forest camp: "town is working"; hw2cg_204, Aventurine: "town works"). Haart's Landing and Scalem are open |
+| F5 | Our services in it | The announcement says which way is down, and the marker leads there. The hole, waystone, stall with its shopkeeper, well, giver and townsfolk all stand on open ground and work as in the square town. | ☐ |
+| F6 | Coming back | Dying and reviving, "To town" from an arena, and coming up from an act all land on open ground in the town. | ☐ |
+| F7 | Houses | Doors open and you can walk in and out. You can't get stuck inside, or out past the hedge. | ☐ |
+
+**A town per act** (hub model B). `--hub acts --acts 2 --floors 1`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F8 | "Onward" after act 1's boss | You arrive in a small town with its own name, two houses you can enter, a well, a waystone, a stall with a shopkeeper, the giver and the townsfolk. The marker leads to the hole between the houses. **ASSUMED: `house_stone_1_*` prefabs look right on every ground** (snow shows no white over their floors). | ☐ |
+| F9 | Its shop | The stall and the shopkeeper sell the act's tier; the main town still sells act 1's. | ☐ |
+| F10 | Dying in act 2 | The revive button shows the act town's name, and you wake up there. Going up from act 2's first level also leads there. | ☐ |
+| F11 | The waystones | The act town's lists the main town and the checkpoints; the main town's lists the act town once act 1's boss is dead. Neither lists the town you are in. The main town's hole then leads to the act town, not back into act 1. | ☐ |
+
+**Trainer and quest shops.** `--trainer --quest-shops --side-quests some`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F12 | The trainer, below master tier | At level 5 / 15 / 30 with 1,000 / 5,000 / 10,000 gold they offer the next tier; accepting takes the gold and raises only your tier. Without the level or gold they say what is missing. | ☐ |
+| F13 | The trainer, unlearning | At master with 30,000 gold they offer to make you forget your skills. Accepting takes the gold and gives the skill points back. | ☐ |
+| F14 | A townsperson after their job is done. **ASSUMED: a shop file of our own with the game's loot tables loads** | Talking to them opens a shop: the hunter sells weapons and healing, the warden armor and keys, the peddler trinkets and potions, of the job's act's tier. A newer job of theirs is offered before the shop. | ☐ |
+| F15 | Main path untouched | The campaign can be finished without ever talking to the trainer or doing a job; the Armory sells from the start. | ☐ |
+
+**Several bosses per arena.** `--bosses-per-arena 3`, best with an overpowered start.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F16 | The fight starts. **ASSUMED: `TeamOverride` works on a boss** (stock levels use it on trolls and horde only) | Three bosses appear apart from each other, each with its own health bar, and attack the party, not each other. Creatures a companion summons by its own skills may still pick a fight with the others. | ☐ |
+| F17 | Killing one, then two | The fight goes on, and no hole opens. | ☐ |
+| F18 | Killing the last. On the final act, with Archibald: his legion counts as him | The victory text, the quest finished with all its kills ticked, and the holes. On the final act, the victory window. | ☐ |
+
+**Total war.** `--total-war`, best with an overpowered start.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F19 | Coming near a pack in a zone or on a floor. **ASSUMED: the same spot can be filled a second time by another race** | A second race and two to four kingdom soldiers drop in, "For the kingdom!" shows, and all three sides fight. It happens once per spot. | ☐ |
+| F20 | The soldiers. **ASSUMED: `kingdom` units spawned by script fight for the party** | They attack enemies, never the party, and the party can't hurt them. Many die. | ✅ in part (2026-12-24, hw2cg_204: "allies fighting alongside"). Whether the party can hurt them is open |
+| F21 | An arena. **ASSUMED: bosses of different teams fight each other** | Three bosses who go for each other as well as for you. Soldiers arrive every 20 seconds, for two minutes at most. | ☐ |
+| F22 | The end of an arena, also when another boss or a soldier lands the last blow | The same victory as always. No more soldiers arrive. | ☐ |
+| F23 | The frame rate | No worse than in a normal boss fight, also with the soldiers of several waves alive. | ☐ |
+
+**The burning town.** `npm run demo -- fire`, or `--burning-town`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F31 | Arrive in town. **ASSUMED: `campfire.unit` burns by itself, and `_evening.env` is dark enough for the glow** | It is evening. Fires burn at the front corners of the houses, with an orange glow over them, and no door, path or service is blocked. | ☐ |
+| F32 | The raid. **ASSUMED: enemies spawned in a `WorldGameMode` town fight as they do elsewhere** | About 4 s after arriving, "The town is under attack!", then three waves of four climb out of the hole, 8 s apart. Kingdom soldiers fight them. | ☐ |
+| F33 | The townsfolk in a raid. **ASSUMED: raiders leave NPCs alone, or can't kill them** | The giver, shopkeeper and townsfolk are still there afterwards and can be talked to. | ☐ |
+| F34 | Coming back | No second raid after dying or going home. A new one, of the next act's enemies, the first time you come to town after an act's boss. | ☐ |
+
+**Victory slides.** `--victory-slides`.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F24 | After the final boss. **ASSUMED: popups opened on top of each other close one at a time** (by code they do; no stock level opens two at once) | Three black screens with a title, a short story text and a Next button, in order: how it began, the way down, what comes after. Next (or Escape) closes one at a time. Then the usual victory window, then the hole home. The game log shows no error. | ☐ |
+
+**Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F28 | Look round any arena; the boss probe (`hw2cg_probe_bosses`) has all nine, one per start. **ASSUMED: our mix of tiles, walls and props looks as good in the game as in the preview** | A room that fits its boss: Sinkage a pirates' cove, Barrington a thieves' hall, Shock Widow a spiders' nest, Dace Arden a crypt, Malgar a corrupted garden, the Judge an obsidian court, Blight a rotten tower hall, the Doombringer a dragon's roost, Archibald a throne room. Nothing floats, no black gaps in the floor, and it is light enough to fight in. | ☐ |
+| F29 | The fight itself. **ASSUMED: bosses walk round the pillars and props** | The boss and its helpers come after you as before, also into the way in at the bottom. None gets stuck on a pillar, a brazier or the throne room's curtain. You can't get stuck either. | ☐ |
+| F30 | The frame rate | As good as in the bare arenas. | ☐ |
+
+**The app** (`npm run dev`).
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F25 | Change some options, Save parameters, Defaults, Load parameters | Everything comes back, with the seed. A file with a mistake in it says which line. | ☐ |
+| F26 | Generate | The act chain shows the start, towns, zones, depths with checkpoints, bosses and victory. Changing an option asks for a new Generate before you can install. | ☐ |
+| F27 | `--loot high`, `--day-night off` | More chests and secrets on the floors than usual; the town stays in daylight. | ☐ |

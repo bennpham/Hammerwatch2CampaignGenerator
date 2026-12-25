@@ -9,11 +9,19 @@ import { WorldGrid } from '../outdoor/grid'
 import type { Tile } from '../outdoor/grid'
 import { buildIsland, maskAt } from '../outdoor/island'
 import type { IslandMask } from '../outdoor/island'
+import { OUTCROP_H, OUTCROP_W, inOutcrop, outcropAt } from '../outdoor/outcrop'
+import type { Outcrop } from '../outdoor/outcrop'
 import { ValueNoise } from '../outdoor/noise'
 import { carveTrails } from '../outdoor/paths'
 import { pick, scatterProps } from '../outdoor/scatter'
+import { placeSites } from '../outdoor/sites'
+import type { Site } from '../outdoor/sites'
+import type { Tier } from '../catalog/themes'
+import type { ZoneSize } from '../config/parameters'
 import type { ExitTarget } from './caveFloor'
-import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, px } from './common'
+import { MAX_FRONTS, addFront, spreadFronts } from './war'
+import type { WarSpec } from './war'
+import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, alwaysShown, px } from './common'
 
 /**
  * A compact outdoor zone (outdoor-levels.md, Our build): raised land rimmed
@@ -28,6 +36,10 @@ import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, px
  * - Optionally: the arrival's cave mouth leads back (`back`), the exit's cave
  *   mouth is also an arrival from below (`exitStartId`), Run flags are set on
  *   entry, the first main quest starts here, and wreckage lies on the beach.
+ *
+ * - Bigger sizes (`ZONE_SIZES`) add land, bends and packs, a wider main
+ *   trail, a forward marker that shows from anywhere, and sites off side
+ *   trails (`outdoor/sites.ts`). `small` is the original zone, draw for draw.
  *
  * All randomness comes from `rand`. Bounded: at most `MAX_ATTEMPTS` masks are
  * drawn; a zone whose exit can't be reached from its arrival is thrown away.
@@ -75,10 +87,35 @@ export interface OutdoorZoneSpec {
   packs: number
   /** `EnemyPlacement` type: `few`, `some`, … */
   packType?: string
+  /** total war: packs become fronts */
+  war?: WarSpec
   /** scatter density, 0–100 */
   density?: number
-  width?: number
-  height?: number
+  /** default `small` */
+  size?: ZoneSize
+  /** tier of the sites' chests; default apprentice */
+  tier?: Tier
+}
+
+interface ZoneSizeDef {
+  width: number
+  height: number
+  /** bends of the main trail, and how far to the side they swing (tiles, min and max) */
+  bends: number
+  swing: readonly [number, number]
+  /** factor on the spec's packs along the trail */
+  packs: number
+  /** sites wanted, and the fewest that will do */
+  sites: readonly [number, number]
+  /** land always kept round the centre */
+  core: number
+}
+
+/** The sizes (outdoor-levels.md, Zone sizes): about 1×, 2× and 3× the ground. */
+export const ZONE_SIZES: Readonly<Record<ZoneSize, ZoneSizeDef>> = {
+  small: { width: 60, height: 84, bends: 2, swing: [6, 13], packs: 1, sites: [0, 0], core: 10 },
+  medium: { width: 88, height: 116, bends: 3, swing: [9, 20], packs: 1.5, sites: [3, 2], core: 18 },
+  large: { width: 116, height: 148, bends: 4, swing: [12, 30], packs: 2.25, sites: [6, 4], core: 26 }
 }
 
 export interface OutdoorZone {
@@ -87,15 +124,18 @@ export interface OutdoorZone {
   attempts: number
   width: number
   height: number
+  /** the sites off the main trail, in the order they were placed; none in a small zone */
+  sites: Site[]
+  /** the finished grid, for the tests */
+  grid: WorldGrid
+  arrival: Tile
+  exit: Tile
 }
 
 const MAX_ATTEMPTS = 8
 const MARGIN = 5
 /** a neck is 2*NECK+1 tiles wide */
 const NECK = 3
-/** the outcrop round a cave mouth, in tiles */
-const OUTCROP_W = 10
-const OUTCROP_H = 6
 /** tiles of land round an outcrop, every way (more to the south) */
 const CROP_LAND = 5
 /** rows between the arrival outcrop and the south margin */
@@ -111,33 +151,20 @@ const EDGE = 1
 /** tiles painted past the grid on every side, so the screen never shows the void */
 const PAD = 8
 
-/**
- * A rock outcrop: a box of rows `y0..y1`, each row cut in from the left and
- * right by its inset, so the top rounds off (hw2cg_62: a plain box looked
- * odd). Insets shrink by at most one a row, and the two bottom rows (the
- * south face, with the cave mouth) run the full width, so every edge cell
- * takes a cliff piece.
- */
-interface Outcrop {
-  x0: number
-  y0: number
-  x1: number
-  y1: number
-  left: number[]
-  right: number[]
-}
-
 export function buildOutdoorZone(rand: Rand, spec: OutdoorZoneSpec): OutdoorZone | null {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const level = tryZone(rand, spec)
-    if (level !== null) return { level, attempts: attempt, width: spec.width ?? 60, height: spec.height ?? 84 }
+    const built = tryZone(rand, spec)
+    const { width, height } = ZONE_SIZES[spec.size ?? 'small']
+    if (built !== null) return { ...built, attempts: attempt, width, height }
   }
   return null
 }
 
-function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
-  const W = spec.width ?? 60
-  const H = spec.height ?? 84
+function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts' | 'width' | 'height'> | null {
+  const size = ZONE_SIZES[spec.size ?? 'small']
+  const big = size.sites[0] > 0
+  const W = size.width
+  const H = size.height
   const cx = Math.floor(W / 2)
   const cy = Math.floor(H / 2)
   const biome = spec.biome
@@ -145,8 +172,7 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   // --- what the zone's ends need ----------------------------------------------------------
   const exitCrop: Outcrop | null = spec.exit === 'cave' ? outcropAt(rand, cx, MARGIN + 3) : null
   const arrivalCrop: Outcrop | null = spec.arrival === 'cave' ? outcropAt(rand, cx, H - MARGIN - CROP_SOUTH - OUTCROP_H) : null
-  const inCrop = (o: Outcrop | null, x: number, y: number) =>
-    o !== null && y >= o.y0 && y <= o.y1 && x >= o.x0 + o.left[y - o.y0] && x <= o.x1 - o.right[y - o.y0]
+  const inCrop = (o: Outcrop | null, x: number, y: number) => o !== null && inOutcrop(o, x, y)
   // land round an outcrop: an ellipse, set south of it to leave room before the face
   // (hw2cg_62: a box of land hugging the rock left thin ledges in the sea)
   const nearCrop = (o: Outcrop | null, x: number, y: number) =>
@@ -166,7 +192,7 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
     // a strip joining each outcrop to the middle
     (neckCol(x) && ((exitCrop !== null && y >= exitCrop.y1 && y <= cy) || (arrivalCrop !== null && y <= arrivalCrop.y0 && y >= cy)))
 
-  const mask = buildIsland(rand, W, H, MARGIN, 45, { forced })
+  const mask = buildIsland(rand, W, H, MARGIN, 45, { forced, core: size.core })
   if (mask === null) return null
   const isLand = (x: number, y: number) => maskAt(mask, x, y)
   const beachTop = H - MARGIN - BEACH_ROWS
@@ -220,16 +246,14 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
     if (!grid.walkable(t.x, t.y)) return null
     grid.markDisc(t, 2, WorldGrid.RESERVED)
   }
-  // the trail winds through two bends, one to each side
+  // the trail winds through its bends, one to each side in turn
   const side = rand.nextFloat() < 0.5 ? -1 : 1
   const stops: Tile[] = [arrival]
-  for (const [k, s] of [
-    [1, side],
-    [2, -side]
-  ] as const) {
+  for (let k = 1; k <= size.bends; k++) {
+    const s = k % 2 === 1 ? side : -side
     const bend = nearestWalkable(grid, {
-      x: cx + s * rand.iRand(6, 13),
-      y: Math.round(arrival.y + ((exit.y - arrival.y) * k) / 3)
+      x: cx + s * rand.iRand(size.swing[0], size.swing[1]),
+      y: Math.round(arrival.y + ((exit.y - arrival.y) * k) / (size.bends + 1))
     })
     if (bend === null) return null
     stops.push(bend)
@@ -237,8 +261,11 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   stops.push(exit)
   for (let i = 0; i + 1 < stops.length; i++) if (!carveTrails(rand, grid, stops[i], [stops[i + 1]], true)) return null
 
+  // the way forward is the widest trail, so a side trail never passes for it
+  if (big) widenTrail(grid)
+
   // enemy packs: beside the trail, spread along it
-  const packs = placePacks(rand, grid, arrival, spec.packs)
+  const packs = placePacks(rand, grid, arrival, Math.round(spec.packs * size.packs))
   if (packs === null) return null
   for (const p of packs) grid.markDisc(p, 2, WorldGrid.RESERVED)
 
@@ -246,9 +273,16 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
   if (spec.wreck === true && !placeWreck(rand, grid, arrival, props)) return null
   const oasis = spec.oasis === true ? placeOasis(rand, grid, props) : null
   if (spec.oasis === true && oasis === null) return null
+  const sites = big ? placeSites(rand, grid, biome, spec.tier ?? 'apprentice', [arrival, exit], size.sites[0], size.sites[1]) : null
+  if (big && sites === null) return null
+  if (sites !== null) {
+    pieces.push(...sites.cliffs)
+    props.push(...sites.props)
+  }
   scatterProps(rand, grid, biome, spec.density ?? 60, (path, x, y) => props.push({ path, x, y }))
   for (const o of crops) props.push(...cropTop(rand, biome, (x, y) => inCrop(o, x, y), o))
-  if (grid.reach(arrival)[exit.y * W + exit.x] !== 1) return null
+  const reached = grid.reach(arrival)
+  for (const t of [exit, ...(sites?.sites ?? []).map((s) => s.goal)]) if (reached[t.y * W + t.x] !== 1) return null
 
   // --- build the level -------------------------------------------------------------------------
   const lvl = new Hw2Level(biome.env)
@@ -311,7 +345,7 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
 
   const { entered } = addGuidance(
     lvl,
-    { title: spec.title, text: spec.text, reveal: { x: px(cx), y: px(cy), radius: px(Math.max(W, H)) }, forward: way },
+    { title: spec.title, text: spec.text, reveal: { x: px(cx), y: px(cy), radius: px(Math.max(W, H)) }, forward: way, forwardFromAnywhere: big },
     { x: at.x - 160, y: at.y }
   )
 
@@ -328,15 +362,28 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Hw2Level | null {
 
   // enemies: `_autostart` comes from level_setup.pfb, which we don't place, so start them here (as the start road does)
   for (const p of packs) lvl.addScript('EnemyPlacement', px(p.x) + 8, px(p.y) + 8, [P.int('Spread', 24), P.str('Type', spec.packType ?? 'few')], { label: 'pack' })
+  // a spot that two packs share is crowded enough
+  const single = packs.filter((p) => packs.filter((q) => q.x === p.x && q.y === p.y).length === 1)
+  if (spec.war !== undefined) for (const p of spreadFronts(single, MAX_FRONTS)) addFront(lvl, { x: px(p.x) + 8, y: px(p.y) + 8 }, spec.war)
+  for (const s of sites?.sites ?? []) {
+    lvl.addScript('EnemyPlacement', px(s.pack.x) + 8, px(s.pack.y) + 8, [P.int('Spread', 24), P.str('Type', s.kind === 'camp' ? 'several' : 'few')], { label: `pack: ${s.kind}` })
+  }
   const place = lvl.addScript('PlaceEnemies', px(cx), px(cy), [P.int('Radius', 9999), P.str('Race', spec.race)])
   const onStart = lvl.addScript('ScriptLink', px(cx) + 32, px(cy), [], { executeOnStart: true, triggerTimes: 1, label: 'place enemies' })
   lvl.link(onStart, place, 500)
 
   // a dark biome lights its way
   if (biome.env.includes('night')) {
-    for (const t of [arrival, exit, ...packs]) addLight(lvl, px(t.x) + 8, px(t.y) + 8, [0.55, 0.5, 0.4, 0], 220)
+    for (const t of [arrival, exit, ...packs, ...(sites?.sites ?? []).map((s) => s.goal)]) addLight(lvl, px(t.x) + 8, px(t.y) + 8, [0.55, 0.5, 0.4, 0], 220)
   }
-  return lvl
+  return { level: lvl, sites: sites?.sites ?? [], grid, arrival, exit }
+}
+
+/** The main trail, one tile wider to the left and below. */
+function widenTrail(grid: WorldGrid): void {
+  const on: Tile[] = []
+  for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) if (grid.has(x, y, WorldGrid.PATH)) on.push({ x, y })
+  for (const t of on) for (const [x, y] of [[t.x - 1, t.y], [t.x, t.y + 1]]) if (grid.walkable(x, y)) grid.set(x, y, WorldGrid.PATH | WorldGrid.TRAIL)
 }
 
 /**
@@ -482,22 +529,6 @@ function nearestWalkable(grid: WorldGrid, t: Tile): Tile | null {
     }
   }
   return null
-}
-
-/** An outcrop centred on column `cx`, its top row at `y0`, its top corners rounded off at random. */
-function outcropAt(rand: Rand, cx: number, y0: number): Outcrop {
-  const x0 = cx - OUTCROP_W / 2
-  const side = (): number[] => {
-    const out = [rand.iRand(1, 4)]
-    for (let r = 1; r < OUTCROP_H; r++) {
-      // rows left before the full-width face
-      const left = OUTCROP_H - 2 - r
-      const prev = out[r - 1]
-      out.push(prev > left ? Math.max(0, prev - 1) : Math.max(0, prev - (rand.nextFloat() < 0.5 ? 1 : 0)))
-    }
-    return out
-  }
-  return { x0, y0, x1: x0 + OUTCROP_W - 1, y1: y0 + OUTCROP_H - 1, left: side(), right: side() }
 }
 
 /**

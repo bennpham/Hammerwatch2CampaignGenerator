@@ -12,6 +12,18 @@ export interface RaceInfo {
   leaderName: string
 }
 
+/** Each race's `actor_teams.sval` team: races of one team never fight each other (a test checks the units). */
+export const RACE_TEAM: Readonly<Record<string, string>> = {
+  archon: 'archons', beetle: 'beetles', beetle_black: 'beetles', beetle_frost: 'beetles', boar: 'boars', corsair: 'pirates', empire: 'empire', empire_guard: 'empire', horde: 'horde', kingdom: 'player', maggot: 'maggots',
+  pirate: 'pirates', rotten: 'rotten', shambler: 'shamblers', spider: 'spiders', thief: 'thieves', troll: 'trolls', wasp: 'wasps', wasp_expert: 'wasps', wolf_black: 'wolves', wolf_demon: 'wolves', wolf_grey: 'wolves'
+}
+
+/** Whether two races fight each other: different teams, and not the dead among themselves (`rotten` leaves the `horde` alone). */
+export function atWar(a: string, b: string): boolean {
+  const dead = (r: string): boolean => RACE_TEAM[r] === 'horde' || RACE_TEAM[r] === 'rotten'
+  return RACE_TEAM[a] !== RACE_TEAM[b] && !(dead(a) && dead(b))
+}
+
 export const RACE_INFO: Readonly<Record<string, RaceInfo>> = {
   archon: { plural: 'archons', leader: 'actors/undead/archons/archon_advocate.unit', leaderName: 'the archon advocate' },
   beetle: { plural: 'green beetles', leader: 'actors/beasts/beetles/beetle_green_massive.unit', leaderName: 'the great green beetle' },

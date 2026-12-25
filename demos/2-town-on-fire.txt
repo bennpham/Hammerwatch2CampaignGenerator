@@ -1,0 +1,23 @@
+# Total war: the town burns, raiders climb out of the hole, three bosses per arena, soldiers on your side.
+# A stronger start, because the first arena already holds three bosses.
+seed = 221
+name = Town on Fire
+acts = 4
+floorsPerAct = 2
+checkpointEvery = 2
+start = escape
+town = scalem
+totalWar = true
+burningTown = true
+sideQuests = some
+questShops = true
+trainer = true
+lootAmount = high
+xpMultiplier = 5
+startLevel = 10
+startTier = adept
+startGold = 5000
+startGear = rare
+firstActTier = apprentice
+races = pirate, thief, horde, corsair, empire_guard, wolf_demon, troll, empire, archon, rotten
+victorySlides = true

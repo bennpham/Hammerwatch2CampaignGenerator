@@ -4,6 +4,7 @@ import { mkdir, rename, rm, writeFile } from 'fs/promises'
 import { homedir } from 'os'
 import { dirname, join } from 'path'
 import type { GeneratedFile, InstallPatch } from '../generator/files'
+import { importTown } from '../generator/hw2/townImport'
 import type { ActionResult } from '../shared/ipc'
 
 /**
@@ -93,6 +94,9 @@ export function hasHscMagic(file: string): boolean {
   }
 }
 
+/** The official campaign's unpacked scenario folders, in the order they are tried */
+const OFFICIAL_SCENARIOS = ['hammerwatch2', 'hammerwatch2-arpg']
+
 /** The newest `unpacked_assets_<n>` folder of an install, or null when the resources were never unpacked. */
 export function newestUnpackedAssets(hw2Path: string, list: (dir: string) => string[] = safeList): string | null {
   const dirs = list(hw2Path)
@@ -115,6 +119,7 @@ function safeList(dir: string): string[] {
  * the result as a scenario file at the same path. Nothing from the game is ever
  * stored in the repo. Refuses when a file is missing or the text doesn't match
  * exactly once (a game update changed it): better no install than a silent ×1.
+ * A stock town is built the same way, from the user's own official campaign.
  */
 export function applyInstallPatches(
   hw2Path: string,
@@ -123,15 +128,26 @@ export function applyInstallPatches(
   list: (dir: string) => string[] = safeList
 ): { ok: true; files: GeneratedFile[] } | { ok: false; message: string } {
   if (patches.length === 0) return { ok: true, files: [] }
+  const files: GeneratedFile[] = []
+  for (const t of patches) {
+    if (t.kind !== 'town') continue
+    const text = OFFICIAL_SCENARIOS.map((s) => (hw2Path === '' ? null : read(join(hw2Path, 'scenarios', s, 'levels', t.source)))).find((x) => x !== null) ?? null
+    const hint = 'Set the Hammerwatch 2 folder, or choose the "square" town.'
+    if (text === null) return { ok: false, message: `The town is built from your own official campaign, but levels/${t.source} was not found in "${hw2Path}". ${hint}` }
+    const built = importTown(t, text)
+    if (!built.ok) return { ok: false, message: `Cannot build the town from levels/${t.source}: ${built.message}. ${hint}` }
+    files.push({ path: t.file, content: built.content })
+  }
+  const edits = patches.filter((p) => p.kind !== 'town')
+  if (edits.length === 0) return { ok: true, files }
   const assets = hw2Path === '' ? null : newestUnpackedAssets(hw2Path, list)
   if (assets === null) {
     return {
       ok: false,
-      message: `The XP multiplier patches ${patches.map((p) => p.file).join(', ')} from your Hammerwatch 2 install, but no unpacked_assets_<n> folder was found in "${hw2Path}". Set the Hammerwatch 2 folder and unpack the game resources, or set the XP multiplier to 1.`
+      message: `The XP multiplier patches ${edits.map((p) => p.file).join(', ')} from your Hammerwatch 2 install, but no unpacked_assets_<n> folder was found in "${hw2Path}". Set the Hammerwatch 2 folder and unpack the game resources, or set the XP multiplier to 1.`
     }
   }
-  const files: GeneratedFile[] = []
-  for (const p of patches) {
+  for (const p of edits) {
     const text = read(join(assets, p.file))
     if (text === null) return { ok: false, message: `Cannot patch ${p.file}: it is missing from ${assets}.` }
     const count = text.split(p.find).length - 1

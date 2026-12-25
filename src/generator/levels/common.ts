@@ -1,5 +1,5 @@
 import { P, TILE } from '../hw2/model'
-import type { Hw2Level, Hw2Script, Hw2Unit, StateValue } from '../hw2/model'
+import type { Hw2Level, Hw2Script, Hw2Unit, Param, StateValue } from '../hw2/model'
 import { TileLayers } from '../hw2/tiles'
 import { placeWalls } from '../hw2/walls'
 import { HW2_UNIT_SET, tilesetSize } from '../catalog/assets'
@@ -10,6 +10,8 @@ import { HW2_UNIT_SET, tilesetSize } from '../catalog/assets'
  */
 
 export const EVENT_QUEST_STARTED = 3
+/** fires for every dead enemy; `ID` = its unit path (stock: Archibald's arena counts his soldiers with it) */
+export const EVENT_ACTOR_DESTROYED = 11
 export const EVENT_LEVEL_ENTERED = 9
 export const EVENT_CREATED_CHARACTER = 10
 /** `SetFlag.State`: Run = kept for the whole save */
@@ -41,6 +43,15 @@ export const WAYPOINT_NPC = 'waypoint-player-icon'
 
 export const LIGHT = 'effects/lights/light_L.png'
 
+/**
+ * A `WaypointAdd` that shows from anywhere and stays up close. By default a
+ * waypoint is hidden beyond 550 px and again within 200 px of the player
+ * (`ScriptWaypoint.ShouldShow`), so a marker on an NPC went out just as you
+ * got near enough to wonder about them (hw2cg_96). `FadeNearStart -1` turns
+ * the near fade off.
+ */
+export const alwaysShown = (): Param[] => [P.float('FadeStart', 100_000), P.float('FadeEnd', 100_001), P.float('FadeNearStart', -1), P.float('FadeNearEnd', -1)]
+
 export const px = (tiles: number): number => tiles * TILE
 
 export interface Point {
@@ -62,6 +73,8 @@ export interface Guidance {
   reveal: Point & { radius: number }
   /** where the waypoint goes, or null for none */
   forward: Point | null
+  /** show that waypoint from any distance: by default it hides beyond 550 px */
+  forwardFromAnywhere?: boolean
 }
 
 export interface GuidanceScripts {
@@ -77,7 +90,7 @@ export function addGuidance(lvl: Hw2Level, g: Guidance, at: Point): GuidanceScri
   lvl.link(entered, reveal)
   let waypoint: Hw2Script | null = null
   if (g.forward !== null) {
-    waypoint = lvl.addScript('WaypointAdd', g.forward.x, g.forward.y, [P.str('Sprite', WAYPOINT_FORWARD), P.bool('ShowDistance', true)], {
+    waypoint = lvl.addScript('WaypointAdd', g.forward.x, g.forward.y, [P.str('Sprite', WAYPOINT_FORWARD), P.bool('ShowDistance', true), ...(g.forwardFromAnywhere === true ? alwaysShown() : [])], {
       label: 'way forward'
     })
     lvl.link(entered, waypoint)
@@ -111,7 +124,14 @@ export function paintWalledArea(
   lvl: Hw2Level,
   w: number,
   h: number,
-  opts: { floor: string; walls: string; inner?: { tileset: string; tiles: Array<[number, number]> }; solid?: (x: number, y: number) => boolean }
+  opts: {
+    floor: string
+    walls: string
+    inner?: { tileset: string; tiles: Array<[number, number]> }
+    solid?: (x: number, y: number) => boolean
+    /** tiles that get no floor: a house brings its own */
+    bare?: (x: number, y: number) => boolean
+  }
 ): void {
   const tiles = new TileLayers(tilesetSize)
   // the floor stays out from under the inner tiles: a higher layer draws over
@@ -119,11 +139,17 @@ export function paintWalledArea(
   const inner = new Set((opts.inner?.tiles ?? []).map(([x, y]) => `${x},${y}`))
   const all: Array<[number, number]> = []
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (opts.solid?.(x, y) !== true) all.push([x, y])
-  tiles.paint16(opts.floor, all, [2, 3, 2, 2], (x, y) => inner.has(`${x},${y}`))
+  tiles.paint16(opts.floor, all, [2, 3, 2, 2], (x, y) => inner.has(`${x},${y}`) || opts.bare?.(x, y) === true)
   if (opts.inner !== undefined) tiles.paint16(opts.inner.tileset, opts.inner.tiles)
   lvl.tileCells = tiles.cells()
   const grid = { width: w, height: h, solid: (x: number, y: number) => opts.solid?.(x, y) === true, reserved: () => false }
   for (const piece of placeWalls(grid, opts.walls, (p) => HW2_UNIT_SET.has(p))) lvl.addUnit(piece.path, piece.x, piece.y)
+}
+
+/** A wall ring just outside a pixel rectangle whose sides are multiples of 16, over ground painted elsewhere. */
+export function addWallRing(lvl: Hw2Level, area: { x0: number; y0: number; x1: number; y1: number }, walls: string): void {
+  const grid = { width: (area.x1 - area.x0) / TILE, height: (area.y1 - area.y0) / TILE, solid: () => false, reserved: () => false }
+  for (const piece of placeWalls(grid, walls, (p) => HW2_UNIT_SET.has(p))) lvl.addUnit(piece.path, area.x0 + piece.x, area.y0 + piece.y)
 }
 
 /** Tiles of a filled rectangle, inclusive. */

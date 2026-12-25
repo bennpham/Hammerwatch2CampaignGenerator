@@ -1,6 +1,10 @@
 import { Rand } from './core/rand'
 import { hw2AssetExists } from './catalog/assets'
-import { BOSSES } from './catalog/bosses'
+import { STOCK_TOWN_IDS } from './catalog/stockTowns'
+import type { StockTownId } from './catalog/stockTowns'
+import { BOSSES, COMPANIONS } from './catalog/bosses'
+import { atWar } from './catalog/enemies'
+import { allowed } from './config/choices'
 import type { BossDef } from './catalog/bosses'
 import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomCave'
 import type { RoomSize, SecondExit } from './catalog/randomCave'
@@ -10,7 +14,7 @@ import { START_KINDS } from './config/parameters'
 import type { CampaignParameters, StartKind } from './config/parameters'
 import { npcTextures } from './hw2/textFiles'
 import { FROM_ACT_FLOOR } from './levels/bossArena'
-import { FROM_ACT } from './levels/town'
+import { FROM_ACT, FROM_START } from './levels/town'
 import { ZONE_FROM_ABOVE, ZONE_FROM_BELOW } from './levels/outdoorZone'
 import { BIOME_IDS } from './outdoor/biomes'
 import type { BiomeId } from './outdoor/biomes'
@@ -54,6 +58,10 @@ import type { Townsperson } from './sideQuests'
  *
  * The start, zone and townsfolk draws come after every older draw, so adding
  * them left the rest of each seed's plan as it was.
+ *
+ * - **Hub model B** (`hub: 'acts'`): every act after the first starts in a
+ *   small town of its own, between the arena before it and the act. The way
+ *   on, the ways home and the waystones follow `actTownPath`/`actEntrance`.
  *
  * Main quests: "Find <town>" (handed in at the quest giver), then per act
  * "Act N: <name>" (taken from the giver for act 1; finished on arrival) and
@@ -104,6 +112,10 @@ export interface ActPlan {
   tier: Tier
   race: string
   boss: BossDef
+  /** more bosses in the same arena (`bossesPerArena`, total war) */
+  companions: BossDef[]
+  /** total war: the race that drops into this act's packs, or null */
+  invaders: string | null
   floors: FloorPlan[]
   arena: string
   /** Run flag set on the act's first floor */
@@ -114,6 +126,8 @@ export interface ActPlan {
   quests: { reach: string; boss: string; tier: string }
   /** the outdoor zone before the first floor, or null */
   zone: { path: string; biome: BiomeId } | null
+  /** hub model B: the act's own town, before its zone or first floor; null for act 1 (the main town) and in model A */
+  town: { path: string; name: string; reachedFlag: string; waystone: string } | null
 }
 
 /** How the campaign opens. The level a new game starts in is `paths.start`. */
@@ -137,6 +151,8 @@ export interface CampaignPlan {
   /** the shopkeeper's body: the first available one that isn't the giver's (no RNG draw) */
   keeperBody: string
   roadRace: string
+  /** total war: the race that drops into the start's packs, or null */
+  roadInvaders: string | null
   acts: ActPlan[]
   paths: { start: string; town: string }
   quests: { town: string; kit: string }
@@ -149,6 +165,8 @@ export interface CampaignPlan {
   zoneSeed: number
   /** the townsfolk, their side quests and their chatter */
   folk: Townsperson[]
+  /** the town's look: an official town, or our square when it was asked for */
+  town: 'square' | StockTownId
 }
 
 function pick<T>(rand: Rand, xs: readonly T[]): T {
@@ -170,10 +188,29 @@ export function firstActTierOf(params: Pick<CampaignParameters, 'firstActTier' |
 }
 
 /** Bosses for N acts: spread over the usable ladder, weakest first, the strongest last. */
-export function bossLadder(acts: number): BossDef[] {
-  const usable = BOSSES.filter((b) => b.status !== 'broken')
+export function bossLadder(acts: number, only: readonly string[] = []): BossDef[] {
+  const fit = allowed(BOSSES.filter((b) => b.status !== 'broken').map((b) => b.id), only)
+  const usable = BOSSES.filter((b) => fit.includes(b.id))
   if (acts === 1) return [usable[usable.length - 1]]
   return Array.from({ length: acts }, (_, i) => usable[Math.round((i * (usable.length - 1)) / (acts - 1))])
+}
+
+/** total war: at least this many bosses per arena */
+export const WAR_BOSSES = 3
+
+/** The bosses who join `main`: drawn from those nearest to it on the ladder, each once. The allowed ones (`bosses`) go first. */
+function drawCompanions(rand: Rand, main: BossDef, count: number, only: readonly string[]): BossDef[] {
+  const rung = BOSSES.indexOf(main)
+  const near = COMPANIONS.filter((b) => b !== main)
+    .sort((a, b) => Math.abs(BOSSES.indexOf(a) - rung) - Math.abs(BOSSES.indexOf(b) - rung) || BOSSES.indexOf(a) - BOSSES.indexOf(b))
+  if (only.length > 0) {
+    const chosen = near.filter((b) => only.includes(b.id))
+    // too few allowed ones: all of them, and the nearest others
+    if (chosen.length <= count) return [...chosen, ...near.filter((b) => !chosen.includes(b))].slice(0, count)
+    near.splice(0, near.length, ...chosen)
+  }
+  near.splice(count + 1)
+  return Array.from({ length: count }, () => near.splice(rand.nextInt(near.length), 1)[0])
 }
 
 export function planCampaign(params: CampaignParameters, seed: number): CampaignPlan {
@@ -186,22 +223,24 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const bodies = NPC_BODIES.filter((b) => npcTextures(b).every(hw2AssetExists))
   const giverBody = pick(rand, bodies)
   const firstTier = firstActTierOf(params)
-  const roadRace = pick(rand, racesForTier(firstTier))
-  const ladder = bossLadder(params.acts)
+  const racesAt = (tier: Tier): readonly string[] => allowed(racesForTier(tier), params.races)
+  const roadRace = pick(rand, racesAt(firstTier))
+  const ladder = bossLadder(params.acts, params.bosses)
+  const looks = FLOOR_THEMES.filter((t) => allowed(FLOOR_THEMES.map((x) => x.id), params.themes).includes(t.id))
 
   const acts: ActPlan[] = []
   let lastTheme: string | null = null
   const usedNames = new Set<string>()
   let depth = 0
   for (let a = 1; a <= params.acts; a++) {
-    const themes = params.theme === 'random' ? FLOOR_THEMES.filter((t) => t.id !== lastTheme || FLOOR_THEMES.length === 1) : [floorTheme(params.theme)!]
+    const themes = looks.filter((t) => t.id !== lastTheme || looks.length === 1)
     const theme = pick(rand, themes)
     lastTheme = theme.id
     const freeNames = theme.actNames.filter((n) => !usedNames.has(n))
     const name = pick(rand, freeNames.length > 0 ? freeNames : theme.actNames)
     usedNames.add(name)
     const tier = tierForAct(a, params.acts, firstTier)
-    const race = pick(rand, racesForTier(tier))
+    const race = pick(rand, racesAt(tier))
 
     const sizes = themeSizes(theme)
     const floors: FloorPlan[] = []
@@ -235,12 +274,15 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       tier,
       race,
       boss: ladder[a - 1],
+      companions: [],
+      invaders: null,
       floors,
       arena: `${dir}/act${a}_boss.lvl`,
       reachedFlag: `${id}_act${a}_reached`,
       clearedFlag: a === params.acts ? `${id}_victory` : `${id}_act${a}_cleared`,
       quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss`, tier: `${id}_tier_act${a}` },
-      zone: null
+      zone: null,
+      town: null
     })
   }
 
@@ -255,9 +297,10 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     start = { kind, biome: pick(rand, ESCAPE_BIOMES), escape: { room, size, exit, surface: `${dir}/start_surface.lvl` } }
   }
   if (params.actZones) {
+    const grounds = allowed(BIOME_IDS, params.biomes)
     let prev: BiomeId | null = start.biome
     for (const act of acts) {
-      const biome = pick(rand, BIOME_IDS.filter((b) => b !== prev))
+      const biome = pick(rand, grounds.filter((b) => b !== prev || grounds.length === 1))
       act.zone = { path: `${dir}/act${act.number}_outside.lvl`, biome }
       prev = biome
     }
@@ -266,6 +309,23 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const folkSeed = rand.nextInt(2 ** 31 - 1)
   const keeperBody = bodies.find((b) => b !== giverBody) ?? giverBody
   const folk = planTownsfolk(folkSeed, { id, townName, giverName, acts, takenBodies: [giverBody, keeperBody] }, params.sideQuests, (r) => HW2_ENEMY_RACES[r].units)
+  const town = params.town === 'random' ? pick(rand, STOCK_TOWN_IDS) : params.town
+  if (params.hub === 'acts') {
+    const names = TOWN_NAMES.filter((n) => n !== townName)
+    for (const act of acts.slice(1)) {
+      const name = names.splice(rand.nextInt(names.length), 1)[0]
+      act.town = { path: `${dir}/act${act.number}_town.lvl`, name, reachedFlag: `${id}_act${act.number}_town_reached`, waystone: `${id}_waystone_act${act.number}` }
+    }
+  }
+
+  const bosses = params.totalWar ? Math.max(WAR_BOSSES, params.bossesPerArena) : params.bossesPerArena
+  if (bosses > 1) for (const act of acts) act.companions = drawCompanions(rand, act.boss, bosses - 1, params.bosses)
+  let roadInvaders: string | null = null
+  if (params.totalWar) {
+    const rival = (race: string, tier: Tier): string => pick(rand, allowed(racesForTier(tier).filter((r) => atWar(r, race)), params.races))
+    roadInvaders = rival(roadRace, firstTier)
+    for (const act of acts) act.invaders = rival(act.race, act.tier)
+  }
 
   return {
     id,
@@ -275,6 +335,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     giverBody,
     keeperBody,
     roadRace,
+    roadInvaders,
     acts,
     paths: { start: `${dir}/start.lvl`, town: `${dir}/town.lvl` },
     quests: { town: `${id}_mq_town`, kit: `${id}_start_kit` },
@@ -283,7 +344,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     freshFloors: params.freshFloors,
     start,
     zoneSeed,
-    folk
+    folk,
+    town
   }
 }
 
@@ -303,7 +365,7 @@ export function floorLinks(plan: CampaignPlan, act: ActPlan, i: number): { up: L
       ? { level: act.floors[i - 1].path, startId: START_FROM_BELOW, resetLevel: false }
       : act.zone !== null
         ? { level: act.zone.path, startId: ZONE_FROM_BELOW, resetLevel: false }
-        : { level: plan.paths.town, startId: FROM_ACT, resetLevel: false }
+        : { level: actTownPath(plan, act), startId: FROM_ACT, resetLevel: false }
   const down: Link =
     i === act.floors.length - 1
       ? { level: act.arena, startId: FROM_ACT_FLOOR, resetLevel: true }
@@ -317,8 +379,18 @@ export function onwardFrom(plan: CampaignPlan, act: ActPlan): Link | null {
   return next === undefined ? null : actEntrance(plan, next)
 }
 
-/** The way into an act: its outdoor zone, else its first floor. Going down, so fresh when floors are. */
+/** The town an act belongs to: its own (hub model B), else the main town. */
+export function actTownPath(plan: CampaignPlan, act: ActPlan): string {
+  return act.town?.path ?? plan.paths.town
+}
+
+/** The way into an act: its own town if it has one (never reset), else straight down. */
 export function actEntrance(plan: CampaignPlan, act: ActPlan): Link {
+  return act.town !== null ? { level: act.town.path, startId: FROM_START, resetLevel: false } : actDescent(plan, act)
+}
+
+/** The way down from an act's town: its outdoor zone, else its first floor. Going down, so fresh when floors are. */
+export function actDescent(plan: CampaignPlan, act: ActPlan): Link {
   return act.zone !== null
     ? { level: act.zone.path, startId: ZONE_FROM_ABOVE, resetLevel: plan.freshFloors }
     : { level: act.floors[0].path, startId: START_FROM_ABOVE, resetLevel: plan.freshFloors }

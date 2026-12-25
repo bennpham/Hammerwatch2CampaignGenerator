@@ -1,17 +1,22 @@
 // Generate a campaign without the app:
-//   npm run gen -- [--seed N] [--acts N] [--floors N] [--checkpoint-every N] [--checkpoint-before-boss]
-//                  [--no-fresh-floors] [--theme random|cave_light|cave_dark|prison] [--players N]
-//                  [--no-persist] [--debug] [--xp N] [--start-level N] [--start-tier T] [--start-gold N] [--start-gear none|Q] [--endgame] [--first-act-tier start|T]
-//                  [--start road|beach|escape|desert|random] [--no-act-zones] [--side-quests none|few|some]
-//                  [--out DIR] [--install [--hw2 DIR] [--keep-source]]
+//   npm run gen -- [options] [--params FILE] [--save-params FILE] [--seed N] [--out DIR] [--install [--hw2 DIR] [--keep-source]]
+// Options are in src/cli/flags.ts: one per campaign option, with the values parameters.txt takes.
+//   numbers and names  --acts N --floors N --checkpoint-every N --players N --xp N --bosses-per-arena N --name TEXT
+//                      --start-level N --start-gold N --start-tier T --start-gear none|Q --first-act-tier start|T
+//                      --start road|beach|escape|desert|random --side-quests none|few|some --zone-size small|medium|large
+//                      --town random|haarts|scalem|aventurine|camp|square --hub single|acts --loot low|normal|high --day-night cosmetic|off
+//   lists (or all)     --theme cave_light,cave_dark,prison --biomes coast,… --races pirate,… --bosses dace,…
+//   switches           --debug --checkpoint-before-boss --trainer --quest-shops --total-war --burning-town --victory-slides
+//   on by default      --no-persist --no-fresh-floors --no-tier-ups --no-act-zones
+// --params FILE loads a parameters.txt first; --save-params FILE writes one, with the seed used.
 // Writes the unpacked scenario folder to DIR (default ./out-scenarios/<id>);
 // --install instead packs it into <HW2>/scenarios/<id>.hsc with PACKAGER (Steam must be running).
 // --xp N needs the game: its Player.as patch is made from the install's unpacked_assets at install or write time.
-// --endgame is the "Endgame start" preset (level 50, master, 100,000 gold); --start-* flags after it still apply.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+// --endgame is the "Endgame start" preset (level 50, master, 100,000 gold); --start-* flags beside it still apply.
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { DEFAULT_PARAMETERS, ENDGAME_START, generateCampaign } from '../../src/generator'
-import type { CampaignParameters } from '../../src/generator'
+import { applyFlags } from '../../src/cli/flags'
+import { DEFAULT_PARAMETERS, generateCampaign, parseParameters, renderParameters } from '../../src/generator'
 import { applyInstallPatches, findHw2Install, installScenario } from '../../src/main/packer'
 
 const args = process.argv.slice(2)
@@ -21,35 +26,24 @@ const opt = (name: string): string | undefined => {
 }
 const num = (name: string): number | undefined => (opt(name) === undefined ? undefined : Number(opt(name)))
 
-const params: CampaignParameters = { ...DEFAULT_PARAMETERS }
-params.acts = num('acts') ?? params.acts
-params.floorsPerAct = num('floors') ?? params.floorsPerAct
-params.checkpointEvery = num('checkpoint-every') ?? params.checkpointEvery
-params.maxPlayers = num('players') ?? params.maxPlayers
-if (opt('theme') !== undefined) params.theme = opt('theme')!
-if (opt('name') !== undefined) params.name = opt('name')!
-if (args.includes('--checkpoint-before-boss')) params.checkpointBeforeBoss = true
-if (args.includes('--no-fresh-floors')) params.freshFloors = false
-if (args.includes('--no-persist')) params.persistentCharacters = false
-if (args.includes('--debug')) params.debugTools = true
-if (args.includes('--no-tier-ups')) params.tierUps = false
-if (args.includes('--no-act-zones')) params.actZones = false
-if (opt('start') !== undefined) params.start = opt('start') as CampaignParameters['start']
-if (opt('side-quests') !== undefined) params.sideQuests = opt('side-quests') as CampaignParameters['sideQuests']
-if (args.includes('--endgame')) Object.assign(params, ENDGAME_START)
-params.xpMultiplier = num('xp') ?? params.xpMultiplier
-params.startLevel = num('start-level') ?? params.startLevel
-params.startGold = num('start-gold') ?? params.startGold
-if (opt('start-tier') !== undefined) params.startTier = opt('start-tier') as CampaignParameters['startTier']
-if (opt('start-gear') !== undefined) params.startGear = opt('start-gear') as CampaignParameters['startGear']
-if (opt('first-act-tier') !== undefined) params.firstActTier = opt('first-act-tier') as CampaignParameters['firstActTier']
-const seed = num('seed')
+/** this script's own flags; true for one that takes a value */
+const OWN = { seed: true, params: true, 'save-params': true, out: true, hw2: true, install: false, 'keep-source': false }
+const fail = (errors: readonly string[]): never => {
+  for (const e of errors) console.error(e)
+  process.exit(1)
+}
+const file = opt('params') === undefined ? null : parseParameters(readFileSync(opt('params')!, 'utf-8'))
+if (file !== null && !file.ok) fail(file.errors.map((e) => `${opt('params')}: ${e}`))
+const { params, errors } = applyFlags(args, file?.ok ? file.params : DEFAULT_PARAMETERS, OWN)
+if (errors.length > 0) fail(errors)
+const seed = num('seed') ?? (file?.ok ? file.seed : undefined)
 
 const result = generateCampaign(params, seed)
 if (!result.ok) {
   for (const e of result.errors) console.error(e)
   process.exit(1)
 }
+if (opt('save-params') !== undefined) writeFileSync(opt('save-params')!, renderParameters(params, result.seed))
 const s = result.summary
 console.log(`${result.scenarioId} (seed ${result.seed}): ${s.town}, quest giver ${s.questGiver}`)
 console.log(`  start: ${s.start.kind}${s.start.biome !== null ? ` (${s.start.biome})` : ''}`)
@@ -57,7 +51,7 @@ const kit = s.progression.startKit
 if (kit !== null) console.log(`  start kit, once per character: level ${kit.level}, ${kit.tier}, ${kit.gold} gold${kit.gear !== 'none' ? `, ${kit.gear} gear` : ''}`)
 for (const p of result.patches) console.log(`  install-time patch: ${p.file}, ${p.note}`)
 for (const a of s.acts) {
-  console.log(`  act ${a.number}: ${a.name} (${a.theme}, ${a.tier}, ${a.race}), boss ${a.boss}${a.zone !== null ? `, outdoors: ${a.zone}` : ''}`)
+  console.log(`  act ${a.number}: ${a.name} (${a.theme}, ${a.tier}, ${a.race}), boss ${[a.boss, ...a.companions].join(' + ')}${a.invaders !== null ? `, invaded by ${a.invaders}` : ''}${a.zone !== null ? `, outdoors: ${a.zone}` : ''}${a.town !== null ? `, town: ${a.town}` : ''}`)
   for (const q of a.sideQuests) console.log(`    side quest: ${q}`)
   for (const f of a.floors) {
     console.log(`    depth ${String(f.depth).padStart(2)}: ${f.room.split('/').pop()} (${f.size}), exit ${f.exit}${f.checkpoint ? '  [checkpoint]' : ''}`)

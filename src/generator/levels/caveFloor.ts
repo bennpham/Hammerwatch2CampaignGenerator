@@ -1,11 +1,13 @@
 import { Hw2Level, P } from '../hw2/model'
 import type { Hw2Script } from '../hw2/model'
-import { RANDOM_CAVE_EXIT_SETUP, secondExitSpots } from '../catalog/randomCave'
+import { RANDOM_CAVE_EXIT_SETUP, roomQuestSpots, secondExitSpots } from '../catalog/randomCave'
 import type { RoomSize, SecondExit } from '../catalog/randomCave'
 import type { FloorTheme, Tier } from '../catalog/themes'
 import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance } from './common'
 import type { Guidance } from './common'
 import { addFloorSideQuest } from './sideQuests'
+import { MAX_FLOOR_FRONTS, addFront, spreadFronts } from './war'
+import type { WarSpec } from './war'
 import type { FloorSideQuest } from './sideQuests'
 
 /**
@@ -59,6 +61,8 @@ export interface CaveFloorSpec {
   finishQuests?: readonly string[]
   /** hunts and finds with their target on this floor */
   sideQuests?: readonly FloorSideQuest[]
+  /** total war: fronts on the room's free quest spots */
+  war?: WarSpec
   announce: { title: string; text: string }
 }
 
@@ -179,6 +183,14 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
   }
 
   for (const q of spec.sideQuests ?? []) addFloorSideQuest(lvl, q, entered)
+  if (spec.war !== undefined) {
+    const taken = (spec.sideQuests ?? []).map((q) => q.at)
+    const free = roomQuestSpots(spec.room).filter((s) => !taken.some((t) => t.x === s.x && t.y === s.y))
+    for (const at of spreadFronts(free, MAX_FLOOR_FRONTS)) {
+      lvl.addScript('EnemyPlacement', at.x, at.y, [P.int('Spread', 24), P.str('Type', 'few')], { label: 'front: pack' })
+      addFront(lvl, at, spec.war)
+    }
+  }
 
   lvl.prefabs.push({ path: 'prefabs/system/level_setup.pfb', x: 0, y: -544 }, { path: RANDOM_CAVE_EXIT_SETUP, x: 0, y: 0 })
   return lvl

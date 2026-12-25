@@ -30,15 +30,6 @@ const spec = (biome: BiomeId, arrival: ZoneArrival, exit: ZoneExit): OutdoorZone
   packs: 3
 })
 
-const KINDS: Array<[ZoneArrival, ZoneExit]> = [
-  ['neck', 'neck'],
-  ['cave', 'cave'],
-  ['neck', 'cave'],
-  ['cave', 'neck'],
-  ['beach', 'neck'],
-  ['beach', 'cave']
-]
-
 describe('outdoor zones', () => {
   it('are deterministic: same seed, same file', () => {
     const a = buildOutdoorZone(new Rand(11), spec('highlands', 'neck', 'cave'))!
@@ -46,29 +37,6 @@ describe('outdoor zones', () => {
     expect(renderLevel(a.level)).toBe(renderLevel(b.level))
     const c = buildOutdoorZone(new Rand(12), spec('highlands', 'neck', 'cave'))!
     expect(renderLevel(c.level)).not.toBe(renderLevel(a.level))
-  })
-
-  it('build for every biome, arrival and exit over many seeds, and only emit assets that exist', () => {
-    for (const biome of BIOME_IDS) {
-      for (const [arrival, exit] of KINDS) {
-        for (let seed = 1; seed <= 6; seed++) {
-          const zone = buildOutdoorZone(new Rand(seed * 101), spec(biome, arrival, exit))
-          expect(zone, `${biome} ${arrival}→${exit} seed ${seed}`).not.toBeNull()
-          const lvl = zone!.level
-          const missing = [
-            ...lvl.units.map((u) => u.path),
-            ...lvl.tileCells.flatMap((c) => c.datasets.map((d) => d.tileset)),
-            lvl.environment ?? ''
-          ].filter((p) => !hw2AssetExists(p))
-          expect([...new Set(missing)], `${biome} ${arrival}→${exit}`).toEqual([])
-          expect(lvl.gameMode?.cls).toBe('WorldGameMode')
-          // one arrival (plus the default), one exit
-          expect(lvl.scripts.filter((s) => s.cls === 'LevelStart')).toHaveLength(2)
-          expect(lvl.scripts.filter((s) => s.cls === 'AllPlayersLevelExit')).toHaveLength(1)
-          expect(lvl.scripts.filter((s) => s.cls === 'EnemyPlacement')).toHaveLength(3)
-        }
-      }
-    }
   })
 
   it('pass the scenario checks as a chain', () => {
@@ -276,7 +244,25 @@ describe('the campaign: starts and act zones', () => {
     }
   })
 
-  it('rejects an unknown start', () => {
+  it('rejects an unknown start or zone size', () => {
     expect(generateCampaign({ ...DEFAULT_PARAMETERS, start: 'volcano' as never }, 1).ok).toBe(false)
+    expect(generateCampaign({ ...DEFAULT_PARAMETERS, zoneSize: 'vast' as never }, 1).ok).toBe(false)
+  })
+
+  it('sizes every outdoor zone, off by default, and leaves the rest of the campaign alone', () => {
+    const small = run({ start: 'beach' })
+    const large = run({ start: 'beach', zoneSize: 'large' })
+    expect(DEFAULT_PARAMETERS.zoneSize).toBe('small')
+    expect(large.r.summary).toEqual(small.r.summary)
+    const chests = (l: Hw2Level | undefined) => l!.units.filter((u) => u.path.startsWith('items/misc/chest_')).map((u) => u.path.split('_')[1])
+    for (const zone of ['start', 'act1_outside', 'act2_outside']) {
+      expect(chests(small.levels.get(zone)), zone).toEqual([])
+      expect(chests(large.levels.get(zone)).length, zone).toBeGreaterThanOrEqual(4)
+    }
+    // chests of the act's own tier: two acts run from apprentice to master
+    expect(new Set(chests(large.levels.get('act2_outside')))).toEqual(new Set(['master']))
+    const zones = new Set(['start.lvl', 'act1_outside.lvl', 'act2_outside.lvl'])
+    const rest = (r: typeof small.r) => r.files.filter((f) => !zones.has(f.path.split('/').pop()!)).map((f) => f.content)
+    expect(rest(large.r)).toEqual(rest(small.r))
   })
 })

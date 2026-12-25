@@ -1,6 +1,6 @@
 # Design: what a generated campaign is
 
-Status: **design draft (2026-11-26).** Nothing here is built yet. Mechanics marked → **Xn** depend on a row in [VERIFICATION.md](VERIFICATION.md).
+Status: **built (2026-12-23).** Mechanics marked → **Xn** depend on a row in [VERIFICATION.md](VERIFICATION.md); options that no one has played yet are off by default.
 
 ## Why
 
@@ -19,7 +19,7 @@ The archived rogue-like generator treated HW2 like Hammerwatch 1. It chained cav
 2. **No backtracking, but no checkpoint rushing.** You never walk back through ground you've cleared to reach town or an earlier act. Checkpoints are spaced out, though (see [Checkpoint spacing](#checkpoint-spacing)): after a death you go back to the last checkpoint, which can be a few floors behind the front.
 3. **No day/night locks.** Nothing is gated by the hour. NPCs are always there.
 4. **Die → back to town.** You respawn at the latest town; the stock gold and time penalties stay.
-5. **Dense, compact levels.** Small outdoor zones and floors full of fights and loot, not vast empty maps.
+5. **Dense, compact levels.** Small outdoor zones and floors full of fights and loot, not vast empty maps. Bigger zones are an option (`zoneSize`), and fill their extra ground with side trails to camps, shrines, clearings and plateaus.
 6. **Your pace.** XP rate and start-state options, up to "start maxed, buy gear, go to the end".
 7. **Co-op first.** 8 players by default.
 
@@ -51,9 +51,11 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 - **Boss arenas:**
   - the boss spawns by script when players step in;
   - the arena is entered with `ResetLevel`;
-  - there is no respawn point inside, so a wipe means back to town and a fresh fight. This works around the engine's lost-boss-bar-on-reload bug (E2).
+  - there is no respawn point inside, so a wipe means back to town and a fresh fight. This works around the engine's lost-boss-bar-on-reload bug (E2);
+  - each boss has a room of its own (`catalog/arenas.ts`), built from the tiles, walls and props of its official arena in our own layout: a pirates' cove for Sinkage, a throne room for Archibald, and so on. The cave rooms and the clutter differ by seed. With several bosses the room is the main one's;
+  - the middle of the hall, the way in and the Doombringer's perch are always clear, the room is one piece for a body two tiles wide, and no prop closes off a pocket.
 - **Final descent:** the last act's floors lead to the final boss arena.
-- **Victory:** the final boss dies → "Victory" announcement → our own victory popup (one Continue button), and only then the hole home, so nobody leaves without seeing it (Z15). Back in town the giver congratulates the party.
+- **Victory:** the final boss dies → "Victory" announcement → our own victory popup (one Continue button), and only then the hole home, so nobody leaves without seeing it (Z15). Back in town the giver congratulates the party. Optional (`victorySlides`, `--victory-slides`, off): three slides that tell the campaign's story come before the popup. Each closes with a button or Escape, so nobody can get stuck.
 
 ### Hub model (a generator option)
 
@@ -61,9 +63,11 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 |---|---|---|
 | Inspired by | HW1AE Shaftlocke (town elevators per act) and Sun Temple (desert hub) | Path of Exile acts |
 | Towns | One | One small town at the start of each act |
-| Shortcut | One **waystone** in town: a travel agency whose destinations are the acts opened so far and the checkpoint floors, each gated by its own Run flag (→ G6, G7). Fallback: a bounded portal plaza, laid out up front. | The act town *is* the shortcut. Each act town has a waystone back to earlier towns and to its act's checkpoint floors. |
+| Shortcut | One **waystone** in town: a travel agency whose destinations are the acts opened so far and the checkpoint floors, each gated by its own Run flag (→ G6, G7). Fallback: a bounded portal plaza, laid out up front. | The act town *is* the shortcut. Each town has a waystone to the other towns opened so far and to every checkpoint floor. |
 | Death | Respawn in the single town (Town respawn point) → waystone → **last checkpoint**, then fight down to the front | Respawn in the latest act town (it replaced the Town point) → its checkpoints |
 | Shops | Stock tier rises with the acts reached | Each town stocks its act's tier |
+
+**As built (B, 2026-12-23):** act 1 uses the main town; every later act starts in a small town of its own (`levels/actTown.ts`), on the act's biome's ground. The onward hole of the arena before it leads there. The same giver and townsfolk have gone ahead of the party, so every open job can be taken in any town. A town's hole leads down into its act, and once a later act is open, on to that act's town. Off by default until rows F8–F11 are played.
 
 **Rule for both:** the town layout is fixed at generation time and never grows with the number of floors. This is the lesson of the archived generator's holes.
 
@@ -108,6 +112,8 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 
   - Targets stand on the room's own quest spots (`prefabs/loot/quest.pfb`), with a marker, and only while the job is active.
   - A job is offered once its act is open, the newest act's first. It pays where it is done (no walk back), once. **Never time-gated, never in the way.**
+- **Shops that open through quests** (`questShops`, `--quest-shops`, off): once a job of theirs is done, each of the townsfolk sells goods of that act's tier. The Armory is open from the start, so nothing is ever blocked.
+- **A trainer** (`trainer`, `--trainer`, off): raises a tier early, or makes a character forget its skills, for the official trainers' prices.
 - **Townsfolk chatter:** with nothing to offer, the townsfolk say a random line. The lines are drawn per seed, and change after each boss, after a job of theirs, and after the victory.
 
 ## Progression options
@@ -122,7 +128,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | First act's enemies (`firstActTier`, `--first-act-tier start\|T`) | start | start, apprentice … master | Enemy tier of the start road and act 1; later acts climb from it to master. `start` follows the start tier, so an Endgame start meets master enemies throughout. |
 | Preset "Endgame start" (`--endgame`, a checkbox in the app) | off | — | Level 50 + master + 100,000 gold + epic gear. Go shopping, then go straight for the final boss. Row S5. |
 | Persistent characters | on | on / off | Forced `PERSISTENT_CHARS`: a character carries over between saves and new games of this campaign. It does **not** bring in official-campaign characters (M1), nor characters from another campaign or another build of the same one (P8). Both are game limits. Every character is created in its own campaign, so start options apply once, at creation. |
-| Tier-ups (`tierUps`, `--no-tier-ups`) | on | on / off | `AddRewardTierUpgrade` (the `GiveTier` effect, which only ever raises): the town quest gives act 1's tier, each act boss the next act's, and a hidden catch-up quest per act gives a character created inside it (a late joiner) the act's tier. A trainer NPC is M4. Rows A6, A7. |
+| Tier-ups (`tierUps`, `--no-tier-ups`) | on | on / off | `AddRewardTierUpgrade` (the `GiveTier` effect, which only ever raises): the town quest gives act 1's tier, each act boss the next act's, and a hidden catch-up quest per act gives a character created inside it (a late joiner) the act's tier. The optional trainer sells the same step early. Rows A6, A7. |
 
 ## World options
 
@@ -130,20 +136,44 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 |---|---|---|
 | Max players | **8** | 1–16. L1 checks 8 in play. |
 | Start zone (`start`, `--start`) | random | road / beach / escape / desert / random |
-| Hub model | A | A / B |
+| Hub model (`hub`, `--hub`) | single (A) | single (A) / acts (B) |
 | Acts | 4 | 1–8. Tier rises apprentice → adept → expert → master across the acts. |
 | Floors per act | 3 | 1–5 |
 | Checkpoint every | 3 floors | 1–6. Waystone checkpoints along the whole descent; see [Checkpoint spacing](#checkpoint-spacing) |
 | Checkpoint before bosses | off | on: the floor before each boss arena is always a checkpoint |
 | Fresh floors | on | Downward exits and waystone destinations reset the floor (see [Checkpoint spacing](#checkpoint-spacing)). Off: floors stay cleared. |
+| Town look (`town`, `--town`) | random | random / haarts / scalem / aventurine / camp / square. `random` is one of the official towns; the plain `square` is a fallback and never drawn. All but `square` take an official town's scenery from the user's install when the campaign is installed; the services are ours. See [discovery/towns.md](discovery/towns.md). |
 | Outdoor zone per act (`actZones`, `--no-act-zones`) | on | on / off |
-| Biomes and themes | all | Per act, drawn without immediate repeats |
-| Enemy races per tier | all | The same tier/race picker as the archived generator |
-| Bosses | auto | Act bosses from the stock boss ladder (E1) or mini-boss encounters. The final boss is the strongest available. |
-| Day/night | cosmetic | cosmetic (`outside.env`) / off (fixed outdoor env). Never gates anything. |
-| Loot amount | normal | low / normal / high |
+| Biomes and themes (`biomes`, `themes`; `--biomes`, `--theme`) | all | Any of them, comma-separated. Drawn per act without immediate repeats. |
+| Enemy races (`races`, `--races`) | all | An act draws from its own tier's; a tier with none of the chosen ones uses all of its own. |
+| Bosses (`bosses`, `--bosses`) | all | Spread over the acts by hit points, weakest first. The final boss is the strongest chosen. With more acts than bosses some come twice. |
+| Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
+| Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
+| Burning town (`burningTown`, `--burning-town`) | off | See [The burning town](#the-burning-town) |
+| Victory slides (`victorySlides`, `--victory-slides`) | off | on / off |
+| Day/night (`dayNight`, `--day-night`) | cosmetic | cosmetic (`outside.env` in towns and on the start road) / off (`_day.env` there). The outdoor zones always have their biome's fixed light. Never gates anything. |
+| Loot amount (`lootAmount`, `--loot`) | normal | low / normal / high: the chance that a floor's reward and secret spots hold something, 40% / 75% (stock) / 100%. An act's last floor always fills them. |
 | Side quests | few | none / few / some |
 | Seed | random | Deterministic: same parameters + seed give the same files |
+
+**`parameters.txt`:** the app and `--params` / `--save-params` read and write every option as `option = value`, one per line, with the seed. What is left out keeps its default.
+
+## Total war
+
+An option (`totalWar`, `--total-war`, off): the depths of hell have risen, and everyone fights everyone. Every race and boss already has a team, and an actor attacks any other team it sees; the official levels just keep them apart. The `kingdom` race is on the party's team.
+
+- **Fronts** (zones, the start road, floors): when the party comes near a pack, a pack of a rival race and a few kingdom soldiers drop into it. The rival is of the act's tier and drawn per act.
+- **Arenas:** at least three bosses, each on its own side, who fight each other as well as the party. The kingdom sends soldiers in waves until the fight is won.
+- **Unit budget** (`levels/war.ts`), so the frame rate holds: a front fires once; at most 6 per zone and 2 per floor; 2 to 4 soldiers each, by tier; 6 waves per arena, 20 seconds apart.
+- Fallen allies pay nothing. Kills made by others give the party nothing either, but an arena is won however its bosses die.
+
+## The burning town
+
+An option (`burningTown`, `--burning-town`, off): the war has reached the town. It goes with total war, but works without it.
+
+- **Fires** (`levels/siege.ts`): a campfire at each front corner of a house and a glow over it, at most 14 houses, never within 40 px of a service. An official town's houses are known at install time only, so its fires are placed then. Apple trees become burned oaks. The light is a fixed evening, also with `dayNight` off.
+- **Raids:** the first time the party comes to town with an act open, three waves of four of that act's enemies climb out of the hole, against a few kingdom soldiers. Once per act, remembered by a Run flag. With a town per act, each town has its own act's raid.
+- **Nothing waits for a raid.** The hole, waystone and stall work throughout, and entering act 1 finishes "Find the town" without the giver, so the campaign goes on whatever happens to the townsfolk.
 
 ## What we deliberately don't do
 

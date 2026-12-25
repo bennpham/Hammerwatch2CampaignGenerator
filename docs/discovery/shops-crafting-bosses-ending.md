@@ -14,6 +14,8 @@ There are two ways to open a shop:
 | `ShopArea{Shop="tweak/shop/shops.sval:<id>", Title, Description, #Player:[use, User]}` behind a `UseTrigger{Icon 4}` | A stall, no NPC | **IN-GAME:** the archived generator's stalls opened and buying worked (2026-10-16). |
 | NPC dialog `AddShopPrompt("<file>:<id>")`, or `AddOptionsPrompt` + `AddShopAsOption` | How the official game does it | Stock store NPCs have time-gated `Dialog`/`Schedule` blocks, so use our own wrappers. |
 
+**Our quest shops** (`src/generator/townServices.ts`) are such a file, `tweak/shop/<id>_shops.sval`. Its `loot` names the game's own tables: `shop_equipment_attack|noaccessory|accessory|any_<tier>` and `shop_general_<tier>` exist for all four tiers in `A/tweak/shop/shops_loot.sval` [VERIFIED]. In play: ASSUMED → **F14**.
+
 **Tiered stock** (the Shaftlocke pattern): gate prompts or `ShopArea` variants by Run flags (`<id>_act<N>_reached`) so the shop offers better tiers as acts are reached. The archived generator did this with `CheckFlag` chains.
 
 ## Crafting, potions, rest [VERIFIED]
@@ -90,6 +92,14 @@ Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reas
   - wave scripting with `UnitDestroyedTrigger`, `SpawnUnit`, `ProjectileShooter`;
   - then `GiveExperience` on completion.
 
+### Teams, and who fights whom
+
+- Every unit has a `team` (`A/tweak/actor_teams.sval`); an actor targets every other team unless a relationship there sets `target-scale` 0 (`CompositeActorBehavior.SearchForTarget`, `ActorTeam.as`) [VERIFIED]. `rotten` leaves the `horde` alone, but not the other way round.
+- Bosses: Sinkage `pirates`, Barrington `thieves`, Shock Widow `spiders`, Dace and Malgar `horde`, Judge `archons`, Blight `rotten`, Doombringer `dragon`, Archibald `empire` [VERIFIED, and tested against the install]. So two bosses in one arena are enemies by default. In play: ASSUMED → **F21**.
+- `SpawnUnit{UnitProperties "TeamOverride=<team>"}` puts a unit on another team. The property is the base class's (`CompositeActorBehavior.TeamOverride`), which bosses share; stock levels use it on trolls and horde troops only. On a boss: ASSUMED → **F16**.
+- The `kingdom` race is on the `player` team [VERIFIED]. Its units are of master tier (a footman has 1400 HP, a pirate raider 60). Fighting beside the party: ASSUMED → **F20**.
+- Boss bars stack: the HUD sorts them by `sort-order` (`HUD.as`) [VERIFIED].
+
 ## Ending a campaign
 
 - **`EndOfCampaign` is unusable:** its `[WorldScript]` attribute is commented out [VERIFIED].
@@ -102,5 +112,6 @@ Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reas
   - `OpenPopupWindow{Filename gui/slideshow/popup_end.gui, Class EndPopupWindow}` straight after the final boss dies. Stock usage: `_boss_barrington.lvl`. **IN-GAME 2026-11-26 (E4):** it shows Continue / Exit game, and Continue closes it. **But its buttons throw `Null pointer access`** (game log, hw2cg_70): `EndPopupWindow.OnFunc` calls its parent window, and a script-opened popup has none. Only a slideshow gives it one.
   - **Ours:** `OpenPopupWindow{Filename gui/<id>_victory.gui}` with no `Class`. The plain `PopupWindow` handles the func `close` without a parent [VERIFIED by code]. That a scenario can ship its own `.gui` is ASSUMED (Z15).
   - `OpenSlideShow` unlocks the player's Steam victory achievements (`ach_victory_<class>`) [VERIFIED by code], so a generated campaign must not use it.
+  - **Our slideshow** (`victorySlides`): popups of the same kind, opened last slide first. By code each new one is added on top (`AddWidgetRoot`), only the top one takes input (`BlocksLower`), and closing it shows the one below. No stock level opens two at once: ASSUMED → **F24**.
   - **Don't use the stock outro:** it is about 4 minutes of HW2's own story credits, and the playtester got stuck in it (E5).
   - Plus `AnnounceText` "Victory!", a reward chest, and a portal home.

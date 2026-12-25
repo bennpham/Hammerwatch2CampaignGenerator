@@ -39,6 +39,7 @@ When a probe confirms or refutes something, update the tag here and fill in the 
 | [worldscript-catalogue.md](worldscript-catalogue.md) | The world-script nodes we expect to use, by purpose, with param shapes and enums |
 | [level-building-assets.md](level-building-assets.md) | Tilesets by biome, theme prefab pieces, random-cave rooms, doodads, start-zone candidates |
 | [outdoor-levels.md](outdoor-levels.md) | Outdoor zones: fences, cliff pieces, cave mouths, water and beaches, tile layers, scatter, the biomes |
+| [towns.md](towns.md) | The official towns: which are self-contained, what they contain, how one is imported from the install, and ready-made house prefabs |
 
 ## How to look things up
 

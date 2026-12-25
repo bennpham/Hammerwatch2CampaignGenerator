@@ -1,7 +1,7 @@
 <info>
 	<name>HW2CG Probe 5 - Bosses</name>
 	<tag>Probe</tag>
-	<description>Campaign generator probe. Each start is one stock boss in a bare generated arena: does it fight properly without its official arena scripts?</description>
+	<description>Campaign generator probe. Each start is one stock boss in its generated arena: does it fight properly there, and does the room look right?</description>
 
 	<players min="1" max="8" />
 	<saving>all</saving>

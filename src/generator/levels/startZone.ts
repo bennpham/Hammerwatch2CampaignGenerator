@@ -1,5 +1,7 @@
 import { Hw2Level, P } from '../hw2/model'
 import type { ExitTarget } from './caveFloor'
+import { addFront } from './war'
+import type { WarSpec } from './war'
 import { addFirstQuestStart, addGuidance, addLight, paintWalledArea, px, rect } from './common'
 
 /**
@@ -18,6 +20,8 @@ export interface StartZoneSpec {
   exit: ExitTarget
   /** apprentice race for the road's enemies (`actors/enemies.sval` scheme) */
   race: string
+  /** total war: the packs become fronts */
+  war?: WarSpec
 }
 
 const W = 32
@@ -68,6 +72,7 @@ export function buildStartZone(spec: StartZoneSpec): Hw2Level {
     [cx + 5, 22]
   ] as const) {
     lvl.addScript('EnemyPlacement', px(tx), px(ty), [P.int('Spread', 24), P.str('Type', 'few')], { label: 'few' })
+    if (spec.war !== undefined) addFront(lvl, { x: px(tx), y: px(ty) }, spec.war)
   }
   // `_autostart` comes from level_setup.pfb, which this level doesn't place (M2,
   // IN-GAME 2026-11-26: the road stayed empty), so start it the way that prefab does

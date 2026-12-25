@@ -93,6 +93,21 @@ Solid radius in 16-px tiles (half the collision box, rounded up), measured with 
 
   Every trail, patch and second ground is on a higher layer than the ground (VERIFIED by a test against `layers.inc`). How the desert and snow look is new (O3).
 
+## Zone sizes
+
+`zoneSize`: `small` is the original zone, byte for byte. The others are ASSUMED in play (rows F1–F3).
+
+| Size | Tiles | Bends | Packs on the trail | Sites wanted (fewest) |
+|---|---|---|---|---|
+| `small` | 60×84 | 2 | ×1 | none |
+| `medium` | 88×116 | 3 | ×1.5 | 3 (2) |
+| `large` | 116×148 | 4 | ×2.25 | 6 (4) |
+
+- A site (`outdoor/sites.ts`) sits at least 8 tiles off the main trail, at the end of its own side trail, with one chest of the act's tier and one enemy pack. The generator proves every chest reachable on foot.
+- **Plateau stairs [VERIFIED]:** `doodads/cliffs/<set>/_stairs.unit` takes the place of an `s_32` in a south face (same anchor, with `s_16`/`s_32` on either side in `hammer_island/_region.lvl`). Its collision leaves a gap of 16 px. 24 stock uses in granite, 7 in silt, only 2 in basalt.
+- **Chests [VERIFIED]:** `items/misc/chest_<tier>_<quality>.unit` placed as plain units, as stock levels do (54 uses). No stock level places the master uncommon or rare ones; they come from the same prefab family.
+- The main trail is one tile wider than a side trail, and the way-forward marker shows from anywhere (by default a waypoint hides beyond 550 px).
+
 ## Open questions (the outdoor probe)
 
 The probe `hw2cg_probe_outdoor` is built by the generator's own code, as the boss probe is. Its rows are O1–O9 in [../VERIFICATION.md](../VERIFICATION.md):

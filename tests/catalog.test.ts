@@ -9,7 +9,7 @@ import { HW2_ENEMY_RACES, HW2_SECOND_EXIT_OFFSETS } from '../src/generator/catal
 import { ALLIED_RACES, FLOOR_THEMES, TIERS, racesForTier, themeRooms, themeSizes } from '../src/generator/catalog/themes'
 import { readLevel } from '../src/generator/hw2/levelReader'
 import type { Hw2Script } from '../src/generator/hw2/model'
-import { HW2_ROOT, assetFile } from './hw2Install'
+import { HW2_ROOT, assetFile, teamOf } from './hw2Install'
 
 describe('asset snapshot', () => {
   it('knows the stock pieces the generator uses', () => {
@@ -108,17 +108,6 @@ describe('enemy races', () => {
   })
 
   it.skipIf(HW2_ROOT === null)('only the allied races are on a team that leaves the party alone', () => {
-    // a unit's own team, or its first include's that names one
-    const teamOf = (unit: string): string | undefined => {
-      const text = assetFile(unit)
-      const own = /name="team">([^<]+)</.exec(text)
-      if (own) return own[1]
-      for (const m of text.matchAll(/%include "([^"]+)"/g)) {
-        const t = /name="team">([^<]+)</.exec(assetFile(m[1]))
-        if (t) return t[1]
-      }
-      return undefined
-    }
     const peaceful = (team: string | undefined) => team === undefined || team === 'player' || team === 'neutral' || team === 'critter' || team.endsWith('_friendly')
     const allied = Object.keys(HW2_ENEMY_RACES).filter((r) => HW2_ENEMY_RACES[r].units.some((u) => peaceful(teamOf(u))))
     expect(allied).toEqual([...ALLIED_RACES])
