@@ -4,7 +4,7 @@ Each milestone ends with something that boots in game and with its rows ticked i
 
 ## Now: play what the one big run built
 
-Everything that was left was built in one run on 2026-12-23 (branch `finish-roadmap`). Of it, only the forest camp as a town has been played so far: every option is off by default until its rows in [VERIFICATION.md](VERIFICATION.md), section F, pass, except the official towns (item 3).
+Everything that was left was built in one run on 2026-12-23 (branch `finish-roadmap`). Played so far: the build with the forest camp, from start to victory, and the town and the soldiers of the total-war build. Every option is off by default until its rows in [VERIFICATION.md](VERIFICATION.md), section F, pass, except the official towns (item 3) and the arena looks (item 10).
 
 1. The quest marker on NPCs with a job (M4), and the hunt that may not survive a save (row Z24). **Built 2026-12-23, awaiting play: rows Z24, Z25.**
 2. Bigger outdoor zones (M3). **Built 2026-12-23, awaiting play: rows F1–F3.**
@@ -15,8 +15,13 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 7. The total-war campaign (M4). **Built 2026-12-23, awaiting play: rows F19–F23.**
 8. A victory slideshow (M4). **Built 2026-12-23, awaiting play: row F24.**
 9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6). **Built 2026-12-23; rows F25–F27.**
+10. Boss arenas that look like something: one room per boss (user, 2026-12-24: "why do we still have blank boss arenas?"). **Built 2026-12-24, awaiting play: rows F28–F30.**
 
-**Unproven in game** (the ASSUMED rows): a level put together from an official town's scenery (F4: the forest camp works, three towns are open), generated plateau stairs (F3), our own shop files (F14), `TeamOverride` on a boss (F16), filling an enemy spot a second time (F19), kingdom soldiers beside the party (F20), bosses fighting each other (F21), stacked popups (F24), and a hunt after a save (Z24). Still open from before: Z18, Z19 (the lines after a boss and the victory), Z23, Z25.
+**Ideas for later** (from play, not planned yet):
+- **A town to save first** (user, 2026-12-24). You arrive and monsters have taken the town over. Free it and its people first; only then do the shops, the giver and the jobs open. To settle: the way on must still be clear if the party dies there (they revive in town), nobody may be locked out of a town that is never freed, and an official town needs its enemy spots chosen by hand. Pieces we have: the shops that open by a flag (`--quest-shops`), the fronts and soldiers of `--total-war`.
+- **Respec** (user, 2026-12-24). The game has both kinds; see [discovery/progression.md](discovery/progression.md#respec). Skills: our `--trainer` already sells it (row F13, not played). Attributes: not in our towns yet. Smallest step: let the trainer refund attributes too, for the potion's 10,000 gold.
+
+**Unproven in game** (the ASSUMED rows): a level put together from an official town's scenery (F4: the forest camp and Aventurine work, two towns are open), generated plateau stairs (F3), our own shop files (F14), `TeamOverride` on a boss (F16), filling an enemy spot a second time (F19), kingdom soldiers beside the party (F20), bosses fighting each other (F21), stacked popups (F24), and a hunt after a save (Z24). Still open from before: Z18, Z19 (the lines after a boss and the victory), Z23, Z25.
 
 **Left out, and why:**
 - Archibald and the Doombringer as extra bosses in another's arena: their fights need the arena to themselves.

@@ -51,7 +51,9 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 - **Boss arenas:**
   - the boss spawns by script when players step in;
   - the arena is entered with `ResetLevel`;
-  - there is no respawn point inside, so a wipe means back to town and a fresh fight. This works around the engine's lost-boss-bar-on-reload bug (E2).
+  - there is no respawn point inside, so a wipe means back to town and a fresh fight. This works around the engine's lost-boss-bar-on-reload bug (E2);
+  - each boss has a room of its own (`catalog/arenas.ts`), built from the tiles, walls and props of its official arena in our own layout: a pirates' cove for Sinkage, a throne room for Archibald, and so on. The cave rooms and the clutter differ by seed. With several bosses the room is the main one's;
+  - the middle of the hall, the way in and the Doombringer's perch are always clear, the room is one piece for a body two tiles wide, and no prop closes off a pocket.
 - **Final descent:** the last act's floors lead to the final boss arena.
 - **Victory:** the final boss dies → "Victory" announcement → our own victory popup (one Continue button), and only then the hole home, so nobody leaves without seeing it (Z15). Back in town the giver congratulates the party. Optional (`victorySlides`, `--victory-slides`, off): three slides that tell the campaign's story come before the popup. Each closes with a button or Escape, so nobody can get stuck.
 

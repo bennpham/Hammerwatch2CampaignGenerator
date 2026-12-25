@@ -8,7 +8,7 @@ This project generates **full Hammerwatch 2 campaigns**:
 
 The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER.exe`.
 
-**Status: M1–M6 built.** M1–M3 are largely played; the options from the finish-roadmap run (section F of VERIFICATION) are not, and are off by default, except the official towns (the user's choice, 2026-12-24). The generator makes a full campaign: a varied start, the town with its quest giver and townsfolk, a chain of acts (an outdoor zone, random-cave floors, a boss arena) and victory. What is left is in [docs/ROADMAP.md](docs/ROADMAP.md), unplayed rows in [docs/VERIFICATION.md](docs/VERIFICATION.md).
+**Status: M1–M6 built.** M1–M3 are largely played; the options from the finish-roadmap run (section F of VERIFICATION) are not, and are off by default, except the official towns and the arena looks (the user's choice, 2026-12-24). The generator makes a full campaign: a varied start, the town with its quest giver and townsfolk, a chain of acts (an outdoor zone, random-cave floors, a boss arena) and victory. What is left is in [docs/ROADMAP.md](docs/ROADMAP.md), unplayed rows in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Code map
 
@@ -22,6 +22,7 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 | `src/generator/outdoor/` | The outdoor builder ported from AE `world/`: land mask, cliff rim and fence, trails, scatter, biomes |
 | `src/generator/hw2/` | SVAL, level model/writer/reader, tiles, walls, logo, `info.xml`, the text files (`.lang`, quests, NPC, travel) |
 | `src/generator/catalog/stockTowns.ts`, `hw2/townImport.ts` | Official towns as our town: the service spots, and the install-time scenery import |
+| `src/generator/catalog/arenas.ts`, `levels/arenaDressing.ts` | How each boss's arena looks, and the builder that keeps the fight's space clear |
 | `src/generator/check.ts` | The scenario checks behind the invariants below |
 | `src/generator/catalog/` | The asset snapshot (`npm run scan`), random-cave rooms, act themes |
 | `src/generator/config/` | `parameters` (every option, its default and check), `choices` (what the list options can hold), `parametersFile` (`parameters.txt`) |

@@ -228,11 +228,13 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
   - **Side quests have no turn-in.** This is by design (`SetTurnIn(false)`: paid on the spot, no walk back), not a leftover of the earlier quest bugs. The user is fine with keeping it.
 - hw2cg_206 (2026-12-24, default options): works so far through the first 2 floors, quests included. Not reached yet: floor 3, act 1's boss and everything after it. One note:
   - **The town is boring:** the user expected a proper town. No square at all, says the user. Changed the same day: the default is one of the official towns (`town: random`), and the square only comes when asked for. If a town fails F4–F7, take it out of the draw. ROADMAP M4.
-- hw2cg_205 (2026-12-24): the forest camp works as a town. Dying and coming back (F6) and the houses (F7) were not mentioned, so those rows stay open.
+- hw2cg_205 (2026-12-24): the forest camp works as a town, and the campaign was beaten: "perfect no problem". The game log shows no error either. Dying and coming back (F6), the houses (F7) and the extra loot (F27) were not mentioned by name, so those rows stay open.
+  - **"Why do we still have blank boss arenas?"** They were bare rooms, built to prove each boss fights outside its official arena. Answered the same day with a look per boss (rows F28–F30); #201–#206 were packed before it and still have the bare rooms.
+- hw2cg_204 (2026-12-24): the town (Aventurine) works, and the allies fight alongside the party. The bosses' own war (F21, F22) and the frame rate (F23) are not reported yet. Two ideas from the user are in ROADMAP, "Ideas for later": a town overrun by monsters that you free first, and respec.
 
 ## F: the finish-roadmap run (2026-12-23)
 
-Everything here is an option that is off by default, except the official towns, which are the default since 2026-12-24. Seen in play so far: the forest camp (F4).
+Everything here is an option that is off by default, except the official towns and the boss arenas' looks, which are the default since 2026-12-24. Seen in play so far: all of #205, and the town and the soldiers of #204.
 
 Installed on 2026-12-23. All but the last start at level 50 with legendary gear, two acts of one floor, and a statue in each arena that kills the bosses.
 
@@ -242,7 +244,7 @@ Installed on 2026-12-23. All but the last start at level 50 with legendary gear,
 | #202 | `--hub acts --town haarts --trainer --start-tier apprentice --victory-slides` | F4–F7 (Haart's Landing), F8–F12, F24 |
 | #203 | `--bosses-per-arena 3 --town scalem --trainer --zone-size medium` | F4–F7 (Scalem), F13, F16–F18 |
 | #204 | `--total-war --town aventurine` | F4–F7 (Aventurine), F19–F23 |
-| #205 | `--town camp --loot high --day-night off --start road` | F4–F7 (the forest camp), F27 |
+| #205 | `--town camp --loot high --day-night off --start road` | F4–F7 (the forest camp), F27. **Beaten with no problems (2026-12-24)** |
 | #206 | none: a normal campaign (built when the square was still the default) | nothing old broke. Good so far: first 2 floors and quests (2026-12-24) |
 
 Each of the first five is `npm run gen -- --seed N <options> --debug --endgame --start-gear legendary --first-act-tier apprentice --acts 2 --floors 1 --install`.
@@ -259,7 +261,7 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 
 | Row | Check | Expected | Result |
 |---|---|---|---|
-| F4 | The town loads. **ASSUMED: a level put together from an official one's scenery plus our scripts works** | The town looks like the official place, with houses, trees and ground, and a rough hedge closes it off. No black gaps inside the hedge or at the screen's edge. No official NPCs, quests or enemies, by day or by night. | ✅ in part (2026-12-24, hw2cg_205, the forest camp: "town is working"). Haart's Landing, Scalem and Aventurine are open |
+| F4 | The town loads. **ASSUMED: a level put together from an official one's scenery plus our scripts works** | The town looks like the official place, with houses, trees and ground, and a rough hedge closes it off. No black gaps inside the hedge or at the screen's edge. No official NPCs, quests or enemies, by day or by night. | ✅ in part (2026-12-24, hw2cg_205, the forest camp: "town is working"; hw2cg_204, Aventurine: "town works"). Haart's Landing and Scalem are open |
 | F5 | Our services in it | The announcement says which way is down, and the marker leads there. The hole, waystone, stall with its shopkeeper, well, giver and townsfolk all stand on open ground and work as in the square town. | ☐ |
 | F6 | Coming back | Dying and reviving, "To town" from an arena, and coming up from an act all land on open ground in the town. | ☐ |
 | F7 | Houses | Doors open and you can walk in and out. You can't get stuck inside, or out past the hedge. | ☐ |
@@ -295,7 +297,7 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | Row | Check | Expected | Result |
 |---|---|---|---|
 | F19 | Coming near a pack in a zone or on a floor. **ASSUMED: the same spot can be filled a second time by another race** | A second race and two to four kingdom soldiers drop in, "For the kingdom!" shows, and all three sides fight. It happens once per spot. | ☐ |
-| F20 | The soldiers. **ASSUMED: `kingdom` units spawned by script fight for the party** | They attack enemies, never the party, and the party can't hurt them. Many die. | ☐ |
+| F20 | The soldiers. **ASSUMED: `kingdom` units spawned by script fight for the party** | They attack enemies, never the party, and the party can't hurt them. Many die. | ✅ in part (2026-12-24, hw2cg_204: "allies fighting alongside"). Whether the party can hurt them is open |
 | F21 | An arena. **ASSUMED: bosses of different teams fight each other** | Three bosses who go for each other as well as for you. Soldiers arrive every 20 seconds, for two minutes at most. | ☐ |
 | F22 | The end of an arena, also when another boss or a soldier lands the last blow | The same victory as always. No more soldiers arrive. | ☐ |
 | F23 | The frame rate | No worse than in a normal boss fight, also with the soldiers of several waves alive. | ☐ |
@@ -305,6 +307,14 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | Row | Check | Expected | Result |
 |---|---|---|---|
 | F24 | After the final boss. **ASSUMED: popups opened on top of each other close one at a time** (by code they do; no stock level opens two at once) | Three black screens with a title, a short story text and a Next button, in order: how it began, the way down, what comes after. Next (or Escape) closes one at a time. Then the usual victory window, then the hole home. The game log shows no error. | ☐ |
+
+**Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F28 | Look round any arena; the boss probe (`hw2cg_probe_bosses`) has all nine, one per start. **ASSUMED: our mix of tiles, walls and props looks as good in the game as in the preview** | A room that fits its boss: Sinkage a pirates' cove, Barrington a thieves' hall, Shock Widow a spiders' nest, Dace Arden a crypt, Malgar a corrupted garden, the Judge an obsidian court, Blight a rotten tower hall, the Doombringer a dragon's roost, Archibald a throne room. Nothing floats, no black gaps in the floor, and it is light enough to fight in. | ☐ |
+| F29 | The fight itself. **ASSUMED: bosses walk round the pillars and props** | The boss and its helpers come after you as before, also into the way in at the bottom. None gets stuck on a pillar, a brazier or the throne room's curtain. You can't get stuck either. | ☐ |
+| F30 | The frame rate | As good as in the bare arenas. | ☐ |
 
 **The app** (`npm run dev`).
 

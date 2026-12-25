@@ -482,6 +482,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       level: buildBossArena({
         theme: a.theme,
         boss: a.boss,
+        dressSeed: (plan.zoneSeed ^ Math.imul(a.number, 0x9e3779b1)) >>> 0,
         companions: a.companions,
         companionTeam: params.totalWar ? undefined : a.boss.team,
         allies: params.totalWar ? ALLIES_PER_TIER[a.tier] : undefined,

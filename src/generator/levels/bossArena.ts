@@ -3,8 +3,10 @@ import type { Hw2Script } from '../hw2/model'
 import type { BossDef, BossEventSpawn, BossSetup } from '../catalog/bosses'
 import type { FloorTheme } from '../catalog/themes'
 import type { ExitTarget } from './caveFloor'
-import { CHANGE_SET, CHANGE_SUBTRACT, COMPARE_EQUAL, EVENT_CREATED_CHARACTER, FLAG_LEVEL, FLAG_RUN, QUEST_FINISHED, TOGGLE_ENABLE, WAYPOINT_FORWARD, addGuidance, addLight, paintWalledArea, px } from './common'
+import { CHANGE_SET, CHANGE_SUBTRACT, COMPARE_EQUAL, EVENT_CREATED_CHARACTER, FLAG_LEVEL, FLAG_RUN, QUEST_FINISHED, TOGGLE_ENABLE, WAYPOINT_FORWARD, addGuidance, addLight, px } from './common'
 import type { Point } from './common'
+import { ARENA_H, ARENA_W, arenaLook } from '../catalog/arenas'
+import { dressArena } from './arenaDressing'
 import { addReinforcements } from './war'
 
 /** total XP for level 50 (PlayerRecord.as: 1000 · L², cumulative), as the P2 probe gave */
@@ -25,14 +27,19 @@ const LEVEL_50_XP = 2401000
  * finished, a Run flag, and holes that open: home to town, and on an act
  * boss, onward into the next act. On the final boss, the victory popup
  * (hw2/victoryPopup.ts) comes first and the hole home after it, so nobody
- * can leave before seeing it. Pure, no RNG.
+ * can leave before seeing it.
+ *
+ * The room itself (its shape, ground and props) is the look of its main boss,
+ * drawn by `dressArena` from its own seed. Pure.
  */
 
 export const FROM_ACT_FLOOR = 'from_floor'
 
 export interface BossArenaSpec {
   theme: FloorTheme
-  boss: { unit: string; name: string; events?: readonly BossEventSpawn[]; setup?: BossSetup }
+  boss: { id: string; unit: string; name: string; events?: readonly BossEventSpawn[]; setup?: BossSetup }
+  /** seeds the arena's dressing (ragged walls, scattered props), and nothing else */
+  dressSeed: number
   /** more bosses at the same time (`bossesPerArena`, at most three): the arena is won when all are dead */
   companions?: readonly BossDef[]
   /**
@@ -70,12 +77,15 @@ export interface BossArenaSpec {
   testKit?: { buff: string }
 }
 
-const W = 40
-const H = 44
+const W = ARENA_W
+const H = ARENA_H
 const BOSS_AT = { x: px(W / 2), y: px(13) }
 const HOME_AT = { x: px(W / 2 - 4), y: px(24) }
 const ONWARD_AT = { x: px(W / 2 + 4), y: px(24) }
 const ARRIVE_AT = { x: px(W / 2), y: px(H - 5) }
+/** the testing statues; their room is kept in every arena, so a debug build looks the same */
+const KIT_STATUE_AT = { x: ARRIVE_AT.x - px(8), y: ARRIVE_AT.y - px(2) }
+const KILL_STATUE_AT = { x: ARRIVE_AT.x + px(8), y: ARRIVE_AT.y - px(2) }
 /** the party crosses this line to start the fight */
 const FIGHT_LINE_Y = px(H - 14)
 const VICTORY_POPUP_DELAY_MS = 1500
@@ -297,9 +307,9 @@ export function arenaSize(): { width: number; height: number } {
 export function buildBossArena(spec: BossArenaSpec): Hw2Level {
   const lvl = new Hw2Level('effects/env/boss_challange.env')
   lvl.gameMode = { cls: 'DungeonGameMode', defaultRegion: spec.theme.region, allowSave: false }
-  // a clipped-corner hall, so the room reads as an arena rather than a box
-  const corner = (x: number, y: number): boolean => Math.min(x, W - 1 - x) + Math.min(y, H - 1 - y) < 5
-  paintWalledArea(lvl, W, H, { floor: spec.theme.arenaTileset, walls: spec.theme.arenaWalls, solid: corner })
+  const look = arenaLook(spec.boss.id)
+  if (look === undefined) throw new Error(`no arena look for boss ${spec.boss.id}`)
+  const solid = dressArena(lvl, look, spec.dressSeed, [KIT_STATUE_AT, KILL_STATUE_AT])
 
   if (spec.defaultStart === true) lvl.addScript('LevelStart', ARRIVE_AT.x, ARRIVE_AT.y, [], { label: 'new game' })
   lvl.addScript('LevelStart', ARRIVE_AT.x, ARRIVE_AT.y, [P.str('StartID', FROM_ACT_FLOOR)], { label: FROM_ACT_FLOOR })
@@ -438,7 +448,7 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     const created = lvl.addScript('GameEventTrigger', ARRIVE_AT.x - 192, ARRIVE_AT.y + 48, [P.int('Event', EVENT_CREATED_CHARACTER)], { label: 'test kit: level 50' })
     const xp = lvl.addScript('GiveExperience', ARRIVE_AT.x - 160, ARRIVE_AT.y + 48, [P.int('Amount', LEVEL_50_XP)])
     lvl.link(created, xp)
-    const at = { x: ARRIVE_AT.x - px(8), y: ARRIVE_AT.y - px(2) }
+    const at = KIT_STATUE_AT
     lvl.addUnit('doodads/generic/statue_armor.unit', at.x, at.y)
     const sensor = lvl.addCircleSensor(at.x, at.y + 16, 32)
     const use = lvl.addScript('UseTrigger', at.x + 32, at.y + 48, [P.ids('Areas', [sensor.id]), P.int('Icon', 1)], { label: 'test kit: invulnerable' })
@@ -457,7 +467,7 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
   }
 
   if (spec.debugKill === true) {
-    const at = { x: ARRIVE_AT.x + px(8), y: ARRIVE_AT.y - px(2) }
+    const at = KILL_STATUE_AT
     lvl.addUnit('doodads/generic/statue_angel.unit', at.x, at.y)
     const sensor = lvl.addCircleSensor(at.x, at.y + 16, 32)
     const use = lvl.addScript('UseTrigger', at.x + 32, at.y + 48, [P.ids('Areas', [sensor.id]), P.int('Icon', 1)], { label: 'debug: kill the boss' })
@@ -477,7 +487,7 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     }
   }
 
-  addArenaLights(lvl)
+  addArenaLights(lvl, look.light, solid)
   return lvl
 }
 
@@ -488,9 +498,9 @@ const LIGHT_STEP = 7
  * arenas light their dark env with 20–30 `light_L` of about 300 px, 150–200 px
  * apart (Archibald's: size 300, colour 0.66/0.47/0.47); four corner lights of
  * 260 left the middle black. So: a grid 7 tiles (112 px) apart, size 320,
- * off the clipped corners.
+ * in the colour of the boss's look, none inside a wall.
  */
-function addArenaLights(lvl: Hw2Level): void {
+function addArenaLights(lvl: Hw2Level, color: readonly [number, number, number], solid: (x: number, y: number) => boolean): void {
   const at = (span: number) => {
     const k = Math.floor((span - 6) / LIGHT_STEP)
     const first = (span - k * LIGHT_STEP) / 2
@@ -498,8 +508,8 @@ function addArenaLights(lvl: Hw2Level): void {
   }
   for (const y of at(H)) {
     for (const x of at(W)) {
-      if (Math.min(x, W - x) + Math.min(y, H - y) < 7) continue
-      addLight(lvl, px(x), px(y), [0.66, 0.52, 0.45, 0], 320)
+      if (solid(Math.floor(x), Math.floor(y))) continue
+      addLight(lvl, px(x), px(y), [...color, 0], 320)
     }
   }
 }

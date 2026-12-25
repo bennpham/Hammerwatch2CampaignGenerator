@@ -208,6 +208,7 @@ describe('generateCampaign', () => {
       buildBossArena({
         theme: floorTheme('cave_light')!,
         boss: bossById(id)!,
+        dressSeed: 1,
         victoryFlag: 'v',
         home: { level: 'levels/x/town.lvl', startId: 'back' },
         announce: { title: 't', text: 't' },

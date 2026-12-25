@@ -1,5 +1,5 @@
 // Write the boss probe, probes/hw2cg_probe_bosses/: one start level per stock
-// boss, each a bare generated arena (the same builder as the campaign's) with
+// boss, each a generated arena (the campaign's builder, with the boss's look) with
 // the debug kill statue, plus a test kit (level 50 on creation; a statue for
 // a 30-minute invulnerability buff, shipped in tweak/<id>_testkit.sval, and full potions). Rows B1–B8 in docs/VERIFICATION.md; the Shock Widow
 // (E1) is the control.
@@ -23,6 +23,7 @@ const levels = BOSSES.map((b) => {
   const level = buildBossArena({
     theme,
     boss: b,
+    dressSeed: 1,
     victoryFlag: `${ID}_${b.id}_dead`,
     home: { level: path, startId: FROM_ACT_FLOOR },
     announce: { title: `${b.row}: ${b.name}`, text: 'Left statue: invulnerable. Right: kill it.' },
@@ -56,7 +57,7 @@ write(
   'info.xml',
   renderInfoXml({
     name: 'HW2CG Probe 5 - Bosses',
-    description: 'Campaign generator probe. Each start is one stock boss in a bare generated arena: does it fight properly without its official arena scripts?',
+    description: 'Campaign generator probe. Each start is one stock boss in its generated arena: does it fight properly there, and does the room look right?',
     tags: ['Probe'],
     starts: levels.map((l) => ({ name: `${l.boss.row} ${l.boss.name} (${l.boss.hp.toLocaleString('en-US')} HP)`, level: l.path })),
     persistentCharacters: false,
