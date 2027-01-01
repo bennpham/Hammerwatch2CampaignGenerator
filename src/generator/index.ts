@@ -1,4 +1,4 @@
-import { actDescent, actEntrance, actTownPath, firstActTierOf, floorLinks, onwardFrom, openedFlag, planCampaign, TOWN_SHOP } from './campaign'
+import { actDescent, actEntrance, actTownPath, firstActTierOf, floorLinks, onwardFrom, openedFlag, planCampaign, startTierOf, TOWN_SHOP } from './campaign'
 import type { ActPlan, CampaignPlan } from './campaign'
 import { START_FROM_ABOVE, START_FROM_BELOW } from './catalog/randomCave'
 import { Rand } from './core/rand'
@@ -24,11 +24,13 @@ import { renderVictoryPopup, renderVictorySlide } from './hw2/victoryPopup'
 import { buildFloor } from './levels/builtFloor'
 import { buildCaveFloor } from './levels/caveFloor'
 import { addHookshot, addOpening, addStartKit } from './levels/common'
+import { addLateGear } from './levels/stash'
+import { gearCaches, gearFoundFlag, gearQuest, isExile } from './exile'
 import { actTownLayout } from './levels/actTown'
 import { buildStartZone } from './levels/startZone'
 import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START, townSpots } from './levels/town'
 import type { TownSpec } from './levels/town'
-import { ALLIES_PER_TIER } from './levels/war'
+import { ARENA_HELP, FRONT_ALLIES } from './levels/war'
 import type { WarSpec } from './levels/war'
 import { RAID_ALLIES } from './levels/siege'
 import type { Raid } from './levels/siege'
@@ -79,7 +81,7 @@ export interface CampaignSummary {
     /** kill XP ×N through the install-time `Player.as` patch; quest XP scaled by the generator */
     xpMultiplier: number
     /** the start kit each new character gets once; null when there is none */
-    startKit: { level: number; tier: string; gold: number; gear: string } | null
+    startKit: { level: number; tier: string; gold: number; gear: string; /** the gear and gold are hidden in town */ hidden: boolean } | null
   }
 }
 
@@ -154,7 +156,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
       })),
       progression: {
         xpMultiplier: params.xpMultiplier,
-        startKit: hasStartKit(params) ? { level: params.startLevel, tier: params.startTier, gold: params.startGold, gear: params.startGear } : null
+        startKit: hasStartKit(params) ? { level: params.startLevel, tier: params.startTier, gold: params.startGold, gear: params.startGear, hidden: isExile(params) } : null
       }
     }
   }
@@ -186,7 +188,7 @@ interface BuiltFiles {
 
 const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 /** what a level of `tier` needs to be a battlefield; undefined when there is no total war */
-const warOf = (invaders: string | null, tier: Tier): WarSpec | undefined => (invaders === null ? undefined : { invaders, allies: ALLIES_PER_TIER[tier] })
+const warOf = (invaders: string | null, tier: Tier): WarSpec | undefined => (invaders === null ? undefined : { invaders, allies: FRONT_ALLIES[tier] })
 const actLabel = (a: ActPlan): string => `Act ${a.number}: ${a.name}`
 
 function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles {
@@ -198,6 +200,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   const townKey = k('location.town', townName)
   const stock = stockTown(plan.town)
   const layout = stock?.layout ?? SQUARE_TOWN
+  // the exile: the start gear and gold, hidden in town (exile.ts)
+  const caches = gearCaches(id, params)
 
   // --- the quest giver: one prompt at a time (G1) ----------------------------------------
   const dialogFile = `temp/${id}_dialog.sval`
@@ -211,7 +215,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('AddConditional', questConditional('not finished', plan.quests.town))
   q.call('SetText', k('giver.town.intro', `Welcome to ${townName}, traveller.`))
   q.call('SetActiveText', k('giver.town.active', `You found ${townName}. Come, talk to me.`))
-  q.call('SetFinishedText', k('giver.town.complete', `${params.burningTown ? `${townName} burns, and you came anyway. Good. They climb out of the hole faster than we can put out the fires.` : `Welcome to ${townName}. We need help: something stirs below the town.`}`))
+  q.call('SetFinishedText', k('giver.town.complete', `${params.burningTown ? `${townName} burns, and you came anyway. Good. They climb out of the hole faster than we can put out the fires.` : `Welcome to ${townName}. We need help: something stirs below the town.`}${caches.length > 0 ? ' When you were banished, we hid your gear all over town. Get it back before you go down.' : ''}`))
   q.call('SetAfterText', k('giver.town.after', 'Talk to me again.')).blank()
   q.call('AddQuestPrompt', first.quests.reach)
   q.call('AddConditional', questConditional('not finished', first.quests.reach))
@@ -320,11 +324,31 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     // exact, never scaled: quest XP bypasses the XP multiplier
     if (params.startLevel > 1) q.call('AddRewardExperience', xpToReachLevel(params.startLevel))
     if (params.startTier !== 'apprentice') q.call('AddRewardTierUpgrade', params.startTier)
-    if (params.startGold > 0) q.call('AddRewardGold', params.startGold)
-    if (params.startGear !== 'none') for (const slot of START_GEAR_SLOTS) q.call('AddRewardEquipment', slot, params.startGear, params.startTier)
+    if (params.startGold > 0 && !isExile(params)) q.call('AddRewardGold', params.startGold)
+    if (params.startGear !== 'none' && !isExile(params)) for (const slot of START_GEAR_SLOTS) q.call('AddRewardEquipment', slot, params.startGear, params.startTier)
     q.comment('Rewards after this line are the repeat rewards: none.')
     q.call('SetRepeatRewardFlag', plan.flags.startKit)
     q.blank()
+  }
+
+  // --- the exile: the start gear and gold, hidden in town (exile.ts) ------------------------------
+  if (caches.length > 0) {
+    q.comment('The gear hidden in town: one visible quest counts the caches, and a hidden one per cache pays like the start kit.')
+    q.call('CreateQuest', gearQuest(id), k('quest.gear.name', 'What they took from you'), k('quest.gear.detail', `When they banished you, somebody in ${townName} hid your gear. Get it back.`))
+    q.call('SetObjectiveDescription', k('quest.gear.objective', `Find your gear in ${townName}`))
+    caches.forEach((c, i) => q.call('AddMissionFlag', c.foundFlag, k(`quest.gear.mission${i + 1}`, c.name)))
+    q.call('SetTurnIn', false)
+    q.blank()
+    caches.forEach((c, i) => {
+      q.call('CreateQuest', c.questId, k(`quest.gear${i + 1}.name`, c.name), k(`quest.gear${i + 1}.detail`, `Hidden for you in ${townName}.`))
+      q.call('SetHidden', true)
+      q.call('SetTurnIn', false)
+      if (c.gold > 0) q.call('AddRewardGold', c.gold)
+      for (const slot of c.slots) q.call('AddRewardEquipment', slot, params.startGear, params.startTier)
+      q.comment('Rewards after this line are the repeat rewards: none.')
+      q.call('SetRepeatRewardFlag', c.givenFlag)
+      q.blank()
+    })
   }
 
   // --- the waystone: every act opened so far, then the act's checkpoint floors ---------------
@@ -399,7 +423,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       .map((a) => ({ ...(a === from ? actDescent(plan, a) : actEntrance(plan, a)), label: actLabel(a), flag: a === from ? null : openedFlag(plan, a) }))
   // a burning town is raided once per act: with a town per act, each by its own act's enemies
   const raid = (a: ActPlan, openFlag: string | null): Raid => ({ race: a.race, openFlag, doneFlag: `${id}_raid${a.number}`, allies: RAID_ALLIES[a.tier] })
-  const mainRaids = (params.hub === 'acts' ? acts.slice(0, 1) : acts).map((a) => raid(a, a === first ? null : openedFlag(plan, a)))
+  // the first raid waits until the party has its gear back
+  const mainRaids = (params.hub === 'acts' ? acts.slice(0, 1) : acts).map((a) => raid(a, a === first ? (caches.length > 0 ? gearFoundFlag(id) : null) : openedFlag(plan, a)))
   const townsfolk: TownSpec['folk'] = plan.folk.map((f) => ({
     unit: folkUnit(f),
     name: f.name,
@@ -418,6 +443,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       trainer: params.trainer ? trainerUnit : undefined,
       folk: townsfolk,
       entrances: waysFrom(first),
+      ...(caches.length > 0 ? { stash: { questId: gearQuest(id), caches, foundFlag: gearFoundFlag(id) } } : {}),
       ...(params.burningTown ? { raids: mainRaids, fire: fireUnit(id) } : {})
     }, layout)
   })
@@ -505,7 +531,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         dressSeed: (plan.zoneSeed ^ Math.imul(a.number, 0x9e3779b1)) >>> 0,
         companions: a.companions,
         companionTeam: params.totalWar ? undefined : a.boss.team,
-        allies: params.totalWar ? ALLIES_PER_TIER[a.tier] : undefined,
+        help: params.totalWar ? ARENA_HELP[a.tier] : undefined,
         quest: a.quests.boss,
         victoryFlag: a.clearedFlag,
         home: { level: actTownPath(plan, a), startId: TOWN_RETURN_START },
@@ -527,6 +553,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   if (params.victorySlides) addOpening(levels.find((l) => l.path === plan.paths.start)!.level, openingGui, `${id}_opening`, { x: 32, y: 160 })
   // a late joiner creates its character wherever the party is, so the kit trigger is in every level
   if (kit) for (const l of levels) addStartKit(l.level, plan.quests.kit, { x: 32, y: 32 })
+  for (const l of levels) addLateGear(l.level, caches, { x: 32, y: 192 })
   for (const a of tierCatchUps(params, acts)) {
     const mine = new Set([...a.floors.map((f) => f.path), a.arena, ...(a.zone !== null ? [a.zone.path] : []), ...(a.town !== null ? [a.town.path] : [])])
     for (const l of levels) if (mine.has(l.path)) addStartKit(l.level, a.quests.tier, { x: 32, y: 64 }, 'tier catch-up')
@@ -592,7 +619,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   const towns: TownImport[] = []
   if (stock !== undefined && layout.area !== null) {
     const overlay = files.find((f) => f.path === plan.paths.town)!.content
-    towns.push({ kind: 'town', file: plan.paths.town, source: stock.source, area: layout.area, overlay, ...(params.burningTown ? { burn: { clear: townSpots(layout), fire: fireUnit(id) } } : {}), note: `the scenery of ${stock.label}, from your own levels/${stock.source}` })
+    towns.push({ kind: 'town', file: plan.paths.town, source: stock.source, area: layout.area, overlay, ...(params.burningTown ? { burn: { clear: townSpots(layout, caches.length > 0), fire: fireUnit(id) } } : {}), note: `the scenery of ${stock.label}, from your own levels/${stock.source}` })
   }
   return { problems, files, levels, lang: L, travel, towns }
 }
@@ -602,7 +629,8 @@ const listed = (names: readonly string[]): string => (names.length < 2 ? names.j
 /** The optional opening screen: where the party finds itself, and where to go. The black screen covers the level's own announcement. */
 function openingText(plan: CampaignPlan, params: CampaignParameters): string {
   const { townName, giverName } = plan
-  return `${START_TEXT[plan.start.kind].opening} ${params.burningTown ? `Smoke rises over ${townName}.` : `${townName} is in trouble.`} Find your way there and ask for ${giverName}.`
+  const robbed = isExile(params)
+  return `${robbed ? EXILE_OPENING[plan.start.kind] : START_TEXT[plan.start.kind].opening} ${params.burningTown ? `Smoke rises over ${townName}.` : `${townName} is in trouble.`} Find your way there and ask for ${giverName}.${robbed ? ' Somebody in town kept your gear.' : ''}`
 }
 
 /** The optional victory slideshow's story: what the party went through, and what comes after. How it began is told at the start. */
@@ -616,6 +644,14 @@ function victorySlides(plan: CampaignPlan, params: CampaignParameters): Array<{ 
       text: `${params.totalWar ? 'The kingdom buries its dead, and the earth is quiet again. ' : ''}${folk.length > 0 ? `${listed(folk.map((f) => f.name))} will tell your story in ${townName} for years.` : `They will tell your story in ${townName} for years.`}`
     }
   ]
+}
+
+/** The opening for an exile (exile.ts), who has nothing left. */
+const EXILE_OPENING: Record<CampaignPlan['start']['kind'], string> = {
+  road: 'They took everything you had and banished you. Today you walk back.',
+  beach: 'They took everything you had and shipped you off. The ship went down in a storm, and the sea brought you back.',
+  escape: 'They took everything you had and threw you in a cell below the ground. Today you break out.',
+  desert: 'They took everything you had and left you in the desert. Today you walk back.'
 }
 
 /** The lobby's start name, the description's opening line and the opening screen's, per start. */
@@ -633,7 +669,7 @@ const START_TEXT: Record<CampaignPlan['start']['kind'], { name: (town: string) =
 function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path: string, spec: OutdoorZoneSpec) => Hw2Level): LevelFile[] {
   const town = plan.townName
   const intoTown = { level: plan.paths.town, startId: FROM_START }
-  const common = { arrivalStartId: 'arrival', defaultStart: true, firstQuest: plan.quests.town, race: plan.roadRace, war: warOf(plan.roadInvaders, firstActTierOf(params)), packs: 3, packType: 'few' }
+  const common = { arrivalStartId: 'arrival', defaultStart: true, firstQuest: plan.quests.town, race: plan.roadRace, tier: startTierOf(params), war: warOf(plan.roadInvaders, startTierOf(params)), packs: 3, packType: 'few' }
   const { start } = plan
   switch (start.kind) {
     case 'road':
@@ -646,7 +682,7 @@ function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path
             firstQuest: plan.quests.town,
             exit: intoTown,
             race: plan.roadRace,
-            war: warOf(plan.roadInvaders, firstActTierOf(params))
+            war: warOf(plan.roadInvaders, startTierOf(params))
           })
         }
       ]
@@ -693,9 +729,9 @@ function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path
             room: esc.room,
             size: esc.size,
             exit: esc.exit,
-            tier: firstActTierOf(params),
+            tier: startTierOf(params),
             race: plan.roadRace,
-            war: warOf(plan.roadInvaders, firstActTierOf(params)),
+            war: warOf(plan.roadInvaders, startTierOf(params)),
             lootChance: LOOT_CHANCE[params.lootAmount],
             up: null,
             down: { level: esc.surface, startId: ZONE_FROM_ABOVE },
@@ -738,7 +774,7 @@ function progressionBlurb(params: CampaignParameters): string {
       ...(params.startGold > 0 ? [`${params.startGold} gold`] : []),
       ...(params.startGear !== 'none' ? [`${params.startGear} gear`] : [])
     ]
-    parts.push(` New characters start with ${kit.join(', ')}.`)
+    parts.push(` New characters start with ${kit.join(', ')}.${isExile(params) ? ' The gear and gold are hidden in town.' : ''}`)
   }
   return parts.join('')
 }

@@ -1,6 +1,6 @@
 # Total war: the town burns, raiders climb out of the hole, three bosses per arena, soldiers on your side.
-# A stronger start, because the first arena already holds three bosses.
-seed = 221
+# Everybody is level 50, but exiled with nothing: the epic gear and the gold are hidden in the burning town.
+seed = 636
 name = Town on Fire
 acts = 4
 floorsPerAct = 2
@@ -13,11 +13,11 @@ sideQuests = some
 questShops = true
 trainer = true
 lootAmount = high
-xpMultiplier = 5
-startLevel = 10
-startTier = adept
-startGold = 5000
-startGear = rare
-firstActTier = apprentice
-races = pirate, thief, horde, corsair, empire_guard, wolf_demon, troll, empire, archon, rotten
+startLevel = 50
+startTier = master
+startGold = 100000
+startGear = epic
+exile = true
+enemyHealth = 1.5
+bosses = dace, malgar, judge, blight, archibald, doombringer
 victorySlides = true

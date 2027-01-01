@@ -68,6 +68,11 @@ export interface CampaignParameters {
    */
   startGear: StartGear
   /**
+   * the start gear and gold are hidden in the town instead of given at creation (exile.ts): the
+   * party starts with nothing, against adept enemies at most until it gets there
+   */
+  exile: boolean
+  /**
    * enemy tier of the road and act 1, the acts climbing from it to master: `start` follows
    * `startTier` (a master start meets master enemies), or a tier of its own
    */
@@ -164,6 +169,7 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   startTier: 'apprentice',
   startGold: 0,
   startGear: 'none',
+  exile: false,
   firstActTier: 'start',
   start: 'random',
   actZones: true,
@@ -225,7 +231,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('floorsPerAct', p.floorsPerAct)
   intIn('checkpointEvery', p.checkpointEvery)
   intIn('bossesPerArena', p.bossesPerArena)
-  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar', 'burningTown', 'victorySlides'] as const) bool(b)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar', 'burningTown', 'victorySlides', 'exile'] as const) bool(b)
   for (const list of LIST_OPTIONS) {
     const ids = CHOICES[list].map((c) => c.id)
     const got: unknown = p[list]

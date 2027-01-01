@@ -32,6 +32,17 @@ describe('the presets', () => {
     expect(DEFAULT_PRESET.params).toEqual({ ...demo('1-the-long-road'), start, town, bosses })
   })
 
+  it('say where they start: clean runs at level 1, scenarios above it, the end-game ones maxed', () => {
+    for (const p of PRESETS) {
+      const { startLevel, startTier, firstActTier } = p.params
+      if (p.group === 'clean') expect([startLevel, startTier], p.id).toEqual([1, 'apprentice'])
+      if (p.group === 'midgame') expect(startLevel, p.id).toBeGreaterThan(1)
+      if (p.group === 'endgame') expect([startLevel, startTier, firstActTier], p.id).toEqual([50, 'master', 'start'])
+      // the kingdom's soldiers are end-game units (levels/war.ts)
+      if (p.params.totalWar) expect(p.group, p.id).toBe('endgame')
+    }
+  })
+
   it('are the ready-made campaigns of the same name', () => {
     expect(presetById('town-on-fire')!.params).toEqual(demo('2-town-on-fire'))
     expect(presetById('lords-of-the-sands')!.params).toEqual(demo('3-lords-of-the-sands'))

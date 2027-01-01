@@ -26,6 +26,8 @@ import {
 import type { Point } from './common'
 import { SIEGE_ENV, addCornerFires, addRaids, addTownFires } from './siege'
 import type { Raid } from './siege'
+import { addStash } from './stash'
+import type { StashSpec } from './stash'
 
 /**
  * The town hub (hub model A, M1 size): a walled plaza, `WorldGameMode` with
@@ -91,6 +93,8 @@ export interface TownLayout {
   trainer: Point
   /** the townsfolk: clear of every path from an arrival to the services */
   folk: readonly Point[]
+  /** where the gear of an exiled party is hidden (exile.ts); only the main town has any */
+  stash?: readonly Point[]
 }
 
 export const TOWN_RETURN_START = 'town-return'
@@ -125,15 +129,17 @@ export interface TownSpec {
   folk: readonly TownFolk[]
   /** where the hole leads, act 1 first; `flag` is the Run flag that opens a later act (null for act 1) */
   entrances: ReadonlyArray<ExitTarget & { label: string; resetLevel: boolean; flag: string | null }>
+  /** the exiled party's gear, hidden in `layout.stash` */
+  stash?: StashSpec
   /** the burning town: the raids on it, act by act; none by default */
   raids?: readonly Raid[]
   /** with `raids`: our fire unit (`hw2/fireFiles.ts`) */
   fire?: string
 }
 
-/** Every spot of a town somebody has to stand on, arrive at or use. */
-export function townSpots(l: TownLayout): Point[] {
-  return [l.entrance, l.fromAct, l.waystone, l.shop, { x: l.shop.x, y: l.shop.y + 28 }, l.giver, l.well, l.townReturn, l.fromStart, l.trainer, ...l.folk]
+/** Every spot of a town somebody has to stand on, arrive at or use; with `stash`, the hidden gear's too. */
+export function townSpots(l: TownLayout, stash = false): Point[] {
+  return [l.entrance, l.fromAct, l.waystone, l.shop, { x: l.shop.x, y: l.shop.y + 28 }, l.giver, l.well, l.townReturn, l.fromStart, l.trainer, ...l.folk, ...(stash ? (l.stash ?? []) : [])]
 }
 
 const W = 48
@@ -160,7 +166,8 @@ export const SQUARE_TOWN: TownLayout = {
   townReturn: tile(24, 26),
   fromStart: tile(24, 34),
   trainer: tile(33, 32),
-  folk: [tile(11, 25), tile(37, 25), tile(16, 32)]
+  folk: [tile(11, 25), tile(37, 25), tile(16, 32)],
+  stash: [tile(7, 33), tile(42, 15), tile(41, 34)]
 }
 
 /** the hedge round a stock town's play area */
@@ -403,13 +410,16 @@ export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2
   })
   if (furthest !== null) lvl.link(entered, furthest)
 
+  const found = spec.stash !== undefined && layout.stash !== undefined ? addStash(lvl, spec.stash, layout.stash, entered) : null
   if (spec.raids !== undefined && spec.fire !== undefined) {
     // a stock town's houses arrive with its scenery, and are lit then
     if (built !== undefined) {
-      addTownFires(lvl, built.houses, townSpots(layout), middle, spec.fire)
+      addTownFires(lvl, built.houses, townSpots(layout, spec.stash !== undefined), middle, spec.fire)
       addCornerFires(lvl, built.width, built.height)
     }
-    addRaids(lvl, spec.raids, entrance, at('fromAct'), entered)
+    const first = addRaids(lvl, spec.raids, entrance, at('fromAct'), entered)
+    // they come when the party has its gear back
+    if (found !== null) lvl.link(found, first, 1000)
   }
 
   // a lamp on each side of the arrival road

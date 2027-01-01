@@ -302,9 +302,9 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 
 | Row | Check | Expected | Result |
 |---|---|---|---|
-| F19 | Coming near a pack in a zone or on a floor. **ASSUMED: the same spot can be filled a second time by another race** | A second race and two to four kingdom soldiers drop in, "For the kingdom!" shows, and all three sides fight. It happens once per spot. | ☐ |
-| F20 | The soldiers. **ASSUMED: `kingdom` units spawned by script fight for the party** | They attack enemies, never the party, and the party can't hurt them. Many die. | ✅ in part (2026-12-24, hw2cg_204: "allies fighting alongside"). Whether the party can hurt them is open |
-| F21 | An arena. **ASSUMED: bosses of different teams fight each other** | Three bosses who go for each other as well as for you. Soldiers arrive every 20 seconds, for two minutes at most. | ☐ |
+| F19 | Coming near a pack in a zone or on a floor. **ASSUMED: the same spot can be filled a second time by another race** | A second race drops in and fights the first. At expert one kingdom soldier comes too, at master four, with "For the kingdom!"; before that there are none, and it says "They turn on each other!". It happens once per spot. | ☐ |
+| F20 | The soldiers. **ASSUMED: `kingdom` units spawned by script fight for the party** | They attack enemies, never the party, and the party can't hurt them. Many die. | ✅ in part (2026-12-24, hw2cg_204, level 50: "allies fighting alongside"). Too strong early (2027-01-01: "they vaporized all my enemies before I get to kill them"): none at the packs before expert since then. Whether the party can hurt them is open |
+| F21 | An arena. **ASSUMED: bosses of different teams fight each other** | Three bosses who go for each other as well as for you. Soldiers arrive in waves 20 seconds apart: a single one at a time in the early acts, up to 6 waves of 4 at master. | ☐ |
 | F22 | The end of an arena, also when another boss or a soldier lands the last blow | The same victory as always. No more soldiers arrive. | ☐ |
 | F23 | The frame rate | No worse than in a normal boss fight, also with the soldiers of several waves alive. | ☐ |
 
@@ -342,6 +342,15 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | F42 | The crypt's ghost walls. **ASSUMED: `ghost_wall_n.pfb` works on a wall of ours** | Now and then a ghost comes out of a north wall. Nothing else changes. | ☐ |
 | F43 | The maze. **ASSUMED: the outdoor light (`outside.env`) works in a dungeon level** | It looks like a garden under the sky, and can be seen well enough at any hour. | ☐ |
 | F44 | The frame rate on a large floor of the castle or the corrupted castle (the most props) | As good as on the cave floors. | ☐ |
+
+**The exile** (`--exile`; on in Town on Fire, hw2cg_636).
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F45 | The prison and the way to town, at level 50 with only the starter weapon. **ASSUMED: that is enough against adept enemies with health ×1.5** | A fair fight: neither a walk-through nor a wall. No epic gear and no gold yet. | ☐ |
+| F46 | Arrive in town. **ASSUMED: one quest can have several flag missions** (stock quests mix a flag with items; none has several flags) | The quest "What they took from you" lists weapons, armor, and gold and trinkets, and ticks each off. Three markers show from anywhere. The dialogues and the other quests still work. | ☐ |
+| F47 | Pick up all three, with two players or more, and one who joins later | Everyone gets their own pieces and the gold, once, also when coming back to town or loading a save. The late joiner gets what was found. | ☐ |
+| F48 | The last of the three | About a second later the first raid climbs out of the hole, not before. | ☐ |
 
 **Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
 

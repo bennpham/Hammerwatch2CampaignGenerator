@@ -44,7 +44,8 @@ export const STOCK_TOWNS: readonly StockTown[] = [
       trainer: p(-304, -16),
       fromAct: p(-40, 16),
       entrance: p(16, 16),
-      folk: [p(-712, 40), p(-400, -16), p(-104, 8)]
+      folk: [p(-712, 40), p(-400, -16), p(-104, 8)],
+      stash: [p(-384, 200), p(-536, -240), p(-168, -240)]
     }
   },
   {
@@ -65,7 +66,8 @@ export const STOCK_TOWNS: readonly StockTown[] = [
       trainer: p(2888, -1720),
       fromAct: p(3000, -1544),
       entrance: p(3040, -1504),
-      folk: [p(2496, -1728), p(2960, -1712), p(2920, -1484)]
+      folk: [p(2496, -1728), p(2960, -1712), p(2920, -1484)],
+      stash: [p(2704, -1488), p(2632, -1904), p(3024, -1776)]
     }
   },
   {
@@ -86,7 +88,8 @@ export const STOCK_TOWNS: readonly StockTown[] = [
       trainer: p(-1072, -376),
       fromAct: p(-944, -384),
       entrance: p(-896, -384),
-      folk: [p(-1424, -400), p(-1008, -400), p(-1008, -200)]
+      folk: [p(-1424, -400), p(-1008, -400), p(-1008, -200)],
+      stash: [p(-1296, -32), p(-1256, -624), p(-920, -176)]
     }
   },
   {
@@ -107,7 +110,8 @@ export const STOCK_TOWNS: readonly StockTown[] = [
       trainer: p(-64, 88),
       fromAct: p(-136, 240),
       entrance: p(-136, 304),
-      folk: [p(64, 48), p(-16, 112), p(-232, 40)]
+      folk: [p(64, 48), p(-16, 112), p(-232, 40)],
+      stash: [p(144, -72), p(-88, -200), p(-288, -32)]
     }
   }
 ]

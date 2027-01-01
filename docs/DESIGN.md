@@ -127,6 +127,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Start tier (`startTier`, `--start-tier T`) | apprentice | apprentice … master | Start kit: `AddRewardTierUpgrade(tier)` (P3's effect) |
 | Start gold (`startGold`, `--start-gold N`) | 0 | 0–1,000,000 | Start kit: `AddRewardGold(G)` (P4's effect) |
 | Start gear (`startGear`, `--start-gear none\|Q`) | none | none, common, uncommon, rare, epic, legendary | Start kit: one `AddRewardEquipment(slot, quality, startTier)` per slot (main, offhand, head, chest, hands, feet, two accessories), into the inventory. Row S6. |
+| Exile (`exile`, `--exile`) | off | on, off | The start gear and gold are hidden in town instead of given at creation. See [The exile](#the-exile) |
 | First act's enemies (`firstActTier`, `--first-act-tier start\|T`) | start | start, apprentice … master | Enemy tier of the start road and act 1; later acts climb from it to master. `start` follows the start tier, so an Endgame start meets master enemies throughout. |
 | Preset "Endgame start" (`--endgame`, a checkbox in the app) | off | — | Level 50 + master + 100,000 gold + epic gear. Go shopping, then go straight for the final boss. Row S5. |
 | Persistent characters | on | on / off | Forced `PERSISTENT_CHARS`: a character carries over between saves and new games of this campaign. It does **not** bring in official-campaign characters (M1), nor characters from another campaign or another build of the same one (P8). Both are game limits. Every character is created in its own campaign, so start options apply once, at creation. |
@@ -159,7 +160,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Side quests | few | none / few / some |
 | Seed | random | Deterministic: same parameters + seed give the same files |
 
-**Presets** (`src/generator/config/presets.ts`; the button at the top of the app, `--preset ID`): one replaces every option, never the seed. The app starts on **The Long Road**, the balance that was played and called perfect (hw2cg_194), with the start, the town and the bosses left to the seed. The defaults in the tables above are something else: what an option left out of a `parameters.txt` or a command means. They stay as they are, so old files and seeds keep their campaign.
+**Presets** (`src/generator/config/presets.ts`; the button at the top of the app, `--preset ID`): one replaces every option, never the seed. They come in two kinds (user, 2027-01-01): **clean runs** start at level 1 and work their way up; **scenarios** drop strong characters into a world already in trouble, mid-game (Lords of the Sands) or end-game and maxed (Town on Fire, Boss Rush). The app starts on **The Long Road**, the balance that was played and called perfect (hw2cg_194), with the start, the town and the bosses left to the seed. The defaults in the tables above are something else: what an option left out of a `parameters.txt` or a command means. They stay as they are, so old files and seeds keep their campaign.
 
 **`parameters.txt`:** the app and `--params` / `--save-params` read and write every option as `option = value`, one per line, with the seed. What is left out keeps its default.
 
@@ -178,10 +179,23 @@ The game has random rooms for three looks only. For eleven more, from its own du
 
 An option (`totalWar`, `--total-war`, off): the depths of hell have risen, and everyone fights everyone. Every race and boss already has a team, and an actor attacks any other team it sees; the official levels just keep them apart. The `kingdom` race is on the party's team.
 
-- **Fronts** (zones, the start road, floors): when the party comes near a pack, a pack of a rival race and a few kingdom soldiers drop into it. The rival is of the act's tier and drawn per act.
-- **Arenas:** at least three bosses, each on its own side, who fight each other as well as the party. The kingdom sends soldiers in waves until the fight is won.
-- **Unit budget** (`levels/war.ts`), so the frame rate holds: a front fires once; at most 6 per zone and 2 per floor; 2 to 4 soldiers each, by tier; 6 waves per arena, 20 seconds apart.
+**What it is for** (user, 2027-01-01): a normal campaign is a clean run, from level 1 up. Total war is a scenario, like opening a city builder on a big city that is already on fire: characters at or near the top, against very strong enemies. So the preset Town on Fire starts at level 50 with epic gear and has master enemies throughout. The option still works from level 1, but the kingdom then stays mostly out of it.
+
+- **Fronts** (zones, the start road, floors): when the party comes near a pack, a pack of a rival race drops into it. The rival is of the act's tier and drawn per act. Kingdom soldiers join by tier: none at apprentice and adept, 1 at expert, 4 at master. The game has them at master tier only, so earlier they would win every fight, and their kills pay the party nothing.
+- **Arenas:** at least three bosses, each on its own side, who fight each other as well as the party. The kingdom sends soldiers in waves until the fight is won: 2 waves of 1 at apprentice, 3 of 1 at adept, 5 of 2 at expert, 6 of 4 at master. Before master, the first comes after 20 seconds.
+- **Unit budget** (`levels/war.ts`), so the frame rate holds: a front fires once; at most 6 per zone and 2 per floor; an arena's waves are 20 seconds apart.
 - Fallen allies pay nothing. Kills made by others give the party nothing either, but an arena is won however its bosses die.
+
+## The exile
+
+An option (`exile`, `--exile`, off; on in Town on Fire; the user's idea, 2027-01-01): the party was banished with nothing, and has to get its things back. It only does something with start gear or start gold.
+
+- **The start:** level and tier come with the character, the gear and gold don't. Until the town, enemies are adept at most, whatever act 1 has: the party fights with its starter weapons.
+- **The town:** the start gear and gold lie in up to three places (weapons, armor, trinkets and gold), each with a marker, and a quest counts them. Picking one up pays **everyone** in the party a set of their own, once per character; a late joiner gets what was found so far.
+- **With the burning town,** the first raid waits for the last of the three.
+- **No gate:** the hole and the waystone work all along, so a party that wants to go down without its gear can.
+
+The places are fixed per town (`stash` in `catalog/stockTowns.ts`): free, dry and reachable, and the fires keep clear of them. Code: `exile.ts`, `levels/stash.ts`. Rows F45 to F48.
 
 ## The burning town
 

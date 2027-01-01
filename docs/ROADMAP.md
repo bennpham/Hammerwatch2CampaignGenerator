@@ -24,7 +24,9 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 
 **Fixed 2027-01-01, from play** (2026-12-31, Town on Fire #221), to be played again:
 - **The burning town showed no fire** (row F31). Campfires lie unlit unless told otherwise, and two per house would not have been a burning town anyway. Houses now burn along their walls, and trees burn too.
-- **The guards beat the raid too easily** (row F32). A kingdom soldier has 1,300 HP or more, act 1's raiders about 20. Now the soldiers come only after the last wave, one to three of them, and the waves grow. The soldiers of `--total-war` are the same ones, on the floors and in the arenas from act 1 on, and are unchanged.
+- **The guards beat the raid too easily** (row F32). A kingdom soldier has 1,300 HP or more, act 1's raiders about 20. Now the soldiers come only after the last wave, one to three of them, and the waves grow.
+- **The soldiers of total war won the early acts alone** (row F20), and their kills pay no XP. Now they come by tier: none at the packs before expert. And total war is for maxed characters (DESIGN.md): the preset Town on Fire starts at level 50, with master enemies throughout, and its ready-made campaign is now #636.
+- **The exile** (rows F45 to F48, the user's idea): in Town on Fire the epic gear and the gold now come after the prison escape. They are hidden in three places in the burning town, and the last one brings the first raid.
 
 **Ideas for later** (from play, not planned yet):
 - **A town to save first** (user, 2026-12-24). You arrive and monsters have taken the town over. Free it and its people first; only then do the shops, the giver and the jobs open. To settle: the way on must still be clear if the party dies there (they revive in town), nobody may be locked out of a town that is never freed, and an official town needs its enemy spots chosen by hand. Pieces we have: the shops that open by a flag (`--quest-shops`), the fronts and soldiers of `--total-war`.

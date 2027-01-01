@@ -31,6 +31,7 @@ export const FLAGS: Readonly<Record<keyof CampaignParameters, string>> = {
   startTier: 'start-tier',
   startGold: 'start-gold',
   startGear: 'start-gear',
+  exile: 'exile',
   firstActTier: 'first-act-tier',
   start: 'start',
   actZones: 'act-zones',

@@ -36,6 +36,7 @@ const NOTES: Readonly<Record<keyof CampaignParameters, string>> = {
   startTier: 'apprentice, adept, expert or master',
   startGold: '0 to 1000000',
   startGear: 'none, common, uncommon, rare, epic or legendary',
+  exile: 'the start gear and gold are hidden in town, to be found first; you start with nothing',
   firstActTier: "act 1's enemies: start (the start tier), apprentice, adept, expert or master",
   start: 'random, road, beach, escape or desert',
   actZones: "an outdoor zone before each act's floors",

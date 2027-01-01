@@ -166,7 +166,8 @@ export function App(): React.JSX.Element {
             {result.summary.progression.startKit !== null && (
               <>
                 {' '}
-                New characters start at level {result.summary.progression.startKit.level}, {result.summary.progression.startKit.tier}, with {result.summary.progression.startKit.gold.toLocaleString('en')} gold.
+                New characters start at level {result.summary.progression.startKit.level}, {result.summary.progression.startKit.tier}, with {result.summary.progression.startKit.gold.toLocaleString('en')} gold
+                {result.summary.progression.startKit.hidden ? ' and their gear hidden in town.' : '.'}
               </>
             )}
           </p>

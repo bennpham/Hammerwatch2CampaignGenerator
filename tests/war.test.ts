@@ -8,7 +8,7 @@ import { TIERS } from '../src/generator/catalog/themes'
 import { validateParameters } from '../src/generator/config/parameters'
 import { readLevel } from '../src/generator/hw2/levelReader'
 import type { Hw2Script } from '../src/generator/hw2/model'
-import { ALLIES_PER_TIER, REINFORCEMENTS, spreadFronts } from '../src/generator/levels/war'
+import { ARENA_HELP, FRONT_ALLIES, spreadFronts } from '../src/generator/levels/war'
 import { HW2_ROOT, teamOf } from './hw2Install'
 
 function gen(params: Partial<CampaignParameters> = {}, seed = 42) {
@@ -129,9 +129,10 @@ describe('total war', () => {
       const all = arena(r, a.number)
       expect(all.some((s) => s.params.some((p) => p.name === 'UnitProperties'))).toBe(false)
       const waves = all.filter((s) => s.label?.startsWith('reinforcements'))
-      expect(waves).toHaveLength(REINFORCEMENTS)
+      const help = ARENA_HELP[a.tier as (typeof TIERS)[number]]
+      expect(waves).toHaveLength(help.waves)
       const soldiers = all.filter((s) => s.label === 'kingdom')
-      expect(soldiers).toHaveLength(REINFORCEMENTS * ALLIES_PER_TIER[a.tier as (typeof TIERS)[number]])
+      expect(soldiers).toHaveLength(help.waves * help.soldiers)
       expect(soldiers.every((s) => param(s, 'AggroEnemy') === true)).toBe(true)
       // victory ends the waves still to come, and is reached
       const over = all.find((s) => s.label === 'war over')!
@@ -139,6 +140,14 @@ describe('total war', () => {
       expect(play(all, endsOf(all))).toBe(1)
     }
     expect(gen({ totalWar: true, bossesPerArena: 4 }).summary.acts.every((a) => a.companions.length === 3)).toBe(true)
+  })
+
+  it('leaves weak enemies to the party: soldiers in numbers come only where the enemies are their match', () => {
+    expect([FRONT_ALLIES.apprentice, FRONT_ALLIES.adept]).toEqual([0, 0])
+    for (const [i, t] of TIERS.slice(1).entries()) {
+      expect(FRONT_ALLIES[t]).toBeGreaterThanOrEqual(FRONT_ALLIES[TIERS[i]])
+      expect(ARENA_HELP[t].waves * ARENA_HELP[t].soldiers).toBeGreaterThan(ARENA_HELP[TIERS[i]].waves * ARENA_HELP[TIERS[i]].soldiers)
+    }
   })
 
   it('knows who fights whom', () => {

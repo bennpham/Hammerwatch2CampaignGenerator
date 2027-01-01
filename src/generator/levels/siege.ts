@@ -122,9 +122,10 @@ export function raidLeader(race: string): string {
   return elites[0] ?? raiders(race)[0]
 }
 
-/** The raids, acts in order. `hole` is where they climb out, `guard` where the soldiers come in. */
-export function addRaids(lvl: Hw2Level, raids: readonly Raid[], hole: Point, guard: Point, entered: Hw2Script): void {
+/** The raids, acts in order. `hole` is where they climb out, `guard` where the soldiers come in. Returns what starts the first one, unless it has been. */
+export function addRaids(lvl: Hw2Level, raids: readonly Raid[], hole: Point, guard: Point, entered: Hw2Script): Hw2Script {
   let next: Hw2Script | null = null
+  let first: Hw2Script | null = null
   raids.forEach((raid, i) => {
     const y = hole.y - 160 - 64 * i
     const go = lvl.addScript('ScriptLink', hole.x + 64, y, [], { triggerTimes: 1, label: `raid ${i + 1}` })
@@ -145,10 +146,12 @@ export function addRaids(lvl: Hw2Level, raids: readonly Raid[], hole: Point, gua
     for (let s = 0; s < raid.allies; s++) lvl.link(help, soldier(lvl, s, guard, 14, true), 100 * (s + 1))
     // only the furthest open act's raid: each check falls back (OnFalse) to the act before it
     const fresh = lvl.addScript('CheckFlag', hole.x + 32, y, [P.str('Flag', raid.doneFlag), P.ids('OnFalse', [go.id])], { label: raid.doneFlag })
+    first ??= fresh
     next =
       raid.openFlag === null
         ? fresh
         : lvl.addScript('CheckFlag', hole.x, y, [P.str('Flag', raid.openFlag), P.ids('OnTrue', [fresh.id]), ...(next !== null ? [P.ids('OnFalse', [(next as Hw2Script).id])] : [])], { label: raid.openFlag })
   })
   if (next !== null) lvl.link(entered, next)
+  return first!
 }

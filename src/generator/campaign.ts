@@ -13,6 +13,7 @@ import type { BuiltTheme, FloorTheme, Tier } from './catalog/themes'
 import type { FloorLook } from './catalog/floorLooks'
 import { START_KINDS } from './config/parameters'
 import type { CampaignParameters, StartKind } from './config/parameters'
+import { exileTier, isExile } from './exile'
 import { npcTextures } from './hw2/textFiles'
 import { FROM_ACT_FLOOR } from './levels/bossArena'
 import { planFloorLayout } from './levels/floorLayout'
@@ -192,6 +193,12 @@ export function firstActTierOf(params: Pick<CampaignParameters, 'firstActTier' |
   return params.firstActTier === 'start' ? params.startTier : params.firstActTier
 }
 
+/** The enemy tier of the start levels: that of act 1, unless the party has yet to find its gear. */
+export function startTierOf(params: CampaignParameters): Tier {
+  const tier = firstActTierOf(params)
+  return isExile(params) ? exileTier(tier) : tier
+}
+
 /** Bosses for N acts: spread over the usable ladder, weakest first, the strongest last. */
 export function bossLadder(acts: number, only: readonly string[] = []): BossDef[] {
   const fit = allowed(BOSSES.filter((b) => b.status !== 'broken').map((b) => b.id), only)
@@ -229,7 +236,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const giverBody = pick(rand, bodies)
   const firstTier = firstActTierOf(params)
   const racesAt = (tier: Tier): readonly string[] => allowed(racesForTier(tier), params.races)
-  const roadRace = pick(rand, racesAt(firstTier))
+  const roadTier = startTierOf(params)
+  const roadRace = pick(rand, racesAt(roadTier))
   const ladder = bossLadder(params.acts, params.bosses)
   const looks = actThemes(params.themes)
 
@@ -336,7 +344,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   let roadInvaders: string | null = null
   if (params.totalWar) {
     const rival = (race: string, tier: Tier): string => pick(rand, allowed(racesForTier(tier).filter((r) => atWar(r, race)), params.races))
-    roadInvaders = rival(roadRace, firstTier)
+    roadInvaders = rival(roadRace, roadTier)
     for (const act of acts) act.invaders = rival(act.race, act.tier)
   }
 

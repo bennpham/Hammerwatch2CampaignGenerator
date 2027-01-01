@@ -227,6 +227,7 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
           ])}
           {number('startGold', 'Start gold', '', 1000)}
         </div>
+        {check('exile', 'Exiled: you start with nothing, and find your start gear and gold hidden in town')}
         {check('tierUps', "Tier-ups: the town and each act boss raise you to the next act's tier")}
         <label className="check strong">
           <input type="checkbox" checked={endgameOn} onChange={(e) => set(e.target.checked ? endgame : plainStart)} />

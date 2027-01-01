@@ -8,6 +8,8 @@ import { floorTheme } from '../src/generator/catalog/themes'
 import { renderLevel } from '../src/generator/hw2/levelWriter'
 import type { Hw2Level } from '../src/generator/hw2/model'
 import { buildBossArena } from '../src/generator/levels/bossArena'
+import { ARENA_HELP } from '../src/generator/levels/war'
+import type { ArenaHelp } from '../src/generator/levels/war'
 import { HW2_ROOT } from './hw2Install'
 import { PLAYER_RADIUS, UnitShapes, WalkMap, walkMap } from './walkability'
 
@@ -15,12 +17,12 @@ const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8]
 /** ragged rooms: a prop placed by hand may meet a wall there, and is left out */
 const CAVES = ['sinkage', 'shock_widow', 'doombringer']
 const text = { title: 't', text: 't' }
-const arena = (id: string, dressSeed: number, more: { allies?: number; crowd?: boolean } = {}): Hw2Level =>
+const arena = (id: string, dressSeed: number, more: { help?: ArenaHelp; crowd?: boolean } = {}): Hw2Level =>
   buildBossArena({
     theme: floorTheme('cave_light')!,
     boss: BOSSES.find((b) => b.id === id)!,
     companions: more.crowd === true ? COMPANIONS.filter((b) => b.id !== id).slice(0, 3) : undefined,
-    allies: more.allies,
+    help: more.help,
     dressSeed,
     victoryFlag: 'v',
     home: { level: 'levels/x/town.lvl', startId: 'back' },
@@ -142,7 +144,7 @@ describe.skipIf(HW2_ROOT === null)('boss arena looks, against the game files', (
   for (const b of BOSSES) {
     it(`keeps ${b.name}'s fight clear, and everything within reach`, () => {
       for (const seed of SEEDS) {
-        const l = arena(b.id, seed, { allies: 3, crowd: true })
+        const l = arena(b.id, seed, { help: ARENA_HELP.master, crowd: true })
         const at = `${b.id} seed ${seed}`
         const map = walkMap(assets, area, l.units, [], shapes)
         const start = l.scripts.find((s) => s.cls === 'LevelStart')!

@@ -59,6 +59,7 @@ export function stockTownSweep(id: StockTownId): void {
       const spots: Array<[string, { x: number; y: number }, number]> = [
         ['fromStart', l.fromStart, 16], ['townReturn', l.townReturn, 16], ['fromAct', l.fromAct, 16], ['entrance', l.entrance, 24], ['waystone', l.waystone, 24],
         ['well', l.well, 24], ['shop', l.shop, 24], ['shop front', { x: l.shop.x, y: l.shop.y + 28 }, 16], ['keeper', { x: l.shop.x, y: l.shop.y - 20 }, 12], ['giver', l.giver, 16], ['trainer', l.trainer, 16],
+        ...l.stash!.map((p, i): [string, { x: number; y: number }, number] => [`gear ${i + 1}`, p, 24]),
         ...l.folk.map((p, i): [string, { x: number; y: number }, number] => [`folk ${i + 1}`, p, 16])
       ]
       const bad: string[] = []

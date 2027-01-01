@@ -110,7 +110,7 @@ describe('progression options', () => {
       expect(trigger.connections).toEqual([[reset.id, 0]])
       expect(reset.connections).toEqual([[finish.id, 100]])
     }
-    expect(r.summary.progression.startKit).toEqual({ level: 15, tier: 'expert', gold: 5000, gear: 'none' })
+    expect(r.summary.progression.startKit).toEqual({ level: 15, tier: 'expert', gold: 5000, gear: 'none', hidden: false })
     expect(file(r.files, 'info.xml')).toContain('New characters start with level 15, expert, 5000 gold.')
   })
 

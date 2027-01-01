@@ -5,7 +5,7 @@ import { atWar } from '../../src/generator/catalog/enemies'
 import type { Tier } from '../../src/generator/catalog/themes'
 import { readLevel } from '../../src/generator/hw2/levelReader'
 import type { Hw2Script } from '../../src/generator/hw2/model'
-import { ALLIES_PER_TIER, MAX_FLOOR_FRONTS, MAX_FRONTS } from '../../src/generator/levels/war'
+import { FRONT_ALLIES, MAX_FLOOR_FRONTS, MAX_FRONTS } from '../../src/generator/levels/war'
 
 const param = (s: Hw2Script, name: string): unknown => s.params.find((p) => p.name === name)?.value
 
@@ -38,7 +38,7 @@ export function warFronts(seed: number, start: CampaignParameters['start'], zone
       expect(own).toHaveLength(1)
       expect(atWar(race, own[0]), `${race} against ${own[0]}`).toBe(true)
       const allies = fired.filter((s) => s.cls === 'SpawnUnit')
-      expect(allies.length).toBe(ALLIES_PER_TIER[act > 0 ? (r.summary.acts[act - 1].tier as Tier) : 'apprentice'])
+      expect(allies.length).toBe(FRONT_ALLIES[act > 0 ? (r.summary.acts[act - 1].tier as Tier) : 'apprentice'])
       for (const s of allies) {
         expect(String(param(s, 'UnitType'))).toMatch(/kingdom_/)
         expect([param(s, 'NoLootEnemy'), param(s, 'NoExperienceEnemy')]).toEqual([true, true])

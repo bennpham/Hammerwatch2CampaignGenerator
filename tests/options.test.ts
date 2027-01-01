@@ -37,6 +37,7 @@ const CHANGED: CampaignParameters = {
   startTier: 'expert',
   startGold: 1234,
   startGear: 'rare',
+  exile: true,
   firstActTier: 'adept',
   start: 'beach',
   actZones: false,

@@ -8,6 +8,7 @@ import type { Point } from './common'
 import { ARENA_H, ARENA_W, arenaLook } from '../catalog/arenas'
 import { dressArena } from './arenaDressing'
 import { addReinforcements } from './war'
+import type { ArenaHelp } from './war'
 
 /** total XP for level 50 (PlayerRecord.as: 1000 · L², cumulative), as the P2 probe gave */
 const LEVEL_50_XP = 2401000
@@ -47,8 +48,8 @@ export interface BossArenaSpec {
    * without it every boss keeps its own team and fights the others too (total war)
    */
   companionTeam?: string
-  /** total war: kingdom soldiers per wave of reinforcements */
-  allies?: number
+  /** total war: the kingdom's reinforcements */
+  help?: ArenaHelp
   /** quest the kill finishes (it also has a kill mission; this makes sure); none in probes */
   quest?: string
   victoryFlag: string
@@ -400,7 +401,7 @@ export function buildBossArena(spec: BossArenaSpec): Hw2Level {
     }
     addCountdown(lvl, ends, won)
   }
-  if (spec.allies !== undefined) addReinforcements(lvl, { x: ARRIVE_AT.x, y: px(H - 9) }, spec.allies, stepIn, won)
+  if (spec.help !== undefined) addReinforcements(lvl, { x: ARRIVE_AT.x, y: px(H - 9) }, spec.help, stepIn, won)
   const win = lvl.addScript('AnnounceText', BOSS_AT.x + 96, BOSS_AT.y, [P.str('Title', spec.victory.title), P.str('Text', spec.victory.text)])
   lvl.link(won, win)
   if (spec.quest !== undefined) {
