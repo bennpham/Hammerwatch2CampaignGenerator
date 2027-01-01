@@ -99,6 +99,12 @@ The game has two, one for skill points and one for attribute points [VERIFIED in
 
 ## Levers for the generator options
 
+### Tougher or more enemies
+
+- **The game scales by players already:** `GetMaxHp` (`CompositeActorBehavior.as:323`) = base × (1 + `g_mpEnemyHealthScale` × the unit's `mp-scale-fact`) × `Tweak::EnemyHealthMul`. The scale is 0 alone, 0.78 for two, 1.66 for three and 2.45 for four players (`BaseGameMode.as:1866`) [VERIFIED by code]. Numbers and damage don't change with players.
+- `EnemyHealthMul` is the difficulty (0.66 / 1 / 1.25 / 1.5) × `EnemyHPMul` (`scripts/Data/Misc.as`): `enemyHealth` patches that one. ASSUMED → **F36**.
+- A pack's size is rolled in `PlaceEnemies.as` from the scheme's `amount`. `EnemyPlacementAmountMaxMul` only moves the limits per kind of enemy, so `enemyCount` patches both. ASSUMED → **F37**.
+
 ### "XP rate ×N" (ranked)
 
 1. **Override `scripts/Data/Player.as` with a patched `XPScale`.** ← **chosen lever, built (M2).**

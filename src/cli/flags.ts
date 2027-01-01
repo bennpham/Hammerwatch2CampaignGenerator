@@ -25,6 +25,8 @@ export const FLAGS: Readonly<Record<keyof CampaignParameters, string>> = {
   debugTools: 'debug',
   tierUps: 'tier-ups',
   xpMultiplier: 'xp',
+  enemyHealth: 'enemy-health',
+  enemyCount: 'enemy-count',
   startLevel: 'start-level',
   startTier: 'start-tier',
   startGold: 'start-gold',

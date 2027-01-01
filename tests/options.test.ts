@@ -31,6 +31,8 @@ const CHANGED: CampaignParameters = {
   debugTools: true,
   tierUps: false,
   xpMultiplier: 2.5,
+  enemyHealth: 1.5,
+  enemyCount: 1.25,
   startLevel: 20,
   startTier: 'expert',
   startGold: 1234,

@@ -36,6 +36,21 @@ A **desert** biome (`desert_*` + `doodads/terrain` cacti and rocks) and a **snow
   - pieces `flat_128/256`, `lane_h|v_*`, `crn_*_256`, `x_256/512*`, `wall_*_256`, `divider_*`, `secret_small_*`, `storage_small_*`, `exit_<dir>_<up|dn>`, `dst_*`, `__randomcave_*_exit_*`;
   - each holds real tiles, walls and lights; `*_system.pfb` picks a variant;
   - `__base/__all_<piece>.pfb` swaps the theme on `GlobalEventTrigger theme_<x>`.
+<a id="looks-for-our-own-floors"></a>
+- **Looks for our own floors** [VERIFIED by a scan, 2026-12-31]. The random rooms use 41 different `__base` placeholders. Each has one `GlobalEventTrigger theme_<x>` per look it exists in:
+
+  | Look | Placeholders | Missing |
+  |---|---|---|
+  | `cave_light`, `cave_dark` | 41 | nothing |
+  | `prison`, `crypt`, `sewer` | 37 | the four round cave corners (`_cave_crn_*`) |
+  | `hideout` | 36 | the deeper exits |
+  | `spidercave` | 33 | the deeper exits, storage rooms |
+  | `thievestower`, `superbia` | 33 | the deeper exits, round corners |
+  | `obsidian` | 7 | most |
+  | the others | 0–2 | not made for this |
+
+  - Stock levels that use them: `crypt_1/2/4`, `sewer_1/2`, `hideout`, `spidercave`, `floor_*` of the thieves' tower, `superbia_1–4`. No stock level fires `theme_crypt` or `theme_sewer` on a random room.
+  - A random room is **not** only placeholders: the walls, floor tiles and props between them are its own look's (`prison_tiles`, `doodads/walls/prison/…`). Another look's event would give a patchwork.
 - **Region segments** for outdoor regions: `region_his/segment_1..3[a-d].pfb` (Hammer Island) and `region_ffl/` (Fallowfields).
 - **Level-specific sets:** `level_bb_hollows`, `level_ffl_crypt`, `level_his_hideout`, `level_his_spidercave`, `level_his_wolfcave`, `level_maze`, `level_spire`, `his_cellar`, `ffl_sewers`.
 - **Random-cave rooms:** `A/levels/_random/{cave_light,cave_dark,cave_silt,prison}/` (see [levels-and-linking.md](levels-and-linking.md#the-games-random-caves-dungeon-floors-verified-structure)).

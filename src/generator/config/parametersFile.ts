@@ -28,6 +28,8 @@ const NOTES: Readonly<Record<keyof CampaignParameters, string>> = {
   debugTools: 'testing aid: a statue in each arena that kills the boss',
   tierUps: "the town and each act boss raise you to the next act's tier",
   xpMultiplier: '0.5 to 20',
+  enemyHealth: '0.5 to 5: health of enemies and bosses, on top of the scaling by players',
+  enemyCount: '1 to 3: enemies per pack',
   startLevel: '1 to 50',
   startTier: 'apprentice, adept, expert or master',
   startGold: '0 to 1000000',

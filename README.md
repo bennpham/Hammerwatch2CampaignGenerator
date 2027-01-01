@@ -44,7 +44,7 @@ npm run gen -- --town haarts --hub acts --save-params parameters.txt --install
 npm run gen -- --params parameters.txt --install   # the same campaign again
 ```
 
-The app loads and saves the same `parameters.txt`, and shows the chain of acts before you install.
+The app starts on a preset, The Long Road; "Load preset…" at the top has the others, and `--preset long-road` is the same one here. It loads and saves the same `parameters.txt`, and shows the chain of acts before you install.
 
 Then pick "Hammerwatch 2 Campaign #42" in the scenario list. Turn off Workshop resource mods while testing.
 

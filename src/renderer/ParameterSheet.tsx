@@ -24,7 +24,7 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
   const set = (patch: Partial<Params>): void => onChange({ ...params, ...patch })
 
   const number = (key: KeyOf<number>, label: string, hint = '', step = 1): React.JSX.Element => {
-    const [min, max] = key === 'xpMultiplier' ? init.xpRange : init.limits[key]
+    const [min, max] = key === 'xpMultiplier' || key === 'enemyHealth' || key === 'enemyCount' ? init.multipliers[key] : init.limits[key]
     return (
       <label data-option={key}>
         <span>
@@ -177,7 +177,10 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
         <div className="grid">
           {select('firstActTier', "First act's enemies", [['start', 'Match the start tier'], ...TIERS])}
           {number('bossesPerArena', 'Bosses per arena', 'strong starts')}
+          {number('enemyHealth', 'Enemy health ×', 'bosses too', 0.25)}
+          {number('enemyCount', 'Enemies per pack ×', 'outdoors and below', 0.25)}
         </div>
+        <p className="muted small">The game already gives enemies more health for every extra player; this comes on top. Like the XP multiplier, it patches the game&apos;s scripts from your own folder, for this campaign only.</p>
         {check('totalWar', 'Total war: everyone fights everyone, with the kingdom on your side')}
         {check('burningTown', 'Burning town: houses on fire, and a raid on the town in every act')}
         {chips('races', 'Enemy races')}

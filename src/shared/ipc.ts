@@ -1,4 +1,4 @@
-import type { CampaignParameters, CampaignSummary, Choice, ListOption } from '../generator'
+import type { CampaignParameters, CampaignSummary, Choice, ListOption, MultiplierOption, Preset, PresetGroup } from '../generator'
 
 /** Contract between the Electron main process and the renderer. */
 
@@ -22,12 +22,15 @@ export type LoadParametersResult = { ok: true; message: string; params: Campaign
 
 export interface InitialState {
   settings: AppSettings
+  /** the default preset's options */
   defaults: CampaignParameters
+  presets: readonly Preset[]
+  presetGroups: ReadonlyArray<{ id: PresetGroup; label: string }>
   /** what the list options can hold */
   choices: Readonly<Record<ListOption, readonly Choice[]>>
   /** smallest and largest value of the whole-number options */
-  limits: Readonly<Record<Exclude<NumberOption, 'xpMultiplier'>, readonly [number, number]>>
-  xpRange: readonly [number, number]
+  limits: Readonly<Record<Exclude<NumberOption, MultiplierOption>, readonly [number, number]>>
+  multipliers: Readonly<Record<MultiplierOption, readonly [number, number]>>
   /** the "Endgame start" preset's start options */
   endgame: Pick<CampaignParameters, 'startLevel' | 'startTier' | 'startGold' | 'startGear'>
 }

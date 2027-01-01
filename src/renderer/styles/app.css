@@ -243,3 +243,34 @@ code {
     grid-template-columns: 1fr;
   }
 }
+.presets {
+  width: min(640px, 92vw);
+  max-height: 85vh;
+  padding: 0;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.presets::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+.presets-body {
+  padding: 16px;
+}
+.presets dl {
+  margin: 0;
+}
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.preset dt {
+  font-weight: 600;
+}
+.preset dd {
+  margin: 2px 0 0;
+}

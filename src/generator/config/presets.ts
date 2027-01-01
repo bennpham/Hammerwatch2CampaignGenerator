@@ -1,0 +1,121 @@
+import { DEFAULT_PARAMETERS, ENDGAME_START } from './parameters'
+import type { CampaignParameters } from './parameters'
+
+/**
+ * Ready-made option sets for the app and `--preset`. One replaces every option;
+ * the seed stays the user's. `DEFAULT_PARAMETERS` is not the first of them on
+ * purpose: it is what an option left out of a `parameters.txt` or a command
+ * means, so changing it would change old files. The app starts on
+ * `DEFAULT_PRESET`.
+ */
+
+export type PresetGroup = 'journey' | 'chaos' | 'quick'
+
+export const PRESET_GROUPS: ReadonlyArray<{ id: PresetGroup; label: string }> = [
+  { id: 'journey', label: 'Full campaigns' },
+  { id: 'chaos', label: 'Chaos' },
+  { id: 'quick', label: 'Short ones' }
+]
+
+export interface Preset {
+  id: string
+  group: PresetGroup
+  label: string
+  /** what to expect, for the player */
+  description: string
+  params: CampaignParameters
+}
+
+/** What the first full run with friends played (hw2cg_194, "perfect balance"): don't change its numbers without asking. */
+const LONG_ROAD: Partial<CampaignParameters> = {
+  acts: 4,
+  floorsPerAct: 3,
+  checkpointEvery: 2,
+  zoneSize: 'medium',
+  sideQuests: 'some',
+  questShops: true,
+  trainer: true,
+  lootAmount: 'high',
+  xpMultiplier: 6,
+  victorySlides: true
+}
+
+const preset = (group: PresetGroup, id: string, label: string, description: string, params: Partial<CampaignParameters>): Preset => ({
+  id,
+  group,
+  label,
+  description,
+  params: { ...DEFAULT_PARAMETERS, name: label, ...params }
+})
+
+export const PRESETS: readonly Preset[] = [
+  preset('journey', 'long-road', 'The Long Road', 'The default. 4 acts of 3 floors from level 1, XP ×6, with jobs, shops and a trainer. About 3 hours with friends.', LONG_ROAD),
+  preset('journey', 'hard-road', 'The Hard Road', 'The Long Road with tougher enemies and bosses (health ×1.5), and more of them (×1.5).', { ...LONG_ROAD, enemyHealth: 1.5, enemyCount: 1.5 }),
+  preset('journey', 'lords-of-the-sands', 'Lords of the Sands', 'Big open zones, a new town for every act, and two bosses per arena. 3 acts of 2 floors, starting at adept.', {
+    acts: 3,
+    floorsPerAct: 2,
+    checkpointEvery: 2,
+    start: 'desert',
+    town: 'aventurine',
+    hub: 'acts',
+    zoneSize: 'large',
+    bossesPerArena: 2,
+    sideQuests: 'some',
+    questShops: true,
+    trainer: true,
+    lootAmount: 'high',
+    xpMultiplier: 8,
+    startLevel: 8,
+    startTier: 'adept',
+    startGold: 3000,
+    startGear: 'uncommon',
+    bosses: ['barrington', 'shock_widow', 'dace', 'malgar', 'blight'],
+    victorySlides: true
+  }),
+  preset('chaos', 'town-on-fire', 'Town on Fire', 'Total war and a burning town: raids, soldiers on your side, and three bosses per arena who also fight each other. 4 acts of 2 floors.', {
+    acts: 4,
+    floorsPerAct: 2,
+    checkpointEvery: 2,
+    start: 'escape',
+    town: 'scalem',
+    totalWar: true,
+    burningTown: true,
+    sideQuests: 'some',
+    questShops: true,
+    trainer: true,
+    lootAmount: 'high',
+    xpMultiplier: 5,
+    startLevel: 10,
+    startTier: 'adept',
+    startGold: 5000,
+    startGear: 'rare',
+    firstActTier: 'apprentice',
+    races: ['pirate', 'thief', 'horde', 'corsair', 'empire_guard', 'wolf_demon', 'troll', 'empire', 'archon', 'rotten'],
+    victorySlides: true
+  }),
+  preset('chaos', 'boss-rush', 'Boss Rush', 'Start maxed: level 50 with epic gear. 4 short acts, two bosses in every arena.', {
+    ...ENDGAME_START,
+    acts: 4,
+    floorsPerAct: 1,
+    checkpointEvery: 1,
+    actZones: false,
+    sideQuests: 'none',
+    trainer: true,
+    lootAmount: 'high',
+    bossesPerArena: 2
+  }),
+  preset('quick', 'short-trip', 'Short Trip', 'One evening: 2 acts of 2 floors, with faster leveling (XP ×10).', {
+    ...LONG_ROAD,
+    acts: 2,
+    floorsPerAct: 2,
+    zoneSize: 'small',
+    xpMultiplier: 10
+  }),
+  preset('quick', 'bare-bones', 'Bare Bones', "Every option at the generator's own starting value: normal XP and loot, no extras. Slow leveling.", {})
+]
+
+export const DEFAULT_PRESET = PRESETS[0]
+
+export function presetById(id: string): Preset | undefined {
+  return PRESETS.find((p) => p.id === id)
+}

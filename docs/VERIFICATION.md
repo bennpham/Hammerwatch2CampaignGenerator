@@ -324,6 +324,13 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | F24 | After the final boss. **ASSUMED: popups opened on top of each other close one at a time** (by code they do; no stock level opens two at once) | Two black screens with a title, a short story text and a Next button, in order: the way down, what comes after. Next (or Escape) closes one at a time. Then the usual victory window, then the hole home. The game log shows no error. | ☐ |
 | F35 | A new game, alone and with friends. **ASSUMED: `AllPlayersAreaTrigger` fires once every player's character is standing there, and a popup opens properly in a start level** (stock levels use the trigger for doors and the popup in an arena; by code both should work) | A second after the last player has made or picked a character, everybody sees one black screen, "How it begins", with a Begin button. Nobody gets it over their character window. It doesn't come back after Continue, or on walking back to the start. | ☐ |
 
+**Tougher and more enemies.** `--enemy-health N`, `--enemy-count N`, or the preset The Hard Road (×1.5 each).
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F36 | Hit an enemy and a boss. **ASSUMED: a patched `Misc.as` is used like the patched `Player.as` (P5)** | They take as many more hits as the multiplier says. The game log shows no script error. | ☐ |
+| F37 | Look at the packs outdoors and on a floor. **ASSUMED: the same for `PlaceEnemies.as`** | Packs are clearly bigger by about the multiplier, and the game stays smooth. | ☐ |
+
 **Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
 
 | Row | Check | Expected | Result |

@@ -1,17 +1,20 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { CHOICES, DEFAULT_PARAMETERS, ENDGAME_START, LIMITS, XP_MULTIPLIER_RANGE, generateCampaign } from '../generator'
+import { CHOICES, DEFAULT_PARAMETERS, DEFAULT_PRESET, ENDGAME_START, LIMITS, MULTIPLIER_RANGES, PRESETS, PRESET_GROUPS, generateCampaign } from '../generator'
 import type { CampaignParameters } from '../generator'
 import type { InitialState } from '../shared/ipc'
 import { ActChain } from './ActChain'
 import { ParameterSheet } from './ParameterSheet'
+import { PresetGuide } from './PresetGuide'
 
 const init: InitialState = {
   settings: { hammerwatchPath: '', keepSource: false },
   defaults: DEFAULT_PARAMETERS,
   choices: CHOICES,
   limits: LIMITS,
-  xpRange: XP_MULTIPLIER_RANGE,
+  multipliers: MULTIPLIER_RANGES,
+  presets: PRESETS,
+  presetGroups: PRESET_GROUPS,
   endgame: ENDGAME_START
 }
 const sheet = (params: Partial<CampaignParameters> = {}): string => renderToStaticMarkup(<ParameterSheet init={init} params={{ ...DEFAULT_PARAMETERS, ...params }} onChange={() => {}} />)
@@ -36,6 +39,18 @@ describe('the parameter sheet', () => {
   it('locks the quest shops without side quests', () => {
     expect(/data-option="questShops"><input[^>]*>/.exec(sheet({ sideQuests: 'none' }))![0]).toContain('disabled')
     expect(/data-option="questShops"><input[^>]*>/.exec(sheet())![0]).not.toContain('disabled')
+  })
+})
+
+describe('the presets', () => {
+  const guide = (params: CampaignParameters): string => renderToStaticMarkup(<PresetGuide init={init} params={params} disabled={false} onLoad={() => {}} />)
+
+  it('are all there to load, with the one in use named beside the button', () => {
+    const html = guide(DEFAULT_PRESET.params)
+    for (const p of PRESETS) expect(html).toContain(`<dt>${p.label}`)
+    expect(html.match(/>Load<\/button>/g)).toHaveLength(PRESETS.length)
+    expect(html).toContain('<span class="muted">The Long Road</span>')
+    expect(guide({ ...DEFAULT_PRESET.params, acts: 5 })).toContain('Your own settings')
   })
 })
 

@@ -3,6 +3,7 @@ import type { CampaignParameters } from '../generator'
 import type { ActionResult, AppSettings, GenerateResponse, InitialState } from '../shared/ipc'
 import { ActChain } from './ActChain'
 import { ParameterSheet } from './ParameterSheet'
+import { PresetGuide } from './PresetGuide'
 
 export function App(): React.JSX.Element {
   const [init, setInit] = useState<InitialState | null>(null)
@@ -70,7 +71,18 @@ export function App(): React.JSX.Element {
   return (
     <main className="app">
       <header>
-        <h1>Hammerwatch 2 Campaign Generator</h1>
+        <div className="row">
+          <h1 className="grow">Hammerwatch 2 Campaign Generator</h1>
+          <PresetGuide
+            init={init}
+            params={params}
+            disabled={busy}
+            onLoad={(p) => {
+              change(p.params)
+              setMessage({ ok: true, message: `Loaded the preset "${p.label}".` })
+            }}
+          />
+        </div>
         <p className="muted">A start, a town, a chain of acts with a boss each, and victory.</p>
       </header>
 

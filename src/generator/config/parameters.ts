@@ -51,6 +51,10 @@ export interface CampaignParameters {
    * The patch never reaches quest XP, so the generator scales its own quest XP rewards by the same factor.
    */
   xpMultiplier: number
+  /** health of every enemy and boss ×N, on top of the game's own scaling by players and difficulty: an install-time patch of `Misc.as` */
+  enemyHealth: number
+  /** enemies per pack ×N, outdoors and on the floors: an install-time patch of `PlaceEnemies.as`; bosses and raids are as many as ever */
+  enemyCount: number
   /** level every new character is raised to, once, when it is created (the start kit) */
   startLevel: number
   /** tier every new character is raised to, once, when it is created (the start kit) */
@@ -154,6 +158,8 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   debugTools: false,
   tierUps: true,
   xpMultiplier: 1,
+  enemyHealth: 1,
+  enemyCount: 1,
   startLevel: 1,
   startTier: 'apprentice',
   startGold: 0,
@@ -195,8 +201,12 @@ export const LIMITS = {
   startGold: [0, 1_000_000]
 } as const
 
-/** The XP multiplier's range (DESIGN.md), in steps of 0.01 so the patched `XPScale` literal is exact. */
-export const XP_MULTIPLIER_RANGE = [0.5, 20] as const
+/**
+ * The multipliers' ranges (DESIGN.md), in steps of 0.01 so the patched literals are exact. Never fewer
+ * enemies than stock, which the kill jobs count on; the upper end is for the frame rate.
+ */
+export const MULTIPLIER_RANGES = { xpMultiplier: [0.5, 20], enemyHealth: [0.5, 5], enemyCount: [1, 3] } as const
+export type MultiplierOption = keyof typeof MULTIPLIER_RANGES
 
 export type ValidationResult = { ok: true } | { ok: false; errors: string[] }
 
@@ -225,10 +235,12 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   }
   if (!(LOOT_AMOUNTS as readonly string[]).includes(p.lootAmount)) errors.push(`lootAmount must be one of ${LOOT_AMOUNTS.join(', ')} (got "${p.lootAmount}")`)
   if (!(DAY_NIGHT as readonly string[]).includes(p.dayNight)) errors.push(`dayNight must be one of ${DAY_NIGHT.join(', ')} (got "${p.dayNight}")`)
-  const [xlo, xhi] = XP_MULTIPLIER_RANGE
-  const x = p.xpMultiplier
-  if (typeof x !== 'number' || !Number.isFinite(x) || x < xlo || x > xhi || Math.abs(x * 100 - Math.round(x * 100)) > 1e-6) {
-    errors.push(`xpMultiplier must be a number from ${xlo} to ${xhi}, in steps of 0.01 (got ${x})`)
+  for (const key of Object.keys(MULTIPLIER_RANGES) as MultiplierOption[]) {
+    const [lo, hi] = MULTIPLIER_RANGES[key]
+    const x = p[key]
+    if (typeof x !== 'number' || !Number.isFinite(x) || x < lo || x > hi || Math.abs(x * 100 - Math.round(x * 100)) > 1e-6) {
+      errors.push(`${key} must be a number from ${lo} to ${hi}, in steps of 0.01 (got ${x})`)
+    }
   }
   intIn('startLevel', p.startLevel)
   if (!(TIERS as readonly string[]).includes(p.startTier)) errors.push(`startTier must be one of ${TIERS.join(', ')} (got "${p.startTier}")`)

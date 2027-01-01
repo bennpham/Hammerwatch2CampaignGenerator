@@ -3,7 +3,7 @@ import type { OpenDialogOptions, SaveDialogOptions } from 'electron'
 import { readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
 import JSZip from 'jszip'
-import { CHOICES, DEFAULT_PARAMETERS, ENDGAME_START, LIMITS, XP_MULTIPLIER_RANGE, generateCampaign, parseParameters, renderParameters } from '../generator'
+import { CHOICES, DEFAULT_PRESET, ENDGAME_START, LIMITS, MULTIPLIER_RANGES, PRESETS, PRESET_GROUPS, generateCampaign, parseParameters, renderParameters } from '../generator'
 import type { CampaignParameters, GeneratedFile, InstallPatch } from '../generator'
 import type { ActionResult, AppSettings, GenerateResponse, InitialState, LoadParametersResult } from '../shared/ipc'
 import { applyInstallPatches, installScenario, writeScenario } from './packer'
@@ -29,10 +29,12 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): void
     'app:init',
     (): InitialState => ({
       settings,
-      defaults: DEFAULT_PARAMETERS,
+      defaults: DEFAULT_PRESET.params,
+      presets: PRESETS,
+      presetGroups: PRESET_GROUPS,
       choices: CHOICES,
       limits: LIMITS,
-      xpRange: XP_MULTIPLIER_RANGE,
+      multipliers: MULTIPLIER_RANGES,
       endgame: ENDGAME_START
     })
   )

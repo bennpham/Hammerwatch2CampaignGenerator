@@ -129,6 +129,8 @@ export function applyInstallPatches(
 ): { ok: true; files: GeneratedFile[] } | { ok: false; message: string } {
   if (patches.length === 0) return { ok: true, files: [] }
   const files: GeneratedFile[] = []
+  /** patched texts so far: a file can have more than one patch */
+  const patched = new Map<string, string>()
   for (const t of patches) {
     if (t.kind !== 'town') continue
     const text = OFFICIAL_SCENARIOS.map((s) => (hw2Path === '' ? null : read(join(hw2Path, 'scenarios', s, 'levels', t.source)))).find((x) => x !== null) ?? null
@@ -144,16 +146,17 @@ export function applyInstallPatches(
   if (assets === null) {
     return {
       ok: false,
-      message: `The XP multiplier patches ${edits.map((p) => p.file).join(', ')} from your Hammerwatch 2 install, but no unpacked_assets_<n> folder was found in "${hw2Path}". Set the Hammerwatch 2 folder and unpack the game resources, or set the XP multiplier to 1.`
+      message: `The XP and enemy multipliers patch ${[...new Set(edits.map((p) => p.file))].join(', ')} from your Hammerwatch 2 install, but no unpacked_assets_<n> folder was found in "${hw2Path}". Set the Hammerwatch 2 folder and unpack the game resources, or set those multipliers to 1.`
     }
   }
   for (const p of edits) {
-    const text = read(join(assets, p.file))
+    const text = patched.get(p.file) ?? read(join(assets, p.file))
     if (text === null) return { ok: false, message: `Cannot patch ${p.file}: it is missing from ${assets}.` }
     const count = text.split(p.find).length - 1
     if (count !== 1) return { ok: false, message: `Cannot patch ${p.file}: "${p.find}" occurs ${count} times in ${assets} (expected once; did a game update change it?).` }
-    files.push({ path: p.file, content: text.replace(p.find, () => p.replace) })
+    patched.set(p.file, text.replace(p.find, () => p.replace))
   }
+  for (const [path, content] of patched) files.push({ path, content })
   return { ok: true, files }
 }
 

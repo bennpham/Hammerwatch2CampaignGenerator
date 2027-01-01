@@ -15,7 +15,7 @@ import type { CampaignParameters } from './config/parameters'
 import type { GeneratedFile, InstallPatch, TownImport } from './files'
 import { renderLevel } from './hw2/levelWriter'
 import { scenarioLogoBase64 } from './hw2/logo'
-import { scaledQuestXp, xpScalePatch, xpToReachLevel } from './hw2/progression'
+import { enemyScalePatches, scaledQuestXp, xpScalePatch, xpToReachLevel } from './hw2/progression'
 import { renderInfoXml } from './hw2/scenario'
 import { LangTable, QuestScript, flagConditional, questConditional, renderNpcUnit, renderQuestMas, renderTravelSval } from './hw2/textFiles'
 import type { TravelAgency } from './hw2/textFiles'
@@ -37,7 +37,10 @@ import { floorSideQuests, sideQuestTitle, writeTownsfolk } from './sideQuests'
 
 export type { CampaignParameters } from './config/parameters'
 export type { GeneratedFile, InstallPatch, TownImport } from './files'
-export { DEFAULT_PARAMETERS, ENDGAME_START, LIMITS, XP_MULTIPLIER_RANGE, validateParameters } from './config/parameters'
+export { DEFAULT_PARAMETERS, ENDGAME_START, LIMITS, MULTIPLIER_RANGES, validateParameters } from './config/parameters'
+export type { MultiplierOption } from './config/parameters'
+export { DEFAULT_PRESET, PRESETS, PRESET_GROUPS, presetById } from './config/presets'
+export type { Preset, PresetGroup } from './config/presets'
 export { CHOICES, LIST_OPTIONS } from './config/choices'
 export type { Choice, ListOption } from './config/choices'
 export { parseParameters, renderParameters } from './config/parametersFile'
@@ -120,7 +123,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
     scenarioId: plan.id,
     seed: s,
     files: out.files,
-    patches: [...(xpPatch === null ? [] : [xpPatch]), ...out.towns],
+    patches: [...(xpPatch === null ? [] : [xpPatch]), ...enemyScalePatches(params.enemyHealth, params.enemyCount), ...out.towns],
     summary: {
       start: { kind: plan.start.kind, biome: plan.start.biome },
       town: plan.townName,
@@ -715,6 +718,8 @@ function startLevels(plan: CampaignPlan, params: CampaignParameters, zone: (path
 function progressionBlurb(params: CampaignParameters): string {
   const parts: string[] = []
   if (params.xpMultiplier !== 1) parts.push(` XP ×${params.xpMultiplier}.`)
+  if (params.enemyHealth !== 1) parts.push(` Enemy health ×${params.enemyHealth}.`)
+  if (params.enemyCount !== 1) parts.push(` Enemies ×${params.enemyCount}.`)
   if (hasStartKit(params)) {
     const kit = [
       ...(params.startLevel > 1 ? [`level ${params.startLevel}`] : []),

@@ -121,6 +121,8 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Option | Default | Range | Mechanism (see [discovery/progression.md](discovery/progression.md)) |
 |---|---|---|---|
 | XP multiplier (`xpMultiplier`, `--xp N`) | 1 | 0.5–20, steps of 0.01 | Kill XP: the install-time `Player.as` `XPScale` patch (P5), made from the user's own file on install and export; none at ×1. The patch doesn't reach quest XP, so the generator scales its own quest XP rewards by N. Fallback if a game update breaks the patch: `_actor_stats.inc` `XP_*` scaling. Rows S1. |
+| Enemy health (`enemyHealth`, `--enemy-health N`) | 1 | 0.5–5, steps of 0.01 | Health of every enemy, boss and allied soldier, on top of the game's own scaling by players and difficulty: an install-time patch of `Misc.as` (F36). |
+| Enemies per pack (`enemyCount`, `--enemy-count N`) | 1 | 1–3, steps of 0.01 | Outdoors and on the floors alike, also total war's second race: an install-time patch of `PlaceEnemies.as` (F37). Bosses, raids and soldiers stay as many. |
 | Start level (`startLevel`, `--start-level N`) | 1 | 1–50 | The **start kit**: once per character, at creation (event 10, P1), a hidden quest force-finished in every level, whose rewards sit behind a repeat-reward flag (a character flag). `AddRewardExperience(1000·(N-1)²)`, exact (quest XP ignores the multiplier). Not the `GiveExperience` node, which reaches every player (P2), nor quest start effects, which are once per save. Rows S2–S4. |
 | Start tier (`startTier`, `--start-tier T`) | apprentice | apprentice … master | Start kit: `AddRewardTierUpgrade(tier)` (P3's effect) |
 | Start gold (`startGold`, `--start-gold N`) | 0 | 0–1,000,000 | Start kit: `AddRewardGold(G)` (P4's effect) |
@@ -155,6 +157,8 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Loot amount (`lootAmount`, `--loot`) | normal | low / normal / high: the chance that a floor's reward and secret spots hold something, 40% / 75% (stock) / 100%. An act's last floor always fills them. |
 | Side quests | few | none / few / some |
 | Seed | random | Deterministic: same parameters + seed give the same files |
+
+**Presets** (`src/generator/config/presets.ts`; the button at the top of the app, `--preset ID`): one replaces every option, never the seed. The app starts on **The Long Road**, the balance that was played and called perfect (hw2cg_194), with the start, the town and the bosses left to the seed. The defaults in the tables above are something else: what an option left out of a `parameters.txt` or a command means. They stay as they are, so old files and seeds keep their campaign.
 
 **`parameters.txt`:** the app and `--params` / `--save-params` read and write every option as `option = value`, one per line, with the seed. What is left out keeps its default.
 
