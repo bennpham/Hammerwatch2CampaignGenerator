@@ -38,8 +38,8 @@ export interface TownImport {
   area: { x0: number; y0: number; x1: number; y1: number }
   /** the generated level, as SVAL text */
   overlay: string
-  /** a burning town: its houses are set on fire, away from these spots */
-  burn?: ReadonlyArray<{ x: number; y: number }>
+  /** a burning town: its houses are set on fire with our own fire unit, away from the `clear` spots */
+  burn?: { clear: ReadonlyArray<{ x: number; y: number }>; fire: string }
   /** one line for logs */
   note: string
 }

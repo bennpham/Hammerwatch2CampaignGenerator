@@ -187,8 +187,8 @@ An option (`totalWar`, `--total-war`, off): the depths of hell have risen, and e
 
 An option (`burningTown`, `--burning-town`, off): the war has reached the town. It goes with total war, but works without it.
 
-- **Fires** (`levels/siege.ts`): a campfire at each front corner of a house and a glow over it, at most 14 houses, never within 40 px of a service. An official town's houses are known at install time only, so its fires are placed then. Apple trees become burned oaks. The light is a fixed evening, also with `dayNight` off.
-- **Raids:** the first time the party comes to town with an act open, three waves of four of that act's enemies climb out of the hole, against a few kingdom soldiers. Once per act, remembered by a Run flag. With a town per act, each town has its own act's raid.
+- **Fires** (`levels/siege.ts`): flames on the walls of the 14 houses and taverns nearest the middle (`catalog/houseFires.ts` has each one's walls), a lit campfire inside each, and some burning trees: 4 or more, and up to 12 where there are no houses, as in the forest camp. Never within 40 px of a service. The flames are a unit of our own, `doodads/<id>/fire.unit` (`hw2/fireFiles.ts`), without collision or damage, because the game has no burning house. An official town's houses are known at install time only, so its fires are placed then. Apple trees become burned oaks. The light is a fixed evening, also with `dayNight` off.
+- **Raids:** the first time the party comes to town with an act open, three waves of that act's enemies (4, 5 and 6, an elite leading the last) climb out of the hole. The fight is the party's: one to three kingdom soldiers come only 6 s after the last wave, because each has 1,300 HP or more. Once per act, remembered by a Run flag. With a town per act, each town has its own act's raid.
 - **Nothing waits for a raid.** The hole, waystone and stall work throughout, and entering act 1 finishes "Find the town" without the giver, so the campaign goes on whatever happens to the townsfolk.
 
 ## What we deliberately don't do

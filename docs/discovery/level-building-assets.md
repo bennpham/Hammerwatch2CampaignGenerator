@@ -68,7 +68,7 @@ A **desert** biome (`desert_*` + `doodads/terrain` cacti and rocks) and a **snow
 |---|---|
 | Exits | `doodads/generic/exit_hole.unit` (scene `hole_rope`; walkable, IN-GAME), `portal_stairs.unit`, `map_device_portal.unit`, `portal_wall.unit` |
 | Waystones and landmarks | `doodads/generic/obelisk.unit` (scenes `off`/`on`), `obelisk_plattform.unit`, `teleport_beacon.unit`, `statue_angel.unit`, `statue_armor.unit`, `statue_atlas.unit` |
-| Town | `doodads/generic/well.unit`, `counter_wood.unit` (scene `h_open`), `tent_shaman.unit`, `campfire.unit`, `smith_anvil.unit`, `cauldron.unit`, `doodads/fallowfields/fountain.unit`, `doodads/furniture/workbench.unit`, lamps, `prefabs/houses/tavern_1..4.pfb`. Note: AE's `outlook_fountain` and `deco_vendor_cart` **do not exist in HW2**. |
+| Town | `doodads/generic/well.unit`, `counter_wood.unit` (scene `h_open`), `tent_shaman.unit`, `campfire.unit` (unlit by default, IN-GAME 2026-12-31; lit with start scene `on`, as in `prefabs/misc/sild_makeshift.pfb`), `smith_anvil.unit`, `cauldron.unit`, `doodads/fallowfields/fountain.unit`, `doodads/furniture/workbench.unit`, lamps, `prefabs/houses/tavern_1..4.pfb`. Note: AE's `outlook_fountain` and `deco_vendor_cart` **do not exist in HW2**. |
 | Signs | `doodads/signs/sign_generic.unit`, `sign_pole.unit`, `sign_potion.unit`, `sign_symbol.unit`, `sign_posters.unit` |
 | Walls | `doodads/walls/<set>/…` (placed by the ported `walls.ts`); the town hedge is `hedge_trimmed` |
 

@@ -24,7 +24,7 @@ import {
   rect
 } from './common'
 import type { Point } from './common'
-import { SIEGE_ENV, addCornerFires, addHouseFires, addRaids } from './siege'
+import { SIEGE_ENV, addCornerFires, addRaids, addTownFires } from './siege'
 import type { Raid } from './siege'
 
 /**
@@ -127,6 +127,8 @@ export interface TownSpec {
   entrances: ReadonlyArray<ExitTarget & { label: string; resetLevel: boolean; flag: string | null }>
   /** the burning town: the raids on it, act by act; none by default */
   raids?: readonly Raid[]
+  /** with `raids`: our fire unit (`hw2/fireFiles.ts`) */
+  fire?: string
 }
 
 /** Every spot of a town somebody has to stand on, arrive at or use. */
@@ -401,10 +403,10 @@ export function buildTown(spec: TownSpec, layout: TownLayout = SQUARE_TOWN): Hw2
   })
   if (furthest !== null) lvl.link(entered, furthest)
 
-  if (spec.raids !== undefined) {
+  if (spec.raids !== undefined && spec.fire !== undefined) {
     // a stock town's houses arrive with its scenery, and are lit then
     if (built !== undefined) {
-      addHouseFires(lvl, built.houses, townSpots(layout), middle)
+      addTownFires(lvl, built.houses, townSpots(layout), middle, spec.fire)
       addCornerFires(lvl, built.width, built.height)
     }
     addRaids(lvl, spec.raids, entrance, at('fromAct'), entered)

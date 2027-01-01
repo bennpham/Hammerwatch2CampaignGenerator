@@ -30,7 +30,9 @@ import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START, townSp
 import type { TownSpec } from './levels/town'
 import { ALLIES_PER_TIER } from './levels/war'
 import type { WarSpec } from './levels/war'
+import { RAID_ALLIES } from './levels/siege'
 import type { Raid } from './levels/siege'
+import { fireUnit, renderFireFiles } from './hw2/fireFiles'
 import { floorTheme } from './catalog/themes'
 import type { Tier } from './catalog/themes'
 import { TRAINER_BODY, questShopFile, questShops, renderQuestShops, writeTrainer } from './townServices'
@@ -396,7 +398,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       .filter((a) => a.number >= from.number)
       .map((a) => ({ ...(a === from ? actDescent(plan, a) : actEntrance(plan, a)), label: actLabel(a), flag: a === from ? null : openedFlag(plan, a) }))
   // a burning town is raided once per act: with a town per act, each by its own act's enemies
-  const raid = (a: ActPlan, openFlag: string | null): Raid => ({ race: a.race, openFlag, doneFlag: `${id}_raid${a.number}`, allies: ALLIES_PER_TIER[a.tier] })
+  const raid = (a: ActPlan, openFlag: string | null): Raid => ({ race: a.race, openFlag, doneFlag: `${id}_raid${a.number}`, allies: RAID_ALLIES[a.tier] })
   const mainRaids = (params.hub === 'acts' ? acts.slice(0, 1) : acts).map((a) => raid(a, a === first ? null : openedFlag(plan, a)))
   const townsfolk: TownSpec['folk'] = plan.folk.map((f) => ({
     unit: folkUnit(f),
@@ -416,7 +418,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       trainer: params.trainer ? trainerUnit : undefined,
       folk: townsfolk,
       entrances: waysFrom(first),
-      raids: params.burningTown ? mainRaids : undefined
+      ...(params.burningTown ? { raids: mainRaids, fire: fireUnit(id) } : {})
     }, layout)
   })
   for (const a of acts) {
@@ -436,7 +438,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
             trainer: params.trainer ? trainerUnit : undefined,
             folk: townsfolk,
             entrances: waysFrom(a),
-            raids: params.burningTown ? [raid(a, null)] : undefined
+            ...(params.burningTown ? { raids: [raid(a, null)], fire: fireUnit(id) } : {})
           },
           small
         )
@@ -584,12 +586,13 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       content: victoryPopup
     },
     ...victorySlideFiles,
+    ...(params.burningTown ? renderFireFiles(id) : []),
     ...levels.map((l) => ({ path: l.path, content: renderLevel(l.level) }))
   ]
   const towns: TownImport[] = []
   if (stock !== undefined && layout.area !== null) {
     const overlay = files.find((f) => f.path === plan.paths.town)!.content
-    towns.push({ kind: 'town', file: plan.paths.town, source: stock.source, area: layout.area, overlay, ...(params.burningTown ? { burn: townSpots(layout) } : {}), note: `the scenery of ${stock.label}, from your own levels/${stock.source}` })
+    towns.push({ kind: 'town', file: plan.paths.town, source: stock.source, area: layout.area, overlay, ...(params.burningTown ? { burn: { clear: townSpots(layout), fire: fireUnit(id) } } : {}), note: `the scenery of ${stock.label}, from your own levels/${stock.source}` })
   }
   return { problems, files, levels, lang: L, travel, towns }
 }

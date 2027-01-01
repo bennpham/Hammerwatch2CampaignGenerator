@@ -18,7 +18,7 @@ The output is an HW2 scenario packed into a `.hsc` with the game's own `PACKAGER
 | `src/generator/campaign.ts` | The plan: names, rooms, quest ids, flags, paths. All randomness, in one `Rand` |
 | `src/generator/sideQuests.ts` | The townsfolk, their side quests and chatter (the words are in `catalog/townsfolk.ts` and `enemies.ts`) |
 | `src/generator/townServices.ts` | The optional trainer, and the shops that open through side quests |
-| `src/generator/levels/` | `startZone`, `town`, `actTown` (hub model B), `caveFloor`, `builtFloor` (a floor of our own, on a ground plan from `floorLayout`), `sideQuests` (targets on floors), `bossArena`, `outdoorZone`, `war` (total war: fronts and reinforcements), `siege` (the burning town: fires and raids), and `common` (guidance, lights, walled areas) |
+| `src/generator/levels/` | `startZone`, `town`, `actTown` (hub model B), `caveFloor`, `builtFloor` (a floor of our own, on a ground plan from `floorLayout`), `sideQuests` (targets on floors), `bossArena`, `outdoorZone`, `war` (total war: fronts and reinforcements), `siege` (the burning town: fires, on the walls listed in `catalog/houseFires.ts`, and raids), and `common` (guidance, lights, walled areas) |
 | `src/generator/outdoor/` | The outdoor builder ported from AE `world/`: land mask, cliff rim and fence, trails, scatter, biomes |
 | `src/generator/hw2/` | SVAL, level model/writer/reader, tiles, walls, logo, `info.xml`, the text files (`.lang`, quests, NPC, travel) |
 | `src/generator/catalog/stockTowns.ts`, `hw2/townImport.ts` | Official towns as our town: the service spots, and the install-time scenery import |

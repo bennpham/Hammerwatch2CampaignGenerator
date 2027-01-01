@@ -22,9 +22,9 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 - **It is the app's default** (2026-12-31; the user: "as a default, x6 XP was perfect"): the preset The Long Road, one of eight. An option left out of a `parameters.txt` or a command still means its old default, so old files and seeds keep their campaign.
 - Tougher or more enemies are options of their own (`--enemy-health`, `--enemy-count`; rows F36, F37), so this balance doesn't move.
 
-**To fix, from play** (2026-12-31, Town on Fire #221):
-- **The burning town shows no fire** (row F31). Nobody has looked into why yet. First check: did the installer's town import drop the fires, or does `campfire.unit` not burn by itself?
-- **The guards beat the raid too easily** (row F32). Fewer or weaker soldiers, or a stronger raid.
+**Fixed 2027-01-01, from play** (2026-12-31, Town on Fire #221), to be played again:
+- **The burning town showed no fire** (row F31). Campfires lie unlit unless told otherwise, and two per house would not have been a burning town anyway. Houses now burn along their walls, and trees burn too.
+- **The guards beat the raid too easily** (row F32). A kingdom soldier has 1,300 HP or more, act 1's raiders about 20. Now the soldiers come only after the last wave, one to three of them, and the waves grow. The soldiers of `--total-war` are the same ones, on the floors and in the arenas from act 1 on, and are unchanged.
 
 **Ideas for later** (from play, not planned yet):
 - **A town to save first** (user, 2026-12-24). You arrive and monsters have taken the town over. Free it and its people first; only then do the shops, the giver and the jobs open. To settle: the way on must still be clear if the party dies there (they revive in town), nobody may be locked out of a town that is never freed, and an official town needs its enemy spots chosen by hand. Pieces we have: the shops that open by a flag (`--quest-shops`), the fronts and soldiers of `--total-war`.
