@@ -40,7 +40,7 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
 | **Prison escape** (`escape`) | Climbing out of the dark, like HW2's own Castle Hammerwatch start | A small prison floor with no way back up; its deeper exit leads out of a cave mouth into a surface zone (highlands, woods or snow), then a road into town | `prison_hw.lvl` |
 | **Desert** (`desert`) | Lost in the sand, like HW1's desert | Desert zone, a trail between basalt mesas, an oasis off the trail, a road into town. | `aridara@lz` |
 
-  Every start has an intro announcement (an optional slideshow later), a **single obvious trail** with an arrow, and a few easy fights. The first main quest starts automatically: "Find the town".
+  Every start has an intro announcement, and with `victorySlides` one story screen once the whole party has its characters, a **single obvious trail** with an arrow, and a few easy fights. The first main quest starts automatically: "Find the town".
 - **Town:** shops, potion refill, trainer or tier-up, the quest giver, and the shortcut device. A Town-type respawn point.
 - **Act:** a themed band (biome + enemy races + tier):
   - an optional outdoor zone (`actZones`, on by default): the town's hole, or the arena above, leads out of a cave mouth into it; a trail and four packs lead to the cave mouth into the first floor. Its arrival mouth leads back to town; the first floor leads back up into it. Biomes are drawn with no immediate repeat;
@@ -55,7 +55,7 @@ Start zone ──► Town ──► Act 1 ──► Act 2 ──► … ──�
   - each boss has a room of its own (`catalog/arenas.ts`), built from the tiles, walls and props of its official arena in our own layout: a pirates' cove for Sinkage, a throne room for Archibald, and so on. The cave rooms and the clutter differ by seed. With several bosses the room is the main one's;
   - the middle of the hall, the way in and the Doombringer's perch are always clear, the room is one piece for a body two tiles wide, and no prop closes off a pocket.
 - **Final descent:** the last act's floors lead to the final boss arena.
-- **Victory:** the final boss dies → "Victory" announcement → our own victory popup (one Continue button), and only then the hole home, so nobody leaves without seeing it (Z15). Back in town the giver congratulates the party. Optional (`victorySlides`, `--victory-slides`, off): three slides that tell the campaign's story come before the popup. Each closes with a button or Escape, so nobody can get stuck.
+- **Victory:** the final boss dies → "Victory" announcement → our own victory popup (one Continue button), and only then the hole home, so nobody leaves without seeing it (Z15). Back in town the giver congratulates the party. Optional (`victorySlides`, `--victory-slides`, off): two slides that tell the campaign's story come before the popup; how it began is told at the start. Each closes with a button or Escape, so nobody can get stuck.
 
 ### Hub model (a generator option)
 
@@ -112,7 +112,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 
   - Targets stand on the room's own quest spots (`prefabs/loot/quest.pfb`), with a marker, and only while the job is active.
   - A job is offered once its act is open, the newest act's first. It pays where it is done (no walk back), once. **Never time-gated, never in the way.**
-- **Shops that open through quests** (`questShops`, `--quest-shops`, off): once a job of theirs is done, each of the townsfolk sells goods of that act's tier. The Armory is open from the start, so nothing is ever blocked.
+- **Shops that open through quests** (`questShops`, `--quest-shops`, off): once a job of theirs is done, each of the townsfolk sells goods of the newest open act's tier. A new job is offered before the shop, but one under way never hides it, so the shops are of use before every boss. The Armory is open from the start, so nothing is ever blocked.
 - **A trainer** (`trainer`, `--trainer`, off): raises a tier early, or makes a character forget its skills, for the official trainers' prices.
 - **Townsfolk chatter:** with nothing to offer, the townsfolk say a random line. The lines are drawn per seed, and change after each boss, after a job of theirs, and after the victory.
 
@@ -150,7 +150,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
 | Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
 | Burning town (`burningTown`, `--burning-town`) | off | See [The burning town](#the-burning-town) |
-| Victory slides (`victorySlides`, `--victory-slides`) | off | on / off |
+| Story screens, at the start and the end (`victorySlides`, `--victory-slides`) | off | on / off |
 | Day/night (`dayNight`, `--day-night`) | cosmetic | cosmetic (`outside.env` in towns and on the start road) / off (`_day.env` there). The outdoor zones always have their biome's fixed light. Never gates anything. |
 | Loot amount (`lootAmount`, `--loot`) | normal | low / normal / high: the chance that a floor's reward and secret spots hold something, 40% / 75% (stock) / 100%. An act's last floor always fills them. |
 | Side quests | few | none / few / some |

@@ -217,6 +217,29 @@ export function addHookshot(lvl: Hw2Level, at: Point): void {
   lvl.link(created, ifNone)
 }
 
+/** How long after the last player's arrival the opening screen shows: their character window closes first. */
+const OPENING_DELAY_MS = 1000
+/** No wider than the widest sensors of the stock levels (1024 x 1200). */
+const OPENING_AREA = 1024
+
+/**
+ * Show a popup once per campaign, as soon as the whole party stands in its
+ * start level. Not on entry or on the first created character: both come while
+ * others are still making theirs, and a popup opens on every machine, so it
+ * would cover their window (`OpenPopupWindow`, by code). A party that never
+ * stands together here just doesn't see it; nothing waits for it.
+ */
+export function addOpening(lvl: Hw2Level, gui: string, shownFlag: string, at: Point): void {
+  const spawn = lvl.scripts.find((s) => s.cls === 'LevelStart' && !s.params.some((p) => p.name === 'StartID'))
+  if (spawn === undefined) throw new Error('addOpening: the level has no default LevelStart')
+  const sensor = lvl.addRectSensor(spawn.x, spawn.y, OPENING_AREA, OPENING_AREA)
+  const popup = lvl.addScript('OpenPopupWindow', at.x + 96, at.y, [P.str('Filename', gui)], { label: 'opening' })
+  const mark = lvl.addScript('SetFlag', at.x + 64, at.y, [P.str('Flag', shownFlag), P.int('State', FLAG_RUN)], { label: 'opening: shown' })
+  lvl.link(mark, popup, OPENING_DELAY_MS)
+  const ifNew = lvl.addScript('CheckFlag', at.x + 32, at.y, [P.str('Flag', shownFlag), P.ids('OnFalse', [mark.id])], { label: 'opening: new?' })
+  lvl.addScript('AllPlayersAreaTrigger', at.x, at.y, [P.ids('Areas', [sensor.id]), P.ids('OnAllEntered', [ifNew.id])], { label: 'opening: everyone is here' })
+}
+
 /**
  * Start the first main quest in a campaign's start level: on
  * `PlayerCreatedCharacter` (event 10, P1), and on entry as well, because with

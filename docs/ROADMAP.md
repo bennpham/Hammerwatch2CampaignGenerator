@@ -17,6 +17,9 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6). **Built 2026-12-23; rows F25–F27.**
 10. Boss arenas that look like something: one room per boss (user, 2026-12-24: "why do we still have blank boss arenas?"). **Built 2026-12-24, awaiting play: rows F28–F30.**
 
+**The balance that works** (2026-12-31): The Long Road (`demos/1-the-long-road.txt`), played through with friends, was "perfect balance". Keep its numbers as the reference, and compare before changing XP, tiers, loot or boss strength.
+- **Make XP ×6 the default** (the user: "as a default, x6 XP was perfect"). `xpMultiplier` is still 1. Not built yet.
+
 **Ideas for later** (from play, not planned yet):
 - **A town to save first** (user, 2026-12-24). You arrive and monsters have taken the town over. Free it and its people first; only then do the shops, the giver and the jobs open. To settle: the way on must still be clear if the party dies there (they revive in town), nobody may be locked out of a town that is never freed, and an official town needs its enemy spots chosen by hand. Pieces we have: the shops that open by a flag (`--quest-shops`), the fronts and soldiers of `--total-war`.
 - **Respec** (user, 2026-12-24). The game has both kinds; see [discovery/progression.md](discovery/progression.md#respec). Skills: our `--trainer` already sells it (row F13, not played). Attributes: not in our towns yet. Smallest step: let the trainer refund attributes too, for the potion's 10,000 gold.
@@ -99,7 +102,7 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 - [x] **Random NPC dialogue** (user idea, 2026-12-15) and **side quests** with a density option (`--side-quests none|few|some`, default few). **Built 2026-12-19; act 1's jobs played 2026-12-23, the rest awaiting play: rows Z19–Z24.** Three townsfolk in every town, one per kind of job (kill, hunt, find), who chat when they have nothing to offer. See DESIGN.md, Quests.
 - [x] **Show who has a quest** (play note, 2026-12-23, hw2cg_96). **Built 2026-12-23, awaiting play: row Z25.** The game's own icon does show by its code, but it is a 13×19 px green "?", and the giver's marker went out within 200 px of the player (a `WaypointAdd` default). Now a marker over the head of everyone with a job on offer, visible across town and up close, plus "Has a job for you!" when you walk up. Taking the job takes both down.
 - [x] Quest-gated shops, a trainer, and the tier-up option. **Built 2026-12-23 as options (`--quest-shops`, `--trainer`), awaiting play: rows F12–F15.** The tier-up option was built in M2 (`--no-tier-ups`).
-- [x] An optional custom victory slideshow. **Built 2026-12-23 (`--victory-slides`, off), awaiting play: row F24.** Three story slides as popups of our own, stacked on the victory window: not `OpenSlideShow`, which unlocks Steam achievements.
+- [x] An optional custom victory slideshow. **Built 2026-12-23 (`--victory-slides`, off), awaiting play: row F24.** Two story slides as popups of our own, stacked on the victory window, and since 2026-12-31 an opening one in the start level (row F35): not `OpenSlideShow`, which unlocks Steam achievements.
 
 - **The burning town** (user idea, 2026-12-25). Built, awaiting play: rows F31–F34. `demos/` holds three ready-made campaigns to play with friends.
 

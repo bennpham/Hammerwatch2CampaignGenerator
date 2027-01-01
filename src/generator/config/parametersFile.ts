@@ -40,11 +40,11 @@ const NOTES: Readonly<Record<keyof CampaignParameters, string>> = {
   town: 'random, haarts, scalem, aventurine, camp, or square (a plain one of our own, never drawn by random)',
   hub: 'single (one town) or acts (a small town for each later act)',
   trainer: 'a trainer in town: a higher tier, or your skill points back, for gold',
-  questShops: 'the townsfolk sell once a job of theirs is done; needs side quests',
+  questShops: 'the townsfolk sell once one job of theirs is done; needs side quests',
   bossesPerArena: '1 to 4',
   totalWar: 'everyone fights everyone, with the kingdom on your side',
   burningTown: 'the town burns, and raiders climb out of the hole once per act; soldiers help you hold it',
-  victorySlides: 'three story slides before the victory window'
+  victorySlides: 'story screens: one at the start, two before the victory window'
 }
 
 const isList = (key: string): boolean => (LIST_OPTIONS as readonly string[]).includes(key)

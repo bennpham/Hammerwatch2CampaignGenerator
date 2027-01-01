@@ -24,6 +24,8 @@ Our `.mas`/`.inc` files live at `tweak/quests/<id>.mas` and `<id>.inc`, generati
 - or use one NPC per quest;
 - or use an `AddOptionsPrompt` menu.
 
+`active` means "not Inactive", so it holds for a finished quest too; `not active` means never taken [VERIFIED: `Conditional.as`, and `quests.inc` uses both].
+
 Quest conditional operators: `has`, `hasnt`, `solved`, `not solved`, `finished`, `not finished`, `active`, `not active` (`Conditional.as:1074`).
 
 ```

@@ -110,7 +110,7 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
         {check('freshFloors', 'Fresh floors: going down brings enemies and loot back')}
         {check('persistentCharacters', 'Persistent characters')}
         <p className="muted small">On: characters carry over between saves of this campaign (not from the official campaign). Off: every save starts with a fresh character.</p>
-        {check('victorySlides', 'Victory slides: a short story before the victory window')}
+        {check('victorySlides', 'Story screens: one at the start, two before the victory window')}
       </section>
 
       <section className="card">

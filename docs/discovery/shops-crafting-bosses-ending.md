@@ -113,5 +113,6 @@ Ordered by kill XP (`XP_BOSS_*` in `A/actors/_actor_stats.inc`), which is a reas
   - **Ours:** `OpenPopupWindow{Filename gui/<id>_victory.gui}` with no `Class`. The plain `PopupWindow` handles the func `close` without a parent [VERIFIED by code]. That a scenario can ship its own `.gui` is ASSUMED (Z15).
   - `OpenSlideShow` unlocks the player's Steam victory achievements (`ach_victory_<class>`) [VERIFIED by code], so a generated campaign must not use it.
   - **Our slideshow** (`victorySlides`): popups of the same kind, opened last slide first. By code each new one is added on top (`AddWidgetRoot`), only the top one takes input (`BlocksLower`), and closing it shows the one below. No stock level opens two at once: ASSUMED → **F24**.
+  - **Our opening screen** is one such popup in the start level. It opens on every machine, over whatever is there, so it must not come with `LevelEntered` or the first `PlayerCreatedCharacter`: others are still making their characters then. It waits for `AllPlayersAreaTrigger` (no entry for a player without a body) and a flag makes it once per campaign: ASSUMED → **F35**.
   - **Don't use the stock outro:** it is about 4 minutes of HW2's own story credits, and the playtester got stuck in it (E5).
   - Plus `AnnounceText` "Victory!", a reward chest, and a portal home.

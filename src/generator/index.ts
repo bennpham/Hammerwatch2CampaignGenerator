@@ -22,7 +22,7 @@ import type { TravelAgency } from './hw2/textFiles'
 import { buildBossArena } from './levels/bossArena'
 import { renderVictoryPopup, renderVictorySlide } from './hw2/victoryPopup'
 import { buildCaveFloor } from './levels/caveFloor'
-import { addHookshot, addStartKit } from './levels/common'
+import { addHookshot, addOpening, addStartKit } from './levels/common'
 import { actTownLayout } from './levels/actTown'
 import { buildStartZone } from './levels/startZone'
 import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START, townSpots } from './levels/town'
@@ -367,6 +367,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   const keeperUnitOf = (a: ActPlan): string => `actors/npcs/${id}_keeper_act${a.number}.unit`
   const victoryGui = `gui/${id}_victory.gui`
   const slides = params.victorySlides ? victorySlides(plan, params) : []
+  const openingGui = `gui/${id}_opening.gui`
   const slideGui = (i: number): string => `gui/${id}_victory_${i + 1}.gui`
   const levels: LevelFile[] = []
   // outdoor zones draw from their own seeded stream, in level order (campaign.ts, zoneSeed)
@@ -510,6 +511,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
 
   if (params.dayNight === 'off') for (const l of levels) if (l.level.environment === 'effects/env/outside.env') l.level.environment = 'effects/env/_day.env'
   for (const l of levels) addHookshot(l.level, { x: 32, y: 96 })
+  if (params.victorySlides) addOpening(levels.find((l) => l.path === plan.paths.start)!.level, openingGui, `${id}_opening`, { x: 32, y: 160 })
   // a late joiner creates its character wherever the party is, so the kit trigger is in every level
   if (kit) for (const l of levels) addStartKit(l.level, plan.quests.kit, { x: 32, y: 32 })
   for (const a of tierCatchUps(params, acts)) {
@@ -532,6 +534,12 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     path: slideGui(i),
     content: renderVictorySlide({ title: k(`victory.slide${i + 1}.title`, s.title), text: k(`victory.slide${i + 1}.text`, s.text), button: k('victory.next_slide', 'Next') })
   }))
+  if (params.victorySlides) {
+    victorySlideFiles.push({
+      path: openingGui,
+      content: renderVictorySlide({ title: k('opening.title', 'How it begins'), text: k('opening.text', openingText(plan, params)), button: k('opening.button', 'Begin') })
+    })
+  }
   const incPath = `tweak/quests/${id}.inc`
   const files: GeneratedFile[] = [
     {
@@ -577,12 +585,17 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
 
 const listed = (names: readonly string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`)
 
-/** The optional victory slideshow's story: how it began, what the party went through, and what comes after. */
+/** The optional opening screen: where the party finds itself, and where to go. The black screen covers the level's own announcement. */
+function openingText(plan: CampaignPlan, params: CampaignParameters): string {
+  const { townName, giverName } = plan
+  return `${START_TEXT[plan.start.kind].opening} ${params.burningTown ? `Smoke rises over ${townName}.` : `${townName} is in trouble.`} Find your way there and ask for ${giverName}.`
+}
+
+/** The optional victory slideshow's story: what the party went through, and what comes after. How it began is told at the start. */
 function victorySlides(plan: CampaignPlan, params: CampaignParameters): Array<{ title: string; text: string }> {
-  const { acts, townName, giverName, folk } = plan
+  const { acts, townName, folk } = plan
   const slain = acts.flatMap((a) => [a.boss, ...a.companions]).filter((b, i, all) => all.indexOf(b) === i)
   return [
-    { title: 'How it began', text: `${START_TEXT[plan.start.kind].began(townName)} ${giverName} asked for your help, and you went down.` },
     { title: 'The way down', text: `You fought your way through ${listed(acts.map((a) => a.name))}. ${capitalize(listed(slain.map((b) => b.called)))} fell to you.` },
     {
       title: 'What comes after',
@@ -591,12 +604,12 @@ function victorySlides(plan: CampaignPlan, params: CampaignParameters): Array<{ 
   ]
 }
 
-/** The lobby's start name and the description's opening line, per start. */
-const START_TEXT: Record<CampaignPlan['start']['kind'], { name: (town: string) => string; blurb: (town: string) => string; began: (town: string) => string }> = {
-  road: { name: (t) => `The road to ${t}`, blurb: (t) => `Start on the road to ${t}.`, began: (t) => `It began on the road to ${t}.` },
-  beach: { name: (t) => `Shipwrecked near ${t}`, blurb: (t) => `Wash up on a beach near ${t}.`, began: (t) => `It began with a shipwreck, on a beach near ${t}.` },
-  escape: { name: () => 'Escape from the cells', blurb: (t) => `Break out of a prison and find your way to ${t}.`, began: () => 'It began in a prison cell.' },
-  desert: { name: () => 'Lost in the desert', blurb: (t) => `Find your way out of the desert to ${t}.`, began: () => 'It began with you lost in the desert.' }
+/** The lobby's start name, the description's opening line and the opening screen's, per start. */
+const START_TEXT: Record<CampaignPlan['start']['kind'], { name: (town: string) => string; blurb: (town: string) => string; opening: string }> = {
+  road: { name: (t) => `The road to ${t}`, blurb: (t) => `Start on the road to ${t}.`, opening: 'You have been on the road for days.' },
+  beach: { name: (t) => `Shipwrecked near ${t}`, blurb: (t) => `Wash up on a beach near ${t}.`, opening: 'Your ship went down in a storm, and the sea left you on a strange beach.' },
+  escape: { name: () => 'Escape from the cells', blurb: (t) => `Break out of a prison and find your way to ${t}.`, opening: 'You have sat in a prison below the ground for long enough. Today you break out.' },
+  desert: { name: () => 'Lost in the desert', blurb: (t) => `Find your way out of the desert to ${t}.`, opening: 'You are lost in the desert, with an old road as your only guide.' }
 }
 
 /**

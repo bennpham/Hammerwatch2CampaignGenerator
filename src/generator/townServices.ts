@@ -1,5 +1,5 @@
 import type { Tier } from './catalog/themes'
-import type { CampaignPlan } from './campaign'
+import type { ActPlan, CampaignPlan } from './campaign'
 import type { SideQuestKind } from './catalog/townsfolk'
 import { escapeXml } from './hw2/sval'
 import type { QuestScript } from './hw2/textFiles'
@@ -12,7 +12,7 @@ import type { QuestScript } from './hw2/textFiles'
  *   the shape of the official trainers' (`A/tweak/quests/quests_tiers.inc`:
  *   Daralon, Roman, Caroline), with their levels and prices.
  * - **shops that open through quests** (`questShops`): once a job of theirs is
- *   done, each of the townsfolk sells goods of that act's tier. The stock is a
+ *   done, each of the townsfolk sells goods of the newest open act's tier. The stock is a
  *   shop file of our own that names the game's loot tables, the way
  *   `example_scenario` adds one.
  *
@@ -104,10 +104,32 @@ export interface QuestShop {
   tier: Tier
 }
 
-/** The shop a finished job opens: one per kind of townsperson and tier. */
-export function questShopOf(plan: Pick<CampaignPlan, 'id' | 'acts'>, job: { kind: SideQuestKind; act: number }): QuestShop {
-  const tier = plan.acts[job.act - 1].tier
-  return { id: `${plan.id}_shop_${job.kind}_${tier}`, kind: job.kind, tier }
+export interface QuestShopOffer {
+  shop: QuestShop
+  /** the job that must be done */
+  questId: string
+  /** the act that must be open too; null when the job being done says so already */
+  needs: ActPlan | null
+}
+
+/**
+ * What one of the townsfolk sells, in dialog order (the first offer that holds
+ * is shown): once any job of theirs is done, goods of the tier of the newest
+ * open act. So the first job opens the shop for good, and a later act's goods
+ * are there before its boss.
+ */
+export function questShopOffers(plan: Pick<CampaignPlan, 'id' | 'acts'>, jobs: ReadonlyArray<{ questId: string; kind: SideQuestKind; act: number }>): QuestShopOffer[] {
+  const firstOfTier = plan.acts.filter((a, i) => plan.acts.findIndex((b) => b.tier === a.tier) === i)
+  return [...firstOfTier].reverse().flatMap((a) =>
+    jobs
+      // a job of a higher tier's act being done means that act is open: its own offer is shown
+      .filter((job) => TIER_NUMBER[plan.acts[job.act - 1].tier] <= TIER_NUMBER[a.tier])
+      .map((job) => ({
+        shop: { id: `${plan.id}_shop_${job.kind}_${a.tier}`, kind: job.kind, tier: a.tier },
+        questId: job.questId,
+        needs: job.act < a.number ? a : null
+      }))
+  )
 }
 
 export function questShopFile(id: string): string {
@@ -116,10 +138,7 @@ export function questShopFile(id: string): string {
 
 export function questShops(plan: Pick<CampaignPlan, 'id' | 'acts' | 'folk'>): QuestShop[] {
   const out = new Map<string, QuestShop>()
-  for (const job of plan.folk.flatMap((f) => f.quests)) {
-    const s = questShopOf(plan, job)
-    out.set(s.id, s)
-  }
+  for (const { shop } of plan.folk.flatMap((f) => questShopOffers(plan, f.quests))) out.set(shop.id, shop)
   return [...out.values()]
 }
 

@@ -231,6 +231,12 @@ The outdoor zones wired into a real campaign (DESIGN.md, Start zone and Act). Th
 - hw2cg_205 (2026-12-24): the forest camp works as a town, and the campaign was beaten: "perfect no problem". The game log shows no error either. Dying and coming back (F6), the houses (F7) and the extra loot (F27) were not mentioned by name, so those rows stay open.
   - **"Why do we still have blank boss arenas?"** They were bare rooms, built to prove each boss fights outside its official arena. Answered the same day with a look per boss (rows F28–F30); #201–#204 and #206 were repacked with the new rooms the same evening; #205 still has the bare ones.
 - hw2cg_204 (2026-12-24): the town (Aventurine) works, and the allies fight alongside the party. The bosses' own war (F21, F22) and the frame rate (F23) are not reported yet. Two ideas from the user are in ROADMAP, "Ideas for later": a town overrun by monsters that you free first, and respec.
+- **hw2cg_194, The Long Road (2026-12-31, with friends): played through to the end. "PERFECT BALANCE."** The user's words: XP ×6 was perfect as a default, the boss fights perfect, leveling and scaling "everything perfect". This is the balance to measure other campaigns against.
+  - Settings (`demos/1-the-long-road.txt`): XP ×6, 4 acts of 3 floors, a start at level 1 with nothing, a checkpoint every 2 floors, medium zones, loot high, up to 3 side quests per act, trainer and quest shops on, one boss per arena (Sinkage, Shock Widow, Judge, Doombringer), Haart's Landing, beach start, victory slides.
+  - The game log: about 3 h 15 min from the first save to the last, no crash, no script exception, no missing quest.
+  - **"After beating the dragon, we got the pop up for how the campaign starts."** The story screens worked, but "How it began" was the first of the three at the end. Moved to the start level on 2026-12-31 (row F35); the end keeps the other two.
+  - **The vendors opened only after the last boss.** Each townsperson's open job came before their shop, and every new act gave them a new job. Changed on 2026-12-31: one finished job opens the shop for good, and a job under way no longer hides it (row F14).
+  - Not mentioned by name, so still open: the trainer (F12, F13), Haart's Landing (F4–F7), the medium zones (F1–F3).
 
 ## F: the finish-roadmap run (2026-12-23)
 
@@ -281,7 +287,7 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 |---|---|---|---|
 | F12 | The trainer, below master tier | At level 5 / 15 / 30 with 1,000 / 5,000 / 10,000 gold they offer the next tier; accepting takes the gold and raises only your tier. Without the level or gold they say what is missing. | ☐ |
 | F13 | The trainer, unlearning | At master with 30,000 gold they offer to make you forget your skills. Accepting takes the gold and gives the skill points back. | ☐ |
-| F14 | A townsperson after their job is done. **ASSUMED: a shop file of our own with the game's loot tables loads** | Talking to them opens a shop: the hunter sells weapons and healing, the warden armor and keys, the peddler trinkets and potions, of the job's act's tier. A newer job of theirs is offered before the shop. | ☐ |
+| F14 | A townsperson after their job is done. **ASSUMED: a shop file of our own with the game's loot tables loads** | Talking to them opens a shop: the hunter sells weapons and healing, the warden armor and keys, the peddler trinkets and potions, of the newest open act's tier. A new job of theirs is offered first; once it is taken, the shop is there again. So every vendor with one job done sells before the next boss. | ⚠️ 2026-12-31, hw2cg_194: the shops open, but did so only after the last boss. Changed the same day, play again |
 | F15 | Main path untouched | The campaign can be finished without ever talking to the trainer or doing a job; the Armory sells from the start. | ☐ |
 
 **Several bosses per arena.** `--bosses-per-arena 3`, best with an overpowered start.
@@ -311,18 +317,19 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | F33 | The townsfolk in a raid. **ASSUMED: raiders leave NPCs alone, or can't kill them** | The giver, shopkeeper and townsfolk are still there afterwards and can be talked to. | ☐ |
 | F34 | Coming back | No second raid after dying or going home. A new one, of the next act's enemies, the first time you come to town after an act's boss. | ☐ |
 
-**Victory slides.** `--victory-slides`.
+**Story screens.** `--victory-slides`.
 
 | Row | Check | Expected | Result |
 |---|---|---|---|
-| F24 | After the final boss. **ASSUMED: popups opened on top of each other close one at a time** (by code they do; no stock level opens two at once) | Three black screens with a title, a short story text and a Next button, in order: how it began, the way down, what comes after. Next (or Escape) closes one at a time. Then the usual victory window, then the hole home. The game log shows no error. | ☐ |
+| F24 | After the final boss. **ASSUMED: popups opened on top of each other close one at a time** (by code they do; no stock level opens two at once) | Two black screens with a title, a short story text and a Next button, in order: the way down, what comes after. Next (or Escape) closes one at a time. Then the usual victory window, then the hole home. The game log shows no error. | ☐ |
+| F35 | A new game, alone and with friends. **ASSUMED: `AllPlayersAreaTrigger` fires once every player's character is standing there, and a popup opens properly in a start level** (stock levels use the trigger for doors and the popup in an arena; by code both should work) | A second after the last player has made or picked a character, everybody sees one black screen, "How it begins", with a Begin button. Nobody gets it over their character window. It doesn't come back after Continue, or on walking back to the start. | ☐ |
 
 **Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
 
 | Row | Check | Expected | Result |
 |---|---|---|---|
 | F28 | Look round any arena; the boss probe (`hw2cg_probe_bosses`) has all nine, one per start. **ASSUMED: our mix of tiles, walls and props looks as good in the game as in the preview** | A room that fits its boss: Sinkage a pirates' cove, Barrington a thieves' hall, Shock Widow a spiders' nest, Dace Arden a crypt, Malgar a corrupted garden, the Judge an obsidian court, Blight a rotten tower hall, the Doombringer a dragon's roost, Archibald a throne room. Nothing floats, no black gaps in the floor, and it is light enough to fight in. | ☐ |
-| F29 | The fight itself. **ASSUMED: bosses walk round the pillars and props** | The boss and its helpers come after you as before, also into the way in at the bottom. None gets stuck on a pillar, a brazier or the throne room's curtain. You can't get stuck either. | ☐ |
+| F29 | The fight itself. **ASSUMED: bosses walk round the pillars and props** | The boss and its helpers come after you as before, also into the way in at the bottom. None gets stuck on a pillar, a brazier or the throne room's curtain. You can't get stuck either. | ✅ in part (2026-12-31, hw2cg_194: "boss fight perfect": Sinkage, Shock Widow, Judge, Doombringer). The other five are open |
 | F30 | The frame rate | As good as in the bare arenas. | ☐ |
 
 **The app** (`npm run dev`).

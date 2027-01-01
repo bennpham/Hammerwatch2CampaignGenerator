@@ -20,7 +20,7 @@ import type { SideQuestDensity } from './config/parameters'
 import { scaledQuestXp } from './hw2/progression'
 import { flagConditional, npcTextures, questConditional } from './hw2/textFiles'
 import type { QuestScript } from './hw2/textFiles'
-import { questShopFile, questShopName, questShopOf } from './townServices'
+import { questShopFile, questShopName, questShopOffers } from './townServices'
 import type { FloorSideQuest } from './levels/sideQuests'
 
 /**
@@ -221,12 +221,13 @@ export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f:
   }
 
   for (const f of plan.folk) {
-    q.comment(`${f.name}: jobs first, the newest open act's on top; then chatter, one line rolled per talk.`)
+    q.comment(`${f.name}: jobs first, the newest open act's on top; then ${shops ? 'the shop, then ' : ''}chatter, one line rolled per talk.`)
     q.call('CreateDialog', dialogId(f), k(`npc.${f.key}.name`, f.name))
     for (const job of [...f.quests].reverse()) {
       const at = `side.act${job.act}.${job.kind}`
       q.call('AddQuestPrompt', job.questId)
-      q.call('AddConditional', questConditional('not finished', job.questId))
+      // with a shop, a job that is under way steps aside for it (hw2cg_194: each new act's job hid the shop until the end)
+      q.call('AddConditional', questConditional(shops ? 'not active' : 'not finished', job.questId))
       if (job.act > 1) q.call('AddConditional', flagConditional(openedFlag(plan, plan.acts[job.act - 1])))
       q.call('SetText', k(`${at}.offer`, job.offer))
       q.call('SetActiveText', k(`${at}.active`, job.active))
@@ -234,12 +235,20 @@ export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f:
       q.call('SetFinishedText', k(`${at}.done`, f.chatter.thanks[0]))
     }
     if (shops) {
-      // a finished job opens their shop, at that act's tier; the newest act's goods first
-      for (const job of [...f.quests].reverse()) {
-        q.call('AddShopPrompt', `${questShopFile(plan.id)}:${questShopOf(plan, job).id}`)
-        q.call('AddConditional', questConditional('finished', job.questId))
+      for (const offer of questShopOffers(plan, f.quests)) {
+        q.call('AddShopPrompt', `${questShopFile(plan.id)}:${offer.shop.id}`)
+        q.call('AddConditional', questConditional('finished', offer.questId))
+        if (offer.needs !== null) q.call('AddConditional', flagConditional(openedFlag(plan, offer.needs)))
         q.call('SetText', k(`npc.${f.key}.shop`, `${f.chatter.thanks[0]} Now, see what I kept back for you.`))
-        q.call('SetShopDescription', k(`npc.${f.key}.shop.name`, questShopName(job.kind)))
+        q.call('SetShopDescription', k(`npc.${f.key}.shop.name`, questShopName(f.kind)))
+      }
+      // no shop yet: remind them of the job ('active' also holds for a finished quest)
+      for (const job of [...f.quests].reverse()) {
+        q.call('AddTimedPrompt', '')
+        q.call('AddConditional', questConditional('active', job.questId))
+        q.call('AddConditional', questConditional('not finished', job.questId))
+        q.call('SetIcon', 'talk')
+        q.call('SetText', k(`side.act${job.act}.${job.kind}.active`, job.active))
       }
     }
     const chat = (stage: string, lines: readonly string[], conditions: readonly string[]): void => {

@@ -3,7 +3,7 @@ import { DEFAULT_PARAMETERS, generateCampaign } from '../src/generator'
 import type { CampaignParameters, GeneratedFile } from '../src/generator'
 import { TIERS } from '../src/generator/catalog/themes'
 import { readLevel } from '../src/generator/hw2/levelReader'
-import { TRAINING } from '../src/generator/townServices'
+import { TRAINING, questShopOffers } from '../src/generator/townServices'
 import { HW2_ROOT, assetFile } from './hw2Install'
 
 function gen(params: Partial<CampaignParameters> = {}, seed = 42) {
@@ -90,7 +90,7 @@ describe('shops that open through quests', () => {
     expect(none.ok).toBe(false)
   })
 
-  it('open once a job of theirs is done, the newest first, after every open job', () => {
+  it('are in the shop file, each exactly as the dialogs name them', () => {
     const ids = [...file.content.matchAll(/<string name="id">([^<]+)</g)].map((m) => m[1])
     expect(new Set(ids).size).toBe(ids.length)
     const used = new Set<string>()
@@ -98,24 +98,68 @@ describe('shops that open through quests', () => {
       const list = prompts(text, `hw2cg_42_folk${n}`)
       const shops = list.filter((p) => p.body.startsWith('ShopPrompt('))
       expect(shops.length).toBeGreaterThan(0)
-      const acts = shops.map((p) => {
+      for (const p of shops) {
         const [, path, id] = /ShopPrompt\("([^":]+):([^"]+)"\)/.exec(p.body)!
         expect(path).toBe(file.path)
         expect(ids).toContain(id)
         used.add(id)
-        expect(p.conditions).toHaveLength(1)
-        const job = /<s>quest<\/s><s>finished<\/s><s>hw2cg_42_side_act(\d)_\w+<\/s>/.exec(p.conditions[0])!
-        // the goods are of the tier of the job's act
-        expect(id.endsWith(`_${r.summary.acts[Number(job[1]) - 1].tier}`)).toBe(true)
-        return Number(job[1])
-      })
-      expect(acts).toEqual([...acts].sort((a, b) => b - a))
-      const last = list.map((p) => p.body.startsWith('QuestPrompt(')).lastIndexOf(true)
-      expect(list.findIndex((p) => p.body.startsWith('ShopPrompt('))).toBeGreaterThan(last)
+      }
       // and a line with no condition is still there before any of it
       expect(list[list.length - 1].conditions).toEqual([])
     }
     expect([...used].sort()).toEqual([...ids].sort())
+  })
+
+  /** what the game would show (Dialog.as: the first prompt whose conditions hold), given the jobs under way, the jobs done and the newest open act */
+  const shown = (n: number, active: readonly number[], done: readonly number[], openAct: number): string =>
+    prompts(text, `hw2cg_42_folk${n}`).find((p) =>
+      p.conditions.every((c) => {
+        const [kind, ...rest] = [...c.matchAll(/<s>([^<]*)</g)].map((m) => m[1])
+        if (kind !== 'quest') {
+          const flag = rest[rest.length - 1]
+          const cleared = /_act(\d)_cleared$/.exec(flag)
+          if (cleared !== null) return Number(cleared[1]) < openAct
+          expect(flag).toMatch(/victory/)
+          return false
+        }
+        const act = Number(/_side_act(\d)_/.exec(rest[1])![1])
+        const finished = done.includes(act)
+        // Conditional.as: 'active' is "not Inactive", so it holds for a finished quest too
+        const inactive = !finished && !active.includes(act)
+        return { finished, 'not finished': !finished, active: !inactive, 'not active': inactive }[rest[0]]!
+      })
+    )!.body
+
+  it('open with the first job done, before the bosses, with the newest open act\'s goods (hw2cg_194)', () => {
+    for (const n of [1, 2, 3]) {
+      // an act whose floors have a single quest spot has no find
+      const jobs = prompts(text, `hw2cg_42_folk${n}`).flatMap((p) => /^QuestPrompt\("hw2cg_42_side_act(\d)/.exec(p.body)?.[1] ?? []).map(Number)
+      expect(jobs).toContain(1)
+      // a new job is offered, and nothing is sold before one is done
+      expect(shown(n, [], [], 1)).toMatch(/^QuestPrompt\("hw2cg_42_side_act1_/)
+      expect(shown(n, [1], [], 1)).toMatch(/^TimedPrompt\([^]*side\.act1\.\w+\.active/)
+      for (const open of [1, 2, 3, 4]) {
+        const tier = r.summary.acts[open - 1].tier
+        const upTo = jobs.filter((a) => a <= open).sort()
+        // whichever one job was done, and with every other open job under way
+        for (const one of upTo) expect(shown(n, upTo.filter((a) => a !== one), [one], open), `folk ${n}, act ${open}, job ${one}`).toMatch(new RegExp(`^ShopPrompt\\([^)]*_${tier}"\\)`))
+        expect(shown(n, [], upTo, open)).toMatch(new RegExp(`^ShopPrompt\\([^)]*_${tier}"\\)`))
+        // the next job comes first until it is taken
+        if (open > 1 && jobs.includes(open)) expect(shown(n, [], upTo.slice(0, -1), open)).toMatch(new RegExp(`^QuestPrompt\\("hw2cg_42_side_act${open}_`))
+      }
+    }
+  })
+
+  it('sell one tier\'s goods for all acts of that tier, and never a tier that is not open yet', () => {
+    const acts = (['apprentice', 'apprentice', 'adept'] as const).map((tier, i) => ({ number: i + 1, tier }))
+    const offers = questShopOffers({ id: 'x', acts } as never, [1, 2, 3].map((act) => ({ questId: `q${act}`, kind: 'kill' as const, act })))
+    expect(offers.map((o) => [o.shop.tier, o.questId, o.needs?.number ?? null])).toEqual([
+      ['adept', 'q1', 3],
+      ['adept', 'q2', 3],
+      ['adept', 'q3', null],
+      ['apprentice', 'q1', null],
+      ['apprentice', 'q2', null]
+    ])
   })
 
   it('never stand in the main path: the main quests and the Armory are as without them', () => {
