@@ -1,3 +1,5 @@
+import { FLOOR_LOOKS, FLOOR_LOOK_IDS } from './floorLooks'
+import type { FloorLook } from './floorLooks'
 import { HW2_ENEMY_RACES } from './hw2Assets.generated'
 import { roomsWithExits } from './randomCave'
 import type { RoomSize } from './randomCave'
@@ -15,20 +17,30 @@ import type { RoomSize } from './randomCave'
 export const TIERS = ['apprentice', 'adept', 'expert', 'master'] as const
 export type Tier = (typeof TIERS)[number]
 
-export interface FloorTheme {
+/** What an act looks like: its floors, and the music and light of its boss arena. */
+export interface ActTheme {
   id: string
   label: string
-  themeEvent: string
-  roomSets: string[]
   region: string
   environment: string
+  /** act names that fit an announcement title (≤ 30 characters) */
+  actNames: readonly string[]
+}
+
+/** A look the game has random rooms for. */
+export interface FloorTheme extends ActTheme {
+  themeEvent: string
+  roomSets: string[]
   /**
    * events the levers of this theme's pieces fire to open their gates (see
    * `openLeverGates` in caveFloor.ts); empty when the theme has no lever gates
    */
   gateEvents: readonly string[]
-  /** act names that fit an announcement title (≤ 30 characters) */
-  actNames: string[]
+}
+
+/** A look whose floors we build ourselves (`floorLooks.ts`, `levels/builtFloor.ts`). */
+export interface BuiltTheme extends ActTheme {
+  look: FloorLook
 }
 
 export const FLOOR_THEMES: readonly FloorTheme[] = [
@@ -63,6 +75,18 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     actNames: ['The Old Oubliette', 'The Sunken Gaol', 'The Forgotten Cells', 'The Iron Warrens']
   }
 ]
+
+/** Not in the draw unless the `themes` option names them: nobody has played them yet. */
+export const BUILT_THEMES: readonly BuiltTheme[] = FLOOR_LOOK_IDS.map((id) => {
+  const look: FloorLook = FLOOR_LOOKS[id]
+  return { id, label: look.label, region: look.region, environment: look.environment, actNames: look.actNames, look }
+})
+
+/** What an act may look like under the `themes` option: the looks it names, or the three stock ones. */
+export function actThemes(option: readonly string[]): ReadonlyArray<FloorTheme | BuiltTheme> {
+  const named = [...FLOOR_THEMES, ...BUILT_THEMES].filter((t) => option.includes(t.id))
+  return named.length > 0 ? named : FLOOR_THEMES
+}
 
 export function floorTheme(id: string): FloorTheme | undefined {
   return FLOOR_THEMES.find((t) => t.id === id)

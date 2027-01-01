@@ -312,8 +312,8 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 
 | Row | Check | Expected | Result |
 |---|---|---|---|
-| F31 | Arrive in town. **ASSUMED: `campfire.unit` burns by itself, and `_evening.env` is dark enough for the glow** | It is evening. Fires burn at the front corners of the houses, with an orange glow over them, and no door, path or service is blocked. | ☐ |
-| F32 | The raid. **ASSUMED: enemies spawned in a `WorldGameMode` town fight as they do elsewhere** | About 4 s after arriving, "The town is under attack!", then three waves of four climb out of the hole, 8 s apart. Kingdom soldiers fight them. | ☐ |
+| F31 | Arrive in town. **ASSUMED: `campfire.unit` burns by itself, and `_evening.env` is dark enough for the glow** | It is evening. Fires burn at the front corners of the houses, with an orange glow over them, and no door, path or service is blocked. | ✗ 2026-12-31, #221: "place isn't even on fire". Cause not looked into yet |
+| F32 | The raid. **ASSUMED: enemies spawned in a `WorldGameMode` town fight as they do elsewhere** | About 4 s after arriving, "The town is under attack!", then three waves of four climb out of the hole, 8 s apart. Kingdom soldiers fight them. | ◐ 2026-12-31, #221: the raid comes and the guards fight it, but they win too easily ("wrecking the enemies pretty good") |
 | F33 | The townsfolk in a raid. **ASSUMED: raiders leave NPCs alone, or can't kill them** | The giver, shopkeeper and townsfolk are still there afterwards and can be talked to. | ☐ |
 | F34 | Coming back | No second raid after dying or going home. A new one, of the next act's enemies, the first time you come to town after an act's boss. | ☐ |
 
@@ -330,6 +330,18 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 |---|---|---|---|
 | F36 | Hit an enemy and a boss. **ASSUMED: a patched `Misc.as` is used like the patched `Player.as` (P5)** | They take as many more hits as the multiplier says. The game log shows no script error. | ☐ |
 | F37 | Look at the packs outdoors and on a floor. **ASSUMED: the same for `PlaceEnemies.as`** | Packs are clearly bigger by about the multiplier, and the game stays smooth. | ☐ |
+
+**Floors of our own** (`catalog/floorLooks.ts`, `levels/floorLayout.ts`, `levels/builtFloor.ts`). `--theme new`, some of their names, or the preset The Winding Road.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F38 | Go down through a floor of each look: crypt, sewer, hideout, spiders' nest, thieves' tower, castle, corrupted castle, spire, pyramid, maze, troll mine. **ASSUMED: our mix of tiles, walls and props looks as good in the game as in the preview** | Rooms with a purpose (graves, a mess, a library…), no black holes in the floor, no wall without its face, light enough to see. Each level has its own music. | ☐ |
+| F39 | The doors, both ways. **ASSUMED: the wall set's own `_exit_s` and `_exit_n` work in a level of ours as in `crypt_1.lvl`** (placed the same way). The corrupted castle, the pyramid and the maze have no doors of their own and borrow another set's | You arrive in front of the south door. The way down is a door in a north wall, with the arrow on it. When everybody stands in it you go down; going back up puts you at the north door of the floor above. | ☐ |
+| F40 | Enemies, loot and the tier. **ASSUMED: packs and chests that stand in the level from the start fill like those of a random room** (same prefabs and events) | Every floor has packs of the act's enemies, about as many as a cave floor of that size, and some chests. Nobody is stuck behind furniture. | ☐ |
+| F41 | Break the cracked wall in the side of a room (not in the corrupted castle, the pyramid and the maze). **ASSUMED: our short form of the stock closet works** (the wall breaks, `GlobalEventRanged` calls `spawn_hidden_room_reward`; stock has more nodes round it) | A small closet with a treasure behind it. Small floors have up to one, the others up to two. | ☐ |
+| F42 | The crypt's ghost walls. **ASSUMED: `ghost_wall_n.pfb` works on a wall of ours** | Now and then a ghost comes out of a north wall. Nothing else changes. | ☐ |
+| F43 | The maze. **ASSUMED: the outdoor light (`outside.env`) works in a dungeon level** | It looks like a garden under the sky, and can be seen well enough at any hour. | ☐ |
+| F44 | The frame rate on a large floor of the castle or the corrupted castle (the most props) | As good as on the cave floors. | ☐ |
 
 **Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
 

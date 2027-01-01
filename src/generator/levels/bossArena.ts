@@ -1,7 +1,7 @@
 import { Hw2Level, P } from '../hw2/model'
 import type { Hw2Script } from '../hw2/model'
 import type { BossDef, BossEventSpawn, BossSetup } from '../catalog/bosses'
-import type { FloorTheme } from '../catalog/themes'
+import type { ActTheme } from '../catalog/themes'
 import type { ExitTarget } from './caveFloor'
 import { CHANGE_SET, CHANGE_SUBTRACT, COMPARE_EQUAL, EVENT_CREATED_CHARACTER, FLAG_LEVEL, FLAG_RUN, QUEST_FINISHED, TOGGLE_ENABLE, WAYPOINT_FORWARD, addGuidance, addLight, px } from './common'
 import type { Point } from './common'
@@ -36,7 +36,7 @@ const LEVEL_50_XP = 2401000
 export const FROM_ACT_FLOOR = 'from_floor'
 
 export interface BossArenaSpec {
-  theme: FloorTheme
+  theme: ActTheme
   boss: { id: string; unit: string; name: string; events?: readonly BossEventSpawn[]; setup?: BossSetup }
   /** seeds the arena's dressing (ragged walls, scattered props), and nothing else */
   dressSeed: number

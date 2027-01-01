@@ -1,4 +1,4 @@
-import type { CampaignParameters, ListOption } from '../generator'
+import type { CampaignParameters, Choice, ListOption } from '../generator'
 import type { InitialState } from '../shared/ipc'
 
 type Params = CampaignParameters
@@ -52,30 +52,51 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
       {label}
     </label>
   )
-  /** ticks for a list option; an empty list means all, so all ticked is stored as empty and the last one can't be unticked */
+  /** ticks for a list option; an empty list means all but the extra ones, so those ticked are stored as empty, and the last one can't be unticked */
   const chips = (key: ListOption, label: string): React.JSX.Element => {
-    const all = init.choices[key].map((c) => c.id)
-    const on = params[key].length === 0 ? all : params[key]
+    const ids = (some: readonly Choice[]): string[] => some.map((c) => c.id)
+    const all = ids(init.choices[key])
+    const usual = init.choices[key].filter((c) => c.extra !== true)
+    const extra = init.choices[key].filter((c) => c.extra === true)
+    const on = params[key].length === 0 ? ids(usual) : params[key]
     const toggle = (id: string): void => {
       const next = all.filter((x) => (x === id ? !on.includes(x) : on.includes(x)))
-      if (next.length > 0) set({ [key]: next.length === all.length ? [] : next })
+      if (next.length > 0) set({ [key]: next.join() === ids(usual).join() ? [] : next })
     }
+    const ticks = (some: readonly Choice[]): React.JSX.Element => (
+      <div className="chips">
+        {some.map((c) => (
+          <label key={c.id} className="check">
+            <input type="checkbox" checked={on.includes(c.id)} onChange={() => toggle(c.id)} />
+            {c.label}
+          </label>
+        ))}
+      </div>
+    )
+    const quick = (text: string, to: string[]): React.JSX.Element => (
+      <button type="button" className="link" disabled={to.join() === params[key].join()} onClick={() => set({ [key]: to })}>
+        {text}
+      </button>
+    )
     return (
       <fieldset data-option={key}>
         <legend>
           {label}{' '}
-          <button type="button" className="link" disabled={params[key].length === 0} onClick={() => set({ [key]: [] })}>
-            all
-          </button>
+          {extra.length === 0 ? (
+            quick('all', [])
+          ) : (
+            <>
+              {quick('classic', [])} {quick('new', ids(extra))} {quick('all', all)}
+            </>
+          )}
         </legend>
-        <div className="chips">
-          {init.choices[key].map((c) => (
-            <label key={c.id} className="check">
-              <input type="checkbox" checked={on.includes(c.id)} onChange={() => toggle(c.id)} />
-              {c.label}
-            </label>
-          ))}
-        </div>
+        {ticks(usual)}
+        {extra.length > 0 && (
+          <>
+            <p className="muted small">New: floors the generator builds itself, a new layout every time. Nobody has played them yet.</p>
+            {ticks(extra)}
+          </>
+        )}
       </fieldset>
     )
   }

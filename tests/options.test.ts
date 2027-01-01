@@ -104,8 +104,8 @@ describe('the options that narrow what a campaign draws from', () => {
     }
   })
 
-  it('ticking everything is the same as ticking nothing', () => {
-    const all = Object.fromEntries(Object.entries(CHOICES).map(([k, c]) => [k, c.map((x) => x.id)]))
+  it('ticking everything that is not extra is the same as ticking nothing', () => {
+    const all = Object.fromEntries(Object.entries(CHOICES).map(([k, c]) => [k, c.filter((x) => x.extra !== true).map((x) => x.id)]))
     expect(gen(all).files).toEqual(gen().files)
   })
 

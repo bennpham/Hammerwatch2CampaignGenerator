@@ -26,7 +26,7 @@ export interface CampaignParameters {
   checkpointBeforeBoss: boolean
   /** going down enters a floor fresh (ResetLevel): enemies and loot come back (C1–C3) */
   freshFloors: boolean
-  /** act looks to draw from (FLOOR_THEMES ids), none twice in a row when there are more; empty = all */
+  /** act looks to draw from (FLOOR_THEMES and BUILT_THEMES ids), none twice in a row when there are more; empty = the three stock ones */
   themes: string[]
   /** outdoor biomes the act zones draw from, likewise; empty = all */
   biomes: string[]
@@ -230,7 +230,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
     const ids = CHOICES[list].map((c) => c.id)
     const got: unknown = p[list]
     if (!Array.isArray(got) || new Set(got).size !== got.length || got.some((x) => !ids.includes(x))) {
-      errors.push(`${list} must be a list of different names from ${ids.join(', ')}, or empty for all (got "${String(got)}")`)
+      errors.push(`${list} must be a list of different names from ${ids.join(', ')}, or empty for ${CHOICES[list].some((c) => c.extra) ? 'the usual ones' : 'all'} (got "${String(got)}")`)
     }
   }
   if (!(LOOT_AMOUNTS as readonly string[]).includes(p.lootAmount)) errors.push(`lootAmount must be one of ${LOOT_AMOUNTS.join(', ')} (got "${p.lootAmount}")`)

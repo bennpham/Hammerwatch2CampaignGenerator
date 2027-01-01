@@ -220,8 +220,8 @@ function touches(s: Shape, x: number, y: number, r: number): boolean {
 }
 
 /** A map of placed units (and the units of placed prefabs, one level deep into their own prefabs). */
-export function walkMap(assets: string, area: Rect, units: readonly Placed[], prefabs: ReadonlyArray<{ path: string; x: number; y: number }>, shapes = new UnitShapes(assets)): WalkMap {
-  const map = new WalkMap(area)
+export function walkMap(assets: string, area: Rect, units: readonly Placed[], prefabs: ReadonlyArray<{ path: string; x: number; y: number }>, shapes = new UnitShapes(assets), cell = 8): WalkMap {
+  const map = new WalkMap(area, cell)
   const put = (u: Placed, ox: number, oy: number) => {
     if (u.path.startsWith('doodads/doors/')) return
     if (u.path === ':Physics_Rectangle') {

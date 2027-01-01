@@ -1,3 +1,4 @@
+import { CHOICES } from './choices'
 import { DEFAULT_PARAMETERS, ENDGAME_START } from './parameters'
 import type { CampaignParameters } from './parameters'
 
@@ -51,6 +52,7 @@ const preset = (group: PresetGroup, id: string, label: string, description: stri
 export const PRESETS: readonly Preset[] = [
   preset('journey', 'long-road', 'The Long Road', 'The default. 4 acts of 3 floors from level 1, XP ×6, with jobs, shops and a trainer. About 3 hours with friends.', LONG_ROAD),
   preset('journey', 'hard-road', 'The Hard Road', 'The Long Road with tougher enemies and bosses (health ×1.5), and more of them (×1.5).', { ...LONG_ROAD, enemyHealth: 1.5, enemyCount: 1.5 }),
+  preset('journey', 'winding-road', 'The Winding Road', 'The Long Road through the new floors: crypts, sewers, castles, a pyramid, a maze and more, a new layout every time.', { ...LONG_ROAD, themes: CHOICES.themes.filter((c) => c.extra).map((c) => c.id) }),
   preset('journey', 'lords-of-the-sands', 'Lords of the Sands', 'Big open zones, a new town for every act, and two bosses per arena. 3 acts of 2 floors, starting at adept.', {
     acts: 3,
     floorsPerAct: 2,

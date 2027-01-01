@@ -1,4 +1,5 @@
-import { LIST_OPTIONS } from './choices'
+import { CHOICES, LIST_OPTIONS } from './choices'
+import type { ListOption } from './choices'
 import { DEFAULT_PARAMETERS, validateParameters } from './parameters'
 import type { CampaignParameters } from './parameters'
 
@@ -19,7 +20,8 @@ const NOTES: Readonly<Record<keyof CampaignParameters, string>> = {
   checkpointEvery: 'a waystone checkpoint every N floors, 1 to 6',
   checkpointBeforeBoss: 'the floor before each boss is always a checkpoint',
   freshFloors: 'going down brings enemies and loot back',
-  themes: 'act looks: all, or some of cave_light, cave_dark, prison',
+  themes: `act looks: classic (cave_light, cave_dark, prison), new (the ones below, not played yet), every, or a list
+#   ${CHOICES.themes.filter((c) => c.extra).map((c) => c.id).join(', ')}`,
   biomes: 'outdoor zones: all, or some of coast, highlands, woods, desert, snow',
   races: 'enemy races: all, or a list; a tier with none of them uses all of its own',
   bosses: 'act bosses: all, or a list; the strongest of them is the last',
@@ -49,13 +51,13 @@ const NOTES: Readonly<Record<keyof CampaignParameters, string>> = {
   victorySlides: 'story screens: one at the start, two before the victory window'
 }
 
-const isList = (key: string): boolean => (LIST_OPTIONS as readonly string[]).includes(key)
+const isList = (key: string): key is ListOption => (LIST_OPTIONS as readonly string[]).includes(key)
 
 export function renderParameters(params: CampaignParameters, seed?: number): string {
   const lines = ['# Hammerwatch 2 Campaign Generator', '# One option per line. Leave one out to use its default.', '', '# a whole number, or random', `seed = ${seed ?? 'random'}`]
   for (const key of Object.keys(DEFAULT_PARAMETERS) as Array<keyof CampaignParameters>) {
     const v = params[key]
-    const text = Array.isArray(v) ? v.join(', ') || 'all' : String(v).replace(/\s+/g, ' ').trim()
+    const text = Array.isArray(v) ? v.join(', ') || (key === 'themes' ? 'classic' : 'all') : String(v).replace(/\s+/g, ' ').trim()
     lines.push(`# ${NOTES[key]}`, `${key} = ${text}`)
   }
   return `${lines.join('\n')}\n`
@@ -63,7 +65,12 @@ export function renderParameters(params: CampaignParameters, seed?: number): str
 
 /** One option's text as its value; undefined when it isn't of the option's kind. */
 export function parseValue(key: keyof CampaignParameters, text: string): CampaignParameters[keyof CampaignParameters] | undefined {
-  if (isList(key)) return text === '' || text === 'all' ? [] : text.split(',').map((s) => s.trim())
+  if (isList(key)) {
+    // `all` is every look there was before the new ones, so old files keep their campaign
+    if (text === '' || text === 'all' || (key === 'themes' && text === 'classic')) return []
+    if (key === 'themes' && (text === 'new' || text === 'every')) return CHOICES.themes.filter((c) => text === 'every' || c.extra).map((c) => c.id)
+    return text.split(',').map((s) => s.trim())
+  }
   const like = DEFAULT_PARAMETERS[key]
   if (typeof like === 'boolean') return text === 'true' ? true : text === 'false' ? false : undefined
   if (typeof like === 'number') return text !== '' && Number.isFinite(Number(text)) ? Number(text) : undefined

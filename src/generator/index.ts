@@ -21,6 +21,7 @@ import { LangTable, QuestScript, flagConditional, questConditional, renderNpcUni
 import type { TravelAgency } from './hw2/textFiles'
 import { buildBossArena } from './levels/bossArena'
 import { renderVictoryPopup, renderVictorySlide } from './hw2/victoryPopup'
+import { buildFloor } from './levels/builtFloor'
 import { buildCaveFloor } from './levels/caveFloor'
 import { addHookshot, addOpening, addStartKit } from './levels/common'
 import { actTownLayout } from './levels/actTown'
@@ -141,7 +142,13 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
         zone: a.zone?.biome ?? null,
         town: a.town?.name ?? null,
         sideQuests: plan.folk.flatMap((f) => f.quests.filter((q) => q.act === a.number).map((q) => `${sideQuestTitle(plan, q)} (${f.name})`)),
-        floors: a.floors.map((f) => ({ depth: f.depth, room: f.room, size: f.size, exit: f.exit.dir, checkpoint: f.checkpoint !== null }))
+        floors: a.floors.map((f) => ({
+          depth: f.depth,
+          room: f.ground.kind === 'room' ? f.ground.room : `${a.theme.id}, ${f.ground.layout.rooms.length} rooms`,
+          size: f.size,
+          exit: f.ground.kind === 'room' ? f.ground.exit.dir : 'north',
+          checkpoint: f.checkpoint !== null
+        }))
       })),
       progression: {
         xpMultiplier: params.xpMultiplier,
@@ -463,25 +470,26 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
       const lastOfAct = i === a.floors.length - 1
       const flags = [...(i === 0 ? [a.reachedFlag] : []), ...(f.checkpoint !== null ? [f.checkpoint] : [])]
       const where = `Act ${a.number}, depth ${f.index} of ${a.floors.length}.`
+      const spec = {
+        tier: a.tier,
+        race: a.race,
+        lootChance: lastOfAct ? 1 : LOOT_CHANCE[params.lootAmount],
+        up: links.up,
+        down: links.down,
+        setFlags: flags,
+        // act 1's way in, when it has no zone
+        finishQuests: a.number === 1 && i === 0 && a.zone === null ? [plan.quests.town] : [],
+        sideQuests: floorSideQuests(plan.folk, a, i),
+        war: warOf(a.invaders, a.tier),
+        announce: { title: a.name, text: f.checkpoint !== null ? `${where} Checkpoint!` : lastOfAct ? `${where} The lair is below.` : where }
+      }
+      const g = f.ground
       levels.push({
         path: f.path,
-        level: buildCaveFloor({
-          theme: a.theme,
-          room: f.room,
-          size: f.size,
-          exit: f.exit,
-          tier: a.tier,
-          race: a.race,
-          lootChance: lastOfAct ? 1 : LOOT_CHANCE[params.lootAmount],
-          up: links.up,
-          down: links.down,
-          setFlags: flags,
-          // act 1's way in, when it has no zone
-          finishQuests: a.number === 1 && i === 0 && a.zone === null ? [plan.quests.town] : [],
-          sideQuests: floorSideQuests(plan.folk, a, i),
-          war: warOf(a.invaders, a.tier),
-          announce: { title: a.name, text: f.checkpoint !== null ? `${where} Checkpoint!` : lastOfAct ? `${where} The lair is below.` : where }
-        })
+        level:
+          g.kind === 'built'
+            ? buildFloor({ ...spec, look: g.look, layout: g.layout, dressSeed: g.dressSeed })
+            : buildCaveFloor({ ...spec, theme: g.theme, room: g.room, size: f.size, exit: g.exit })
       })
     })
     const onward = onwardFrom(plan, a)

@@ -8,12 +8,15 @@ import { allowed } from './config/choices'
 import type { BossDef } from './catalog/bosses'
 import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomCave'
 import type { RoomSize, SecondExit } from './catalog/randomCave'
-import { FLOOR_THEMES, TIERS, floorTheme, racesForTier, sizeForPosition, themeRooms, themeSizes } from './catalog/themes'
-import type { FloorTheme, Tier } from './catalog/themes'
+import { TIERS, actThemes, floorTheme, racesForTier, sizeForPosition, themeRooms, themeSizes } from './catalog/themes'
+import type { BuiltTheme, FloorTheme, Tier } from './catalog/themes'
+import type { FloorLook } from './catalog/floorLooks'
 import { START_KINDS } from './config/parameters'
 import type { CampaignParameters, StartKind } from './config/parameters'
 import { npcTextures } from './hw2/textFiles'
 import { FROM_ACT_FLOOR } from './levels/bossArena'
+import { planFloorLayout } from './levels/floorLayout'
+import type { FloorLayout } from './levels/floorLayout'
 import { FROM_ACT, FROM_START } from './levels/town'
 import { ZONE_FROM_ABOVE, ZONE_FROM_BELOW } from './levels/outdoorZone'
 import { BIOME_IDS } from './outdoor/biomes'
@@ -90,6 +93,9 @@ export const TOWN_SHOP = {
   byTier: { apprentice: 'donnie_shop', adept: 'donnie_shop2', expert: 'lannern_shop', master: 'axiana_shop2' } as Record<Tier, string>
 } as const
 
+/** What a floor is made of: one of the game's random rooms, or a ground plan of ours in a look of its own. */
+export type FloorGround = { kind: 'room'; theme: FloorTheme; room: string; exit: SecondExit } | { kind: 'built'; look: FloorLook; layout: FloorLayout; dressSeed: number }
+
 export interface FloorPlan {
   /** 1-based along the whole descent */
   depth: number
@@ -97,9 +103,8 @@ export interface FloorPlan {
   index: number
   act: number
   path: string
-  room: string
   size: RoomSize
-  exit: SecondExit
+  ground: FloorGround
   /** a waystone checkpoint: its Run flag, set on first arrival */
   checkpoint: string | null
 }
@@ -108,7 +113,7 @@ export interface ActPlan {
   /** 1-based */
   number: number
   name: string
-  theme: FloorTheme
+  theme: FloorTheme | BuiltTheme
   tier: Tier
   race: string
   boss: BossDef
@@ -226,14 +231,16 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const racesAt = (tier: Tier): readonly string[] => allowed(racesForTier(tier), params.races)
   const roadRace = pick(rand, racesAt(firstTier))
   const ladder = bossLadder(params.acts, params.bosses)
-  const looks = FLOOR_THEMES.filter((t) => allowed(FLOOR_THEMES.map((x) => x.id), params.themes).includes(t.id))
+  const looks = actThemes(params.themes)
 
   const acts: ActPlan[] = []
   let lastTheme: string | null = null
   const usedNames = new Set<string>()
   let depth = 0
   for (let a = 1; a <= params.acts; a++) {
-    const themes = looks.filter((t) => t.id !== lastTheme || looks.length === 1)
+    // with our own looks there is enough to use each once before any twice
+    const unseen = looks.some((t) => 'look' in t) ? looks.filter((t) => !acts.some((x) => x.theme === t)) : []
+    const themes = unseen.length > 0 ? unseen : looks.filter((t) => t.id !== lastTheme || looks.length === 1)
     const theme = pick(rand, themes)
     lastTheme = theme.id
     const freeNames = theme.actNames.filter((n) => !usedNames.has(n))
@@ -242,18 +249,25 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     const tier = tierForAct(a, params.acts, firstTier)
     const race = pick(rand, racesAt(tier))
 
-    const sizes = themeSizes(theme)
+    const sizes: RoomSize[] = 'look' in theme ? ['small', 'medium', 'large'] : themeSizes(theme)
     const floors: FloorPlan[] = []
     const used = new Set<string>()
     for (let i = 0; i < params.floorsPerAct; i++) {
       depth++
       const size = sizeForPosition(i, params.floorsPerAct, sizes)
-      // no room twice in an act while there are others of the size
-      const rooms = themeRooms(theme, size)
-      const fresh = rooms.filter((r) => !used.has(r))
-      const room = pick(rand, fresh.length > 0 ? fresh : rooms)
-      used.add(room)
-      const exit = pick(rand, roomExits(room))
+      let ground: FloorGround
+      if ('look' in theme) {
+        // from seeds of its own
+        const own = (n: number): number => (seed ^ Math.imul(2 * depth + n, 0x5bd1e995)) >>> 1
+        ground = { kind: 'built', look: theme.look, layout: planFloorLayout(theme.look.shape, size, own(0), theme.look.secrets), dressSeed: own(1) }
+      } else {
+        // no room twice in an act while there are others of the size
+        const rooms = themeRooms(theme, size)
+        const fresh = rooms.filter((r) => !used.has(r))
+        const room = pick(rand, fresh.length > 0 ? fresh : rooms)
+        used.add(room)
+        ground = { kind: 'room', theme, room, exit: pick(rand, roomExits(room)) }
+      }
       const lastOfAct = i === params.floorsPerAct - 1
       const isCheckpoint = (depth > 1 && (depth - 1) % params.checkpointEvery === 0) || (params.checkpointBeforeBoss && lastOfAct && depth > 1)
       floors.push({
@@ -261,9 +275,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
         index: i + 1,
         act: a,
         path: `${dir}/act${a}_floor${i + 1}.lvl`,
-        room,
         size,
-        exit,
+        ground,
         checkpoint: isCheckpoint ? `${id}_cp${depth}` : null
       })
     }

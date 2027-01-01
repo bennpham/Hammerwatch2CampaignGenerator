@@ -87,7 +87,7 @@ export function applyFlags(args: readonly string[], base: CampaignParameters, ow
     }
     const text = args[++i]
     // `--theme random` is from before the option was a list
-    const value = text === undefined || text.startsWith('--') ? undefined : parseValue(key, key === 'themes' && text === 'random' ? 'all' : text)
+    const value = text === undefined || text.startsWith('--') ? undefined : parseValue(key, key === 'themes' && text === 'random' ? 'classic' : text)
     if (value === undefined) errors.push(`--${flag} needs a value${text === undefined ? '' : ` (got "${text}")`}`)
     else Object.assign(params, { [key]: value })
   }

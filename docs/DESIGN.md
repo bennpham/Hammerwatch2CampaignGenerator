@@ -146,7 +146,8 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Fresh floors | on | Downward exits and waystone destinations reset the floor (see [Checkpoint spacing](#checkpoint-spacing)). Off: floors stay cleared. |
 | Town look (`town`, `--town`) | random | random / haarts / scalem / aventurine / camp / square. `random` is one of the official towns; the plain `square` is a fallback and never drawn. All but `square` take an official town's scenery from the user's install when the campaign is installed; the services are ours. See [discovery/towns.md](discovery/towns.md). |
 | Outdoor zone per act (`actZones`, `--no-act-zones`) | on | on / off |
-| Biomes and themes (`biomes`, `themes`; `--biomes`, `--theme`) | all | Any of them, comma-separated. Drawn per act without immediate repeats. |
+| Outdoor biomes (`biomes`, `--biomes`) | all | Any of them, comma-separated. Drawn per act without immediate repeats. |
+| Act looks (`themes`, `--theme`) | classic | classic (light cave, dark cave, prison: the game's random rooms) / new (eleven looks we build ourselves) / every / a list. See [Floors of our own](#floors-of-our-own) |
 | Enemy races (`races`, `--races`) | all | An act draws from its own tier's; a tier with none of the chosen ones uses all of its own. |
 | Bosses (`bosses`, `--bosses`) | all | Spread over the acts by hit points, weakest first. The final boss is the strongest chosen. With more acts than bosses some come twice. |
 | Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
@@ -161,6 +162,17 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 **Presets** (`src/generator/config/presets.ts`; the button at the top of the app, `--preset ID`): one replaces every option, never the seed. The app starts on **The Long Road**, the balance that was played and called perfect (hw2cg_194), with the start, the town and the bosses left to the seed. The defaults in the tables above are something else: what an option left out of a `parameters.txt` or a command means. They stay as they are, so old files and seeds keep their campaign.
 
 **`parameters.txt`:** the app and `--params` / `--save-params` read and write every option as `option = value`, one per line, with the seed. What is left out keeps its default.
+
+## Floors of our own
+
+The game has random rooms for three looks only. For eleven more, from its own dungeons, the generator builds the floors itself: crypt, sewer, pirates' hideout, spiders' nest, thieves' tower, castle, corrupted castle, obsidian spire, sunken pyramid, cursed maze, troll mine.
+
+- **A new layout every time.** Rooms on a coarse grid, a tree of ways between them and some ways round. The look decides the shape: halls, caves, big chambers, a maze of hedges.
+- **Every room is something:** graves, a library, bunks, a mess, an egg chamber. Rooms side by side differ where they can.
+- **It plays like a cave floor.** The same three sizes, as many packs and rewards, the same tiers, checkpoints and quests. In at a south door, out at a north door several rooms away.
+- **Nobody gets stuck.** Everything is known before the level ships, so a prop that would cut off a player or a pack is left out. Tests walk the floors with the game's own collision shapes.
+- **Hidden closets** behind a cracked wall, where the look has such a wall.
+- A campaign uses each new look once before any twice.
 
 ## Total war
 

@@ -51,6 +51,9 @@ A **desert** biome (`desert_*` + `doodads/terrain` cacti and rocks) and a **snow
 
   - Stock levels that use them: `crypt_1/2/4`, `sewer_1/2`, `hideout`, `spidercave`, `floor_*` of the thieves' tower, `superbia_1–4`. No stock level fires `theme_crypt` or `theme_sewer` on a random room.
   - A random room is **not** only placeholders: the walls, floor tiles and props between them are its own look's (`prison_tiles`, `doodads/walls/prison/…`). Another look's event would give a patchwork.
+  - **What we do instead** (`levels/builtFloor.ts`): our own ground plan with the look's walls, tiles and props.
+  - **Doors of a wall set** [VERIFIED in `crypt_1.lvl`]: `doodads/walls/<set>/_exit_n.unit` and `_exit_s.unit`, four tiles wide, start scenes `up` and `dn`. The doorway is the two middle tiles; the sensor (32×16) sits at (32, 8) from the unit and the `LevelStart` in front of it. None in `corrupted`, `pyramid_inside` and `hedge_corrupt`.
+  - **Closets** [VERIFIED in `dst_v_system.pfb`, `secret_small_*_system.pfb`]: one tile of `_secret_dst_v.unit` in a west or east wall. `UnitDestroyedTrigger` on it, then `GlobalEventRanged spawn_hidden_room_reward` near `prefabs/loot/special_treasure_hidden_room.pfb`.
 - **Region segments** for outdoor regions: `region_his/segment_1..3[a-d].pfb` (Hammer Island) and `region_ffl/` (Fallowfields).
 - **Level-specific sets:** `level_bb_hollows`, `level_ffl_crypt`, `level_his_hideout`, `level_his_spidercave`, `level_his_wolfcave`, `level_maze`, `level_spire`, `his_cellar`, `ffl_sewers`.
 - **Random-cave rooms:** `A/levels/_random/{cave_light,cave_dark,cave_silt,prison}/` (see [levels-and-linking.md](levels-and-linking.md#the-games-random-caves-dungeon-floors-verified-structure)).

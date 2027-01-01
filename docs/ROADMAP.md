@@ -16,13 +16,17 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 8. A victory slideshow (M4). **Built 2026-12-23, awaiting play: row F24.**
 9. The app: the missing DESIGN.md options, `parameters.txt`, a preview of the act chain (M6). **Built 2026-12-23; rows F25–F27.**
 10. Boss arenas that look like something: one room per boss (user, 2026-12-24: "why do we still have blank boss arenas?"). **Built 2026-12-24, awaiting play: rows F28–F30.**
+11. More kinds of floors (user, 2026-12-31: three looks get "very repetitive"). A floor builder of our own, in eleven official looks: crypt, sewer, hideout, spiders' nest, thieves' tower, castle, corrupted castle, spire, pyramid, maze, troll mine. `--theme new`, or the preset The Winding Road. **Built 2027-01-01, awaiting play: rows F38–F44.**
 
 **The balance that works** (2026-12-31): The Long Road (`demos/1-the-long-road.txt`), played through with friends, was "perfect balance". Keep its numbers as the reference, and compare before changing XP, tiers, loot or boss strength.
-- **It is the app's default** (2026-12-31; the user: "as a default, x6 XP was perfect"): the preset The Long Road, one of seven. An option left out of a `parameters.txt` or a command still means its old default, so old files and seeds keep their campaign.
+- **It is the app's default** (2026-12-31; the user: "as a default, x6 XP was perfect"): the preset The Long Road, one of eight. An option left out of a `parameters.txt` or a command still means its old default, so old files and seeds keep their campaign.
 - Tougher or more enemies are options of their own (`--enemy-health`, `--enemy-count`; rows F36, F37), so this balance doesn't move.
 
+**To fix, from play** (2026-12-31, Town on Fire #221):
+- **The burning town shows no fire** (row F31). Nobody has looked into why yet. First check: did the installer's town import drop the fires, or does `campfire.unit` not burn by itself?
+- **The guards beat the raid too easily** (row F32). Fewer or weaker soldiers, or a stronger raid.
+
 **Ideas for later** (from play, not planned yet):
-- **More kinds of floors** (user, 2026-12-31: three looks get "very repetitive"). The game has only these random rooms, but its floor pieces come in more looks; see [discovery/level-building-assets.md](discovery/level-building-assets.md#looks-for-our-own-floors). The way there is a floor builder of our own that puts the official pieces together: crypt and sewer first (they have every piece, exits too), then hideout, spider cave, thieves' tower. Swapping the look of a stock room instead doesn't work: the walls and floor between its pieces are fixed.
 - **A town to save first** (user, 2026-12-24). You arrive and monsters have taken the town over. Free it and its people first; only then do the shops, the giver and the jobs open. To settle: the way on must still be clear if the party dies there (they revive in town), nobody may be locked out of a town that is never freed, and an official town needs its enemy spots chosen by hand. Pieces we have: the shops that open by a flag (`--quest-shops`), the fronts and soldiers of `--total-war`.
 - **Respec** (user, 2026-12-24). The game has both kinds; see [discovery/progression.md](discovery/progression.md#respec). Skills: our `--trainer` already sells it (row F13, not played). Attributes: not in our towns yet. Smallest step: let the trainer refund attributes too, for the potion's 10,000 gold.
 

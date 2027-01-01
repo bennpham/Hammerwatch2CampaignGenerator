@@ -128,7 +128,7 @@ export function planTownsfolk(seed: number, plan: SideQuestInput, density: SideQ
     // one target per spot: an act with a single spot has no find
     const spots = shuffled(
       rand,
-      a.floors.flatMap((f, floor) => roomQuestSpots(f.room).map((s) => ({ floor, ...s })))
+      a.floors.flatMap((f, floor) => (f.ground.kind === 'room' ? roomQuestSpots(f.ground.room) : f.ground.layout.quests).map((s) => ({ floor, ...s })))
     )
     for (const kind of kinds) {
       const info = RACE_INFO[a.race]

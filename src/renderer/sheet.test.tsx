@@ -25,12 +25,12 @@ describe('the parameter sheet', () => {
     expect(shown.sort()).toEqual(Object.keys(DEFAULT_PARAMETERS).sort())
   })
 
-  it('starts at 8 players, and with every race, boss, look and biome ticked', () => {
+  it('starts at 8 players, and with every race, boss and biome ticked, and the looks that were played', () => {
     const html = sheet()
     expect(/data-option="maxPlayers".*?value="(\d+)"/.exec(html)![1]).toBe('8')
     for (const [key, all] of Object.entries(CHOICES)) {
       const field = new RegExp(`<fieldset data-option="${key}">.*?</fieldset>`).exec(html)![0]
-      expect(field.match(/checked=""/g), key).toHaveLength(all.length)
+      expect(field.match(/checked=""/g), key).toHaveLength(all.filter((c) => c.extra !== true).length)
     }
     const some = /<fieldset data-option="bosses">.*?<\/fieldset>/.exec(sheet({ bosses: ['dace', 'judge'] }))![0]
     expect(some.match(/checked=""/g)).toHaveLength(2)
