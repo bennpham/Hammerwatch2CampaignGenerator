@@ -140,7 +140,8 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Max players | **8** | 1–16. L1 checks 8 in play. |
 | Start zone (`start`, `--start`) | random | road / beach / escape / desert / random |
 | Hub model (`hub`, `--hub`) | single (A) | single (A) / acts (B) |
-| Acts | 4 | 1–8. Tier rises apprentice → adept → expert → master across the acts. |
+| Story (`route`, `--route random\|hw2`) | random | random, hw2 | What the acts are: drawn from the seed, or the official campaign's dungeons and bosses in order. See [The official route](#the-official-route) |
+| Acts | 4 | 1–9. Tier rises apprentice → adept → expert → master across the acts. |
 | Floors per act | 3 | 1–5 |
 | Checkpoint every | 3 floors | 1–6. Waystone checkpoints along the whole descent; see [Checkpoint spacing](#checkpoint-spacing) |
 | Checkpoint before bosses | off | on: the floor before each boss arena is always a checkpoint |
@@ -160,7 +161,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Side quests | few | none / few / some |
 | Seed | random | Deterministic: same parameters + seed give the same files |
 
-**Presets** (`src/generator/config/presets.ts`; the button at the top of the app, `--preset ID`): one replaces every option, never the seed. They come in two kinds (user, 2027-01-01): **clean runs** start at level 1 and work their way up; **scenarios** drop strong characters into a world already in trouble, mid-game (Lords of the Sands) or end-game and maxed (Town on Fire, Boss Rush). The app starts on **The Long Road**, the balance that was played and called perfect (hw2cg_194), with the start, the town and the bosses left to the seed. The defaults in the tables above are something else: what an option left out of a `parameters.txt` or a command means. They stay as they are, so old files and seeds keep their campaign.
+**Presets** (`src/generator/config/presets.ts`; the button at the top of the app, `--preset ID`): one replaces every option, never the seed. The dialog's groups fold, and only the first, the HW2 story, starts open. They come in kinds (user, 2027-01-01): **clean runs** start at level 1 and work their way up; **the HW2 story** does too, along the official route; **scenarios** drop strong characters into a world already in trouble, mid-game (Lords of the Sands) or end-game and maxed (Town on Fire, Boss Rush). The app starts on **The Long Road**, the balance that was played and called perfect (hw2cg_194), with the start, the town and the bosses left to the seed. The defaults in the tables above are something else: what an option left out of a `parameters.txt` or a command means. They stay as they are, so old files and seeds keep their campaign.
 
 **`parameters.txt`:** the app and `--params` / `--save-params` read and write every option as `option = value`, one per line, with the seed. What is left out keeps its default.
 
@@ -185,6 +186,28 @@ An option (`totalWar`, `--total-war`, off): the depths of hell have risen, and e
 - **Arenas:** at least three bosses, each on its own side, who fight each other as well as the party. The kingdom sends soldiers in waves until the fight is won: 2 waves of 1 at apprentice, 3 of 1 at adept, 5 of 2 at expert, 6 of 4 at master. Before master, the first comes after 20 seconds.
 - **Unit budget** (`levels/war.ts`), so the frame rate holds: a front fires once; at most 6 per zone and 2 per floor; an arena's waves are 20 seconds apart.
 - Fallen allies pay nothing. Kills made by others give the party nothing either, but an arena is won however its bosses die.
+
+## The official route
+
+An option (`route: 'hw2'`, `--route hw2`, off; the user's wish, 2027-01-01: the official story path and its boss fights, without the backtracking, the gimmicks and the broken quests). The acts are the official campaign's nine dungeons, each with its own boss, look and enemies:
+
+| Act | Dungeon | Boss | Enemies | Tier |
+|---|---|---|---|---|
+| 1 | The Pirate Hideout | Commodore Sinkage | pirates | apprentice |
+| 2 | The Thieves' Tower | Barrington | thieves | adept |
+| 3 | The Restless Crypt | Dace Arden | the horde | adept |
+| 4 | The Cursed Maze | Malgar | the horde | expert |
+| 5 | The Spider Cavern | Shock Widow | spiders | expert |
+| 6 | The Blackbarrow Hollows | Judge Supreme | trolls | expert |
+| 7 | The Obsidian Spire | Doombringer | archons | master |
+| 8 | Castle Superbia | Archibald Steelwill | the empire | master |
+| 9 | The Depths of Superbia | Blight the Horrible | the rotten | master |
+
+- **What stays ours:** every level, layout and word. It is a straight chain like any campaign here: no overworld, no keys, pilots or opening hours, no errands across regions. Nothing is taken from the official levels but the town's scenery, as for every official town.
+- **The story:** it starts in a prison, King Roland waits in Haart's Landing and sends the party to each dungeon (his word on the furthest open act, and the quest's text), and every boss leaves something that leads on.
+- **The order** follows the region tiers and the main quests (REFERENCE-CAMPAIGNS.md). The official game leaves some of it open, so this is our pick.
+- **Fewer acts** leave stages out, never the first and the last. `themes`, `races`, `biomes` and `bosses` have no say in the acts; a chosen start or town does.
+- **Presets:** HW2 Story (3 floors per act, normal XP), Boosted (2 floors, XP ×4) and Short (1 floor, XP ×6). The XP is set from a count of the packs and the enemies' own XP against The Long Road, and has not been played. Rows F49 to F52. Code: `catalog/hw2Route.ts`.
 
 ## The exile
 

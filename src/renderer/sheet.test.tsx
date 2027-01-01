@@ -52,6 +52,12 @@ describe('the presets', () => {
     expect(html).toContain('<span class="muted">The Long Road</span>')
     expect(guide({ ...DEFAULT_PRESET.params, acts: 5 })).toContain('Your own settings')
   })
+
+  it('fold by group, with only the HW2 story open at first', () => {
+    const groups = [...guide(DEFAULT_PRESET.params).matchAll(/<details class="preset-group"( open="")?><summary>([^<]*)/g)].map((m) => [m[2].trim(), m[1] !== undefined])
+    expect(groups).toEqual(PRESET_GROUPS.map((g) => [g.label, g.id === 'hw2']))
+    expect(PRESET_GROUPS[0].id).toBe('hw2')
+  })
 })
 
 describe('the act chain', () => {

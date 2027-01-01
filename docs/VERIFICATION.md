@@ -352,6 +352,15 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | F47 | Pick up all three, with two players or more, and one who joins later | Everyone gets their own pieces and the gold, once, also when coming back to town or loading a save. The late joiner gets what was found. | ☐ |
 | F48 | The last of the three | About a second later the first raid climbs out of the hole, not before. | ☐ |
 
+**The official route** (`--route hw2`; the three HW2 Story presets). Its floors are all our own looks, so rows F38 to F44 count here too.
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F49 | King Roland in Haart's Landing. **ASSUMED: his sprite works in our NPC file** (its sheets are as big as the other townsfolk's) | He looks like the king, idles, and after every boss talks about the next dungeon. | ☐ |
+| F50 | Archibald in act 8, with an act after him. **ASSUMED: a campaign goes on after his legion as after any boss** (until now he only came last) | He yields, the hole to act 9 opens, and the quest moves on. The same for the Doombringer in act 7. | ☐ |
+| F51 | The balance of each preset. **ASSUMED from a count of packs and XP** | Short and Boosted level about as fast as The Long Road, a little behind in act 1 and ahead at the end. Normal XP is slow and tough at first, but can be won. | ☐ |
+| F52 | The waystone late in a 9-act campaign | Every act and checkpoint can still be picked from the list. | ☐ |
+
 **Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
 
 | Row | Check | Expected | Result |

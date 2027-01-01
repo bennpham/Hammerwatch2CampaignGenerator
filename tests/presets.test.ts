@@ -10,14 +10,10 @@ const demo = (file: string): CampaignParameters => {
 }
 
 describe('the presets', () => {
-  it('each make a campaign, on different seeds', () => {
-    for (const p of PRESETS) {
-      for (const seed of [3, 194]) {
-        const r = generateCampaign(p.params, seed)
-        expect(r.ok ? [] : r.errors, `${p.id} #${seed}`).toEqual([])
-      }
-    }
-  }, 60_000)
+  it.each(PRESETS.flatMap((p) => [3, 194].map((seed) => [p.id, seed] as const)))('%s makes a campaign on seed %i', (id, seed) => {
+    const r = generateCampaign(presetById(id)!.params, seed)
+    expect(r.ok ? [] : r.errors).toEqual([])
+  })
 
   it('have an id, a group and a text of their own', () => {
     for (const key of ['id', 'label', 'description'] as const) expect(new Set(PRESETS.map((p) => p[key])).size).toBe(PRESETS.length)
@@ -35,7 +31,7 @@ describe('the presets', () => {
   it('say where they start: clean runs at level 1, scenarios above it, the end-game ones maxed', () => {
     for (const p of PRESETS) {
       const { startLevel, startTier, firstActTier } = p.params
-      if (p.group === 'clean') expect([startLevel, startTier], p.id).toEqual([1, 'apprentice'])
+      if (p.group === 'clean' || p.group === 'hw2') expect([startLevel, startTier], p.id).toEqual([1, 'apprentice'])
       if (p.group === 'midgame') expect(startLevel, p.id).toBeGreaterThan(1)
       if (p.group === 'endgame') expect([startLevel, startTier, firstActTier], p.id).toEqual([50, 'master', 'start'])
       // the kingdom's soldiers are end-game units (levels/war.ts)

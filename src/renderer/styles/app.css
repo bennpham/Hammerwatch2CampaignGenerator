@@ -274,3 +274,12 @@ code {
 .preset dd {
   margin: 2px 0 0;
 }
+.preset-group {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.preset-group > summary {
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}

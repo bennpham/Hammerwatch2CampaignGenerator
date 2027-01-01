@@ -16,6 +16,12 @@ export interface CampaignParameters {
   maxPlayers: number
   /** force PERSISTENT_CHARS: characters carry over between saves of this build of the campaign only (M1, P8) */
   persistentCharacters: boolean
+  /**
+   * what the acts are: `random`, drawn from the seed, or `hw2`, the dungeons and bosses of the official
+   * campaign in order (catalog/hw2Route.ts); then `themes`, `races`, `biomes` and `bosses` have no say
+   * in the acts, and a `random` start and town are the prison and Haart's Landing
+   */
+  route: Route
   /** acts; tiers rise apprentice → master across them, and the last act's boss is the final boss */
   acts: number
   /** dungeon floors in each act before its boss arena */
@@ -124,6 +130,9 @@ export const LOOT_CHANCE: Readonly<Record<LootAmount, number>> = { low: 0.4, nor
 export const DAY_NIGHT = ['cosmetic', 'off'] as const
 export type DayNight = (typeof DAY_NIGHT)[number]
 
+export const ROUTES = ['random', 'hw2'] as const
+export type Route = (typeof ROUTES)[number]
+
 export const HUB_MODELS = ['single', 'acts'] as const
 export type HubModel = (typeof HUB_MODELS)[number]
 
@@ -149,6 +158,7 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   name: 'Hammerwatch 2 Campaign',
   maxPlayers: DEFAULT_MAX_PLAYERS,
   persistentCharacters: true,
+  route: 'random',
   acts: 4,
   floorsPerAct: 3,
   checkpointEvery: 3,
@@ -199,7 +209,7 @@ export type StartGear = 'none' | (typeof GEAR_QUALITIES)[number]
 
 export const LIMITS = {
   maxPlayers: [1, 16],
-  acts: [1, 8],
+  acts: [1, 9],
   floorsPerAct: [1, 5],
   checkpointEvery: [1, 6],
   bossesPerArena: [1, 4],
@@ -265,6 +275,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   }
   if (!(ZONE_SIZE_IDS as readonly string[]).includes(p.zoneSize)) errors.push(`zoneSize must be one of ${ZONE_SIZE_IDS.join(', ')} (got "${p.zoneSize}")`)
   if (!(TOWN_CHOICES as readonly string[]).includes(p.town)) errors.push(`town must be one of ${TOWN_CHOICES.join(', ')} (got "${p.town}")`)
+  if (!(ROUTES as readonly string[]).includes(p.route)) errors.push(`route must be one of ${ROUTES.join(', ')} (got "${p.route}")`)
   if (!(HUB_MODELS as readonly string[]).includes(p.hub)) errors.push(`hub must be one of ${HUB_MODELS.join(', ')} (got "${p.hub}")`)
   if (p.questShops === true && p.sideQuests === 'none') errors.push('questShops needs side quests: the shops open by doing them')
   return errors.length === 0 ? { ok: true } : { ok: false, errors }

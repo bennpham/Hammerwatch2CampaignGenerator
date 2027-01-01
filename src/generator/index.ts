@@ -25,6 +25,7 @@ import { buildFloor } from './levels/builtFloor'
 import { buildCaveFloor } from './levels/caveFloor'
 import { addHookshot, addOpening, addStartKit } from './levels/common'
 import { addLateGear } from './levels/stash'
+import { ROUTE_OPENING } from './catalog/hw2Route'
 import { gearCaches, gearFoundFlag, gearQuest, isExile } from './exile'
 import { actTownLayout } from './levels/actTown'
 import { buildStartZone } from './levels/startZone'
@@ -215,21 +216,29 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
   q.call('AddConditional', questConditional('not finished', plan.quests.town))
   q.call('SetText', k('giver.town.intro', `Welcome to ${townName}, traveller.`))
   q.call('SetActiveText', k('giver.town.active', `You found ${townName}. Come, talk to me.`))
-  q.call('SetFinishedText', k('giver.town.complete', `${params.burningTown ? `${townName} burns, and you came anyway. Good. They climb out of the hole faster than we can put out the fires.` : `Welcome to ${townName}. We need help: something stirs below the town.`}${caches.length > 0 ? ' When you were banished, we hid your gear all over town. Get it back before you go down.' : ''}`))
+  q.call('SetFinishedText', k('giver.town.complete', `${params.burningTown ? `${townName} burns, and you came anyway. Good. They climb out of the hole faster than we can put out the fires.` : plan.hw2Route ? `So you got out. Good. I was a king once, and I mean to be one again. ${townName} hides me, but it can't win this for me. You can.` : `Welcome to ${townName}. We need help: something stirs below the town.`}${caches.length > 0 ? ' When you were banished, we hid your gear all over town. Get it back before you go down.' : ''}`))
   q.call('SetAfterText', k('giver.town.after', 'Talk to me again.')).blank()
   q.call('AddQuestPrompt', first.quests.reach)
   q.call('AddConditional', questConditional('not finished', first.quests.reach))
   q.call(
     'SetText',
-    k('giver.act1.intro', `${params.totalWar ? 'The depths of hell have risen, and everyone fights everyone. The kingdom\'s soldiers are on your side. ' : ''}Evil gathers beneath ${townName}, ${acts.length === 1 ? 'in' : 'starting with'} ${first.name}. The hole ${layout.wayWords} leads down.`)
+    k('giver.act1.intro', `${params.totalWar ? 'The depths of hell have risen, and everyone fights everyone. The kingdom\'s soldiers are on your side. ' : ''}${first.story?.brief ?? `Evil gathers beneath ${townName}, ${acts.length === 1 ? 'in' : 'starting with'} ${first.name}.`} The hole ${layout.wayWords} leads ${first.story !== null ? 'there' : 'down'}.`)
   )
   q.call('SetActiveText', k('giver.act1.active', `The way down is the hole ${layout.wayWords}.`))
   q.call('SetFinishedText', k('giver.act1.complete', `You found the way into ${first.name}.`))
-  q.call('SetAfterText', k('giver.act1.after', `${capitalize(last.boss.called)} waits at the very bottom.`)).blank()
+  q.call('SetAfterText', k('giver.act1.after', plan.hw2Route ? 'That is the first step on the road to my throne.' : `${capitalize(last.boss.called)} waits at the very bottom.`)).blank()
   q.call('AddTimedPrompt', '')
   q.call('AddConditional', flagConditional(plan.flags.victory))
   q.call('SetIcon', 'talk')
-  q.call('SetText', k('giver.victory', `You did it! ${capitalize(last.boss.called)} is dead and ${townName} is safe. The waystone is yours if you want another fight.`))
+  q.call('SetText', k('giver.victory', `You did it! ${capitalize(last.boss.called)} is dead${plan.hw2Route ? ', and I can go home' : ` and ${townName} is safe`}. The waystone is yours if you want another fight.`))
+  // the official route: the king on the furthest open act, latest first
+  for (const a of [...acts.slice(1)].reverse()) {
+    if (a.story === null) continue
+    q.call('AddTimedPrompt', '')
+    q.call('AddConditional', flagConditional(openedFlag(plan, a)))
+    q.call('SetIcon', 'talk')
+    q.call('SetText', k(`giver.act${a.number}.brief`, a.story.brief))
+  }
   q.call('AddTimedPrompt', '')
   q.call('SetIcon', 'talk')
   q.call('SetText', k('giver.talk', `Go on. The hole leads to the furthest act you have opened, and the waystone to any ${params.hub === 'acts' ? 'town' : 'act'} or checkpoint you have reached.${params.sideQuests === 'none' ? '' : ' Folk in town have jobs for you, too.'}`)).blank()
@@ -276,7 +285,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
     const next = acts[n]
     if (params.tierUps && next !== undefined && next.tier !== a.tier) q.call('AddRewardTierUpgrade', next.tier)
     if (next !== undefined) q.call('AddRewardQuest', next.quests.reach)
-    q.call('CreateQuest', a.quests.reach, k(`quest.act${n}.name`, actLabel(a)), k(`quest.act${n}.detail`, `Descend into ${a.name}.`))
+    q.call('CreateQuest', a.quests.reach, k(`quest.act${n}.name`, actLabel(a)), k(`quest.act${n}.detail`, a.story?.brief ?? `Descend into ${a.name}.`))
     q.call('SetObjectiveDescription', k(`quest.act${n}.objective`, `Descend into ${a.name}`))
     q.call('AddMissionFlag', a.reachedFlag, k(`quest.act${n}.mission`, `Reach ${a.name}`))
     q.call('SetTurnIn', false)
@@ -542,7 +551,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         fight: a.companions.length > 0 ? { title: `${a.boss.name} and ${a.companions.length} more`, text: params.totalWar ? 'They fight each other, too. Slay them all!' : 'Slay them all!' } : { title: a.boss.name, text: a.boss.setup?.legion !== undefined ? `Break ${a.boss.called}'s legion!` : `Slay ${a.boss.called}!` },
         victory: final
           ? { title: 'Victory!', text: `${capitalize(a.boss.called)} is slain. You won!` }
-          : { title: `Act ${a.number} cleared`, text: `Onward to ${nextAct!.name}.` },
+          : { title: `Act ${a.number} cleared`, text: a.story?.found ?? `Onward to ${nextAct!.name}.` },
         debugKill: params.debugTools
       })
     })
@@ -630,7 +639,7 @@ const listed = (names: readonly string[]): string => (names.length < 2 ? names.j
 function openingText(plan: CampaignPlan, params: CampaignParameters): string {
   const { townName, giverName } = plan
   const robbed = isExile(params)
-  return `${robbed ? EXILE_OPENING[plan.start.kind] : START_TEXT[plan.start.kind].opening} ${params.burningTown ? `Smoke rises over ${townName}.` : `${townName} is in trouble.`} Find your way there and ask for ${giverName}.${robbed ? ' Somebody in town kept your gear.' : ''}`
+  return `${robbed ? EXILE_OPENING[plan.start.kind] : plan.hw2Route && plan.start.kind === 'escape' ? ROUTE_OPENING : START_TEXT[plan.start.kind].opening} ${params.burningTown ? `Smoke rises over ${townName}.` : `${townName} is in trouble.`} Find your way there and ask for ${giverName}.${robbed ? ' Somebody in town kept your gear.' : ''}`
 }
 
 /** The optional victory slideshow's story: what the party went through, and what comes after. How it began is told at the start. */
@@ -638,10 +647,10 @@ function victorySlides(plan: CampaignPlan, params: CampaignParameters): Array<{ 
   const { acts, townName, folk } = plan
   const slain = acts.flatMap((a) => [a.boss, ...a.companions]).filter((b, i, all) => all.indexOf(b) === i)
   return [
-    { title: 'The way down', text: `You fought your way through ${listed(acts.map((a) => a.name))}. ${capitalize(listed(slain.map((b) => b.called)))} fell to you.` },
+    { title: plan.hw2Route ? 'The road to the throne' : 'The way down', text: `You fought your way through ${listed(acts.map((a) => a.name))}. ${capitalize(listed(slain.map((b) => b.called)))} fell to you.` },
     {
       title: 'What comes after',
-      text: `${params.totalWar ? 'The kingdom buries its dead, and the earth is quiet again. ' : ''}${folk.length > 0 ? `${listed(folk.map((f) => f.name))} will tell your story in ${townName} for years.` : `They will tell your story in ${townName} for years.`}`
+      text: `${plan.hw2Route ? 'The king goes home, and nobody asks who sat on his throne before. ' : ''}${params.totalWar ? 'The kingdom buries its dead, and the earth is quiet again. ' : ''}${folk.length > 0 ? `${listed(folk.map((f) => f.name))} will tell your story in ${townName} for years.` : `They will tell your story in ${townName} for years.`}`
     }
   ]
 }

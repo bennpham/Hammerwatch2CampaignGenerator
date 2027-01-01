@@ -7,7 +7,7 @@ const same = (a: CampaignParameters, b: CampaignParameters): boolean =>
 
 /**
  * The header's preset button and its dialog, as in the Anniversary Edition
- * generator: each preset with what it does, and a Load button. Loading one
+ * generator: each preset with what it does, and a Load button, in groups that fold. Loading one
  * replaces every option, so it takes opening the dialog first.
  */
 export function PresetGuide({ init, params, disabled, onLoad }: { init: InitialState; params: CampaignParameters; disabled: boolean; onLoad: (p: Preset) => void }): React.JSX.Element {
@@ -39,9 +39,11 @@ export function PresetGuide({ init, params, disabled, onLoad }: { init: InitialS
             </button>
           </div>
           <p className="muted small">Loading one replaces every option below. Your seed and your Hammerwatch 2 folder stay.</p>
-          {init.presetGroups.map((g) => (
-            <section key={g.id}>
-              <h3>{g.label}</h3>
+          {init.presetGroups.map((g, i) => (
+            <details key={g.id} className="preset-group" open={i === 0}>
+              <summary>
+                {g.label} <span className="muted small">({init.presets.filter((p) => p.group === g.id).length})</span>
+              </summary>
               <dl>
                 {init.presets
                   .filter((p) => p.group === g.id)
@@ -64,7 +66,7 @@ export function PresetGuide({ init, params, disabled, onLoad }: { init: InitialS
                     </div>
                   ))}
               </dl>
-            </section>
+            </details>
           ))}
         </div>
       </dialog>

@@ -8,12 +8,14 @@ import { allowed } from './config/choices'
 import type { BossDef } from './catalog/bosses'
 import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomCave'
 import type { RoomSize, SecondExit } from './catalog/randomCave'
-import { TIERS, actThemes, floorTheme, racesForTier, sizeForPosition, themeRooms, themeSizes } from './catalog/themes'
+import { BUILT_THEMES, TIERS, actThemes, floorTheme, racesForTier, sizeForPosition, themeRooms, themeSizes } from './catalog/themes'
 import type { BuiltTheme, FloorTheme, Tier } from './catalog/themes'
 import type { FloorLook } from './catalog/floorLooks'
 import { START_KINDS } from './config/parameters'
 import type { CampaignParameters, StartKind } from './config/parameters'
 import { exileTier, isExile } from './exile'
+import { ROUTE_GIVER, ROUTE_TOWN_NAMES, routeStages } from './catalog/hw2Route'
+import type { RouteStage } from './catalog/hw2Route'
 import { npcTextures } from './hw2/textFiles'
 import { FROM_ACT_FLOOR } from './levels/bossArena'
 import { planFloorLayout } from './levels/floorLayout'
@@ -130,6 +132,8 @@ export interface ActPlan {
   clearedFlag: string
   /** `tier`: the hidden catch-up quest for a character created inside the act (a late joiner) */
   quests: { reach: string; boss: string; tier: string }
+  /** the official campaign's route: the words of its stage, or null */
+  story: RouteStage | null
   /** the outdoor zone before the first floor, or null */
   zone: { path: string; biome: BiomeId } | null
   /** hub model B: the act's own town, before its zone or first floor; null for act 1 (the main town) and in model A */
@@ -153,6 +157,8 @@ export interface CampaignPlan {
   seed: number
   townName: string
   giverName: string
+  /** the acts follow the official campaign (`route: 'hw2'`) */
+  hw2Route: boolean
   giverBody: string
   /** the shopkeeper's body: the first available one that isn't the giver's (no RNG draw) */
   keeperBody: string
@@ -230,15 +236,21 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const id = scenarioIdFor(seed)
   const dir = `levels/${id}`
 
-  const townName = pick(rand, TOWN_NAMES)
-  const giverName = `Elder ${pick(rand, ELDER_NAMES)}`
+  // the official route replaces what is drawn below, draw by draw, so the rest stays as the seed has it
+  const route = params.route === 'hw2' ? routeStages(params.acts) : null
+  const wantedTown = route !== null && params.town === 'random' ? 'haarts' : params.town
+  const drawnTownName = pick(rand, TOWN_NAMES)
+  const townName = (route !== null ? ROUTE_TOWN_NAMES[wantedTown] : undefined) ?? drawnTownName
+  const elder = `Elder ${pick(rand, ELDER_NAMES)}`
+  const giverName = route !== null ? ROUTE_GIVER.name : elder
   const bodies = NPC_BODIES.filter((b) => npcTextures(b).every(hw2AssetExists))
-  const giverBody = pick(rand, bodies)
+  const drawnBody = pick(rand, bodies)
+  const giverBody = route !== null ? ROUTE_GIVER.body : drawnBody
   const firstTier = firstActTierOf(params)
   const racesAt = (tier: Tier): readonly string[] => allowed(racesForTier(tier), params.races)
   const roadTier = startTierOf(params)
   const roadRace = pick(rand, racesAt(roadTier))
-  const ladder = bossLadder(params.acts, params.bosses)
+  const ladder = route !== null ? route.map((s) => BOSSES.find((b) => b.id === s.boss)!) : bossLadder(params.acts, params.bosses)
   const looks = actThemes(params.themes)
 
   const acts: ActPlan[] = []
@@ -246,16 +258,21 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const usedNames = new Set<string>()
   let depth = 0
   for (let a = 1; a <= params.acts; a++) {
+    const stage = route?.[a - 1] ?? null
     // with our own looks there is enough to use each once before any twice
     const unseen = looks.some((t) => 'look' in t) ? looks.filter((t) => !acts.some((x) => x.theme === t)) : []
     const themes = unseen.length > 0 ? unseen : looks.filter((t) => t.id !== lastTheme || looks.length === 1)
-    const theme = pick(rand, themes)
+    const drawnTheme = pick(rand, themes)
+    const theme = stage !== null ? BUILT_THEMES.find((t) => t.id === stage.look)! : drawnTheme
     lastTheme = theme.id
     const freeNames = theme.actNames.filter((n) => !usedNames.has(n))
-    const name = pick(rand, freeNames.length > 0 ? freeNames : theme.actNames)
+    const drawnName = pick(rand, freeNames.length > 0 ? freeNames : theme.actNames)
+    const name = stage?.name ?? drawnName
     usedNames.add(name)
-    const tier = tierForAct(a, params.acts, firstTier)
-    const race = pick(rand, racesAt(tier))
+    // a stronger start is never sent back to weaker tiers
+    const tier = stage !== null ? TIERS[Math.max(TIERS.indexOf(stage.tier), TIERS.indexOf(firstTier))] : tierForAct(a, params.acts, firstTier)
+    const drawnRace = pick(rand, racesAt(tier))
+    const race = stage?.race ?? drawnRace
 
     const sizes: RoomSize[] = 'look' in theme ? ['small', 'medium', 'large'] : themeSizes(theme)
     const floors: FloorPlan[] = []
@@ -302,13 +319,14 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       reachedFlag: `${id}_act${a}_reached`,
       clearedFlag: a === params.acts ? `${id}_victory` : `${id}_act${a}_cleared`,
       quests: { reach: `${id}_mq_act${a}`, boss: `${id}_mq_act${a}_boss`, tier: `${id}_tier_act${a}` },
+      story: stage,
       zone: null,
       town: null
     })
   }
 
   // --- drawn last, so older draws keep their place ---------------------------------------
-  const kind: StartKind = params.start === 'random' ? pick(rand, START_KINDS) : params.start
+  const kind: StartKind = params.start !== 'random' ? params.start : route !== null ? 'escape' : pick(rand, START_KINDS)
   let start: StartPlan = { kind, biome: kind === 'beach' ? 'coast' : kind === 'desert' ? 'desert' : null, escape: null }
   if (kind === 'escape') {
     const prison = floorTheme('prison')!
@@ -321,7 +339,8 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     const grounds = allowed(BIOME_IDS, params.biomes)
     let prev: BiomeId | null = start.biome
     for (const act of acts) {
-      const biome = pick(rand, grounds.filter((b) => b !== prev || grounds.length === 1))
+      const drawn = pick(rand, grounds.filter((b) => b !== prev || grounds.length === 1))
+      const biome = act.story?.biome ?? drawn
       act.zone = { path: `${dir}/act${act.number}_outside.lvl`, biome }
       prev = biome
     }
@@ -330,7 +349,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const folkSeed = rand.nextInt(2 ** 31 - 1)
   const keeperBody = bodies.find((b) => b !== giverBody) ?? giverBody
   const folk = planTownsfolk(folkSeed, { id, townName, giverName, acts, takenBodies: [giverBody, keeperBody] }, params.sideQuests, (r) => HW2_ENEMY_RACES[r].units)
-  const town = params.town === 'random' ? pick(rand, STOCK_TOWN_IDS) : params.town
+  const town = wantedTown === 'random' ? pick(rand, STOCK_TOWN_IDS) : wantedTown
   if (params.hub === 'acts') {
     const names = TOWN_NAMES.filter((n) => n !== townName)
     for (const act of acts.slice(1)) {
@@ -353,6 +372,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     seed,
     townName,
     giverName,
+    hw2Route: route !== null,
     giverBody,
     keeperBody,
     roadRace,

@@ -11,9 +11,11 @@ import type { CampaignParameters } from './parameters'
  */
 
 /** a clean run starts at the bottom; a scenario drops strong characters into a world already in trouble */
-export type PresetGroup = 'clean' | 'midgame' | 'endgame'
+export type PresetGroup = 'clean' | 'hw2' | 'midgame' | 'endgame'
 
+/** In the order of the app's dialog, which opens with the first one unfolded. */
 export const PRESET_GROUPS: ReadonlyArray<{ id: PresetGroup; label: string }> = [
+  { id: 'hw2', label: 'The HW2 story, without the backtracking' },
   { id: 'clean', label: 'Clean runs: from level 1 up' },
   { id: 'midgame', label: 'Mid-game scenarios' },
   { id: 'endgame', label: 'End-game scenarios' }
@@ -42,6 +44,13 @@ const LONG_ROAD: Partial<CampaignParameters> = {
   victorySlides: true
 }
 
+/**
+ * The official campaign's nine dungeons and bosses in order (catalog/hw2Route.ts), from level 1.
+ * XP: counting packs and the enemies' own XP, nine acts hold about 2.8 times (3 floors each), 2.1 times
+ * (2 floors) or 1.4 times (1 floor) what The Long Road does, so ×4 and ×6 here end a little above its ×6.
+ */
+const HW2_STORY: Partial<CampaignParameters> = { ...LONG_ROAD, route: 'hw2', acts: 9, start: 'escape', town: 'haarts' }
+
 const preset = (group: PresetGroup, id: string, label: string, description: string, params: Partial<CampaignParameters>): Preset => ({
   id,
   group,
@@ -54,6 +63,9 @@ export const PRESETS: readonly Preset[] = [
   preset('clean', 'long-road', 'The Long Road', 'The default. 4 acts of 3 floors from level 1, XP ×6, with jobs, shops and a trainer. About 3 hours with friends.', LONG_ROAD),
   preset('clean', 'hard-road', 'The Hard Road', 'The Long Road with tougher enemies and bosses (health ×1.5), and more of them (×1.5).', { ...LONG_ROAD, enemyHealth: 1.5, enemyCount: 1.5 }),
   preset('clean', 'winding-road', 'The Winding Road', 'The Long Road through the new floors: crypts, sewers, castles, a pyramid, a maze and more, a new layout every time.', { ...LONG_ROAD, themes: CHOICES.themes.filter((c) => c.extra).map((c) => c.id) }),
+  preset('hw2', 'hw2-story', 'HW2 Story', "The official campaign's nine dungeons and bosses in order, with no overworld and no walking back. 9 acts of 3 floors at the game's normal XP: slow leveling, tough at first. Around 7 hours.", { ...HW2_STORY, xpMultiplier: 1 }),
+  preset('hw2', 'hw2-story-boosted', 'HW2 Story, Boosted', 'The same story with faster leveling (XP ×4) and fewer floors: 9 acts of 2. Around 5 hours.', { ...HW2_STORY, floorsPerAct: 2, xpMultiplier: 4 }),
+  preset('hw2', 'hw2-story-short', 'HW2 Story, Short', 'The same story at its shortest: 9 acts of 1 floor, small zones, XP ×6. Every boss, in around 3 hours.', { ...HW2_STORY, floorsPerAct: 1, zoneSize: 'small', xpMultiplier: 6 }),
   preset('midgame', 'lords-of-the-sands', 'Lords of the Sands', 'Big open zones, a new town for every act, and two bosses per arena. 3 acts of 2 floors, starting at level 8, adept.', {
     acts: 3,
     floorsPerAct: 2,

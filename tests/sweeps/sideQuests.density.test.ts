@@ -13,24 +13,20 @@ function gen(params: Partial<CampaignParameters>, seed: number) {
 const jobIds = (r: ReturnType<typeof gen>): string[] => [...r.files.find((f) => f.path.endsWith('.inc'))!.content.matchAll(/CreateQuest\("([^"]*_side_[^"]*)"/g)].map((m) => m[1])
 
 describe('side quest density', () => {
-  it('gives each act one job on few, all kinds on some, none on none', () => {
-    for (const seed of SEEDS) {
-      const none = gen({ sideQuests: 'none' }, seed)
-      expect(jobIds(none)).toEqual([])
-      const few = gen({ sideQuests: 'few' }, seed)
-      const kinds = few.summary.acts.map((a) => a.sideQuests.length)
-      expect(kinds).toEqual([1, 1, 1])
-      const order = jobIds(few).map((q) => /_act(\d+)_(\w+)$/.exec(q)!).sort((a, b) => Number(a[1]) - Number(b[1])).map((m) => m[2])
-      order.forEach((k, i) => expect(k).not.toBe(order[i - 1]))
-      const some = gen({ sideQuests: 'some' }, seed)
-      for (const a of some.summary.acts) expect(a.sideQuests).toHaveLength(3)
-    }
+  it.each(SEEDS)('gives each act one job on few, all kinds on some, none on none (seed %i)', (seed) => {
+    const none = gen({ sideQuests: 'none' }, seed)
+    expect(jobIds(none)).toEqual([])
+    const few = gen({ sideQuests: 'few' }, seed)
+    const kinds = few.summary.acts.map((a) => a.sideQuests.length)
+    expect(kinds).toEqual([1, 1, 1])
+    const order = jobIds(few).map((q) => /_act(\d+)_(\w+)$/.exec(q)!).sort((a, b) => Number(a[1]) - Number(b[1])).map((m) => m[2])
+    order.forEach((k, i) => expect(k).not.toBe(order[i - 1]))
+    const some = gen({ sideQuests: 'some' }, seed)
+    for (const a of some.summary.acts) expect(a.sideQuests).toHaveLength(3)
   })
 
-  it('changes nothing else in the plan', () => {
-    for (const seed of SEEDS) {
-      const bare = (d: CampaignParameters['sideQuests']) => gen({ sideQuests: d }, seed).summary.acts.map((a) => ({ ...a, sideQuests: [] }))
-      expect(bare('some')).toEqual(bare('none'))
-    }
+  it.each(SEEDS)('changes nothing else in the plan (seed %i)', (seed) => {
+    const bare = (d: CampaignParameters['sideQuests']) => gen({ sideQuests: d }, seed).summary.acts.map((a) => ({ ...a, sideQuests: [] }))
+    expect(bare('some')).toEqual(bare('none'))
   })
 })

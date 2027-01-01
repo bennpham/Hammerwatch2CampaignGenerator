@@ -123,10 +123,15 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
             ['escape', 'Prison escape'],
             ['desert', 'Lost in the desert']
           ])}
+          {select('route', 'Story', [
+            ['random', 'Drawn from the seed'],
+            ['hw2', 'The official HW2 story']
+          ])}
           {number('acts', 'Acts')}
           {number('floorsPerAct', 'Floors per act')}
           {number('checkpointEvery', 'Checkpoint every', 'floors')}
         </div>
+        {params.route === 'hw2' && <p className="muted small">The official story sets each act's look, enemies, outdoor biome and boss, so those lists below don't count. It has 9 acts; fewer leave some out.</p>}
         {check('checkpointBeforeBoss', 'Checkpoint on the floor before each boss')}
         {check('freshFloors', 'Fresh floors: going down brings enemies and loot back')}
         {check('persistentCharacters', 'Persistent characters')}

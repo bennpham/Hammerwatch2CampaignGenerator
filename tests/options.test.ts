@@ -44,6 +44,7 @@ const CHANGED: CampaignParameters = {
   sideQuests: 'some',
   zoneSize: 'large',
   town: 'camp',
+  route: 'hw2',
   hub: 'acts',
   trainer: true,
   questShops: true,
@@ -68,7 +69,7 @@ describe('parameters.txt', () => {
   it('names the line of every mistake', () => {
     const r = parseParameters('acts = many\nfloors = 2\ntrainer = yes\nhello\nacts = 3\nseed = -1\n__proto__ = 1')
     expect(r.ok ? [] : r.errors.map((e) => e.split(':')[0])).toEqual(['line 1', 'line 2', 'line 3', 'line 4', 'line 5', 'line 6', 'line 7'])
-    const range = parseParameters('acts = 9\nraces = dragon')
+    const range = parseParameters('acts = 10\nraces = dragon')
     expect(range.ok ? [] : range.errors).toHaveLength(2)
   })
 })
