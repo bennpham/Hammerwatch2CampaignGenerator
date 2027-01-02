@@ -506,7 +506,8 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           war: warOf(a.invaders, a.tier),
           mix: mixOf(plan, a, 0),
           packs: 4,
-          packType: 'several'
+          packType: 'several',
+          ...(params.openWorld ? { open: { foundFlag: `${id}_act${a.number}_way` } } : {})
         })
       })
     }

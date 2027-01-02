@@ -98,6 +98,53 @@ export function addGuidance(lvl: Hw2Level, g: Guidance, at: Point): GuidanceScri
   return { entered, waypoint }
 }
 
+/** How an open zone guides (outdoor-levels.md, Open zones): a hint at first, the marker once the way is found or the search takes long. */
+export interface Search extends Omit<Guidance, 'forward' | 'forwardFromAnywhere'> {
+  forward: Point
+  /** what the party is told while the way isn't found, ≤ 50 characters; `text` is for later visits */
+  hint: string
+  /** the same, when the marker comes up by itself */
+  late: string
+  /** ms from the arrival until it does */
+  after: number
+  /** set for the run once the way is known: no one searches the same land twice */
+  foundFlag: string
+}
+
+/** how near the way a player finds it: a little under what the minimap uncovers round them (250, `OverlayModule.as`) */
+const FOUND_RADIUS = 240
+
+export function addSearch(lvl: Hw2Level, g: Search, at: Point): GuidanceScripts {
+  const y = at.y
+  const waypoint = lvl.addScript('WaypointAdd', g.forward.x, g.forward.y, [P.str('Sprite', WAYPOINT_FORWARD), P.bool('ShowDistance', true), ...alwaysShown()], { label: 'way forward' })
+  const reveal = lvl.addScript('ExploreMinimap', g.reveal.x, g.reveal.y, [P.int('Radius', g.reveal.radius), P.bool('Explore', true)])
+  const show = lvl.addScript('ScriptLink', at.x + 128, y, [], { label: 'search: show the way' })
+  lvl.link(show, waypoint)
+  lvl.link(show, reveal)
+
+  // found by a player, or by the clock: each shows the way only if the other hasn't yet
+  const found = lvl.addScript('ScriptLink', at.x + 96, y + 32, [], { label: 'search: found' })
+  lvl.link(found, lvl.addScript('SetFlag', at.x + 128, y + 32, [P.str('Flag', g.foundFlag), P.int('State', FLAG_RUN)], { label: g.foundFlag }))
+  lvl.link(found, show)
+  const near = lvl.addCircleSensor(g.forward.x, g.forward.y, FOUND_RADIUS)
+  const seen = lvl.addScript('AreaTrigger', g.forward.x + 96, g.forward.y, [P.int('Event', 1), P.ids('Areas', [near.id])], { label: 'search: in sight' })
+  lvl.link(seen, lvl.addScript('CheckFlag', g.forward.x + 128, g.forward.y, [P.str('Flag', g.foundFlag), P.ids('OnFalse', [found.id])], { label: 'search: new?' }))
+  const late = lvl.addScript('ScriptLink', at.x + 64, y + 64, [], { label: 'search: took long' })
+  lvl.link(late, found)
+  lvl.link(late, lvl.addScript('AnnounceText', at.x + 96, y + 64, [P.str('Title', g.title), P.str('Text', g.late)]))
+  const check = lvl.addScript('CheckFlag', at.x + 32, y + 64, [P.str('Flag', g.foundFlag), P.ids('OnFalse', [late.id])], { label: 'search: still looking?' })
+
+  const searching = lvl.addScript('ScriptLink', at.x + 64, y + 32, [], { label: 'search: begin' })
+  lvl.link(searching, lvl.addScript('AnnounceText', at.x + 64, y + 96, [P.str('Title', g.title), P.str('Text', g.hint)]), 500)
+  lvl.link(searching, check, g.after)
+  const known = lvl.addScript('ScriptLink', at.x + 64, y, [], { label: 'search: known' })
+  lvl.link(known, lvl.addScript('AnnounceText', at.x + 96, y, [P.str('Title', g.title), P.str('Text', g.text)]), 500)
+  lvl.link(known, show)
+  const entered = lvl.addScript('GameEventTrigger', at.x, y, [P.int('Event', EVENT_LEVEL_ENTERED)], { label: 'guidance' })
+  lvl.link(entered, lvl.addScript('CheckFlag', at.x + 32, y, [P.str('Flag', g.foundFlag), P.ids('OnTrue', [known.id]), P.ids('OnFalse', [searching.id])], { label: 'search: known?' }))
+  return { entered, waypoint }
+}
+
 export function addLight(lvl: Hw2Level, x: number, y: number, color: [number, number, number, number], size = 200): Hw2Unit {
   const state: Record<string, StateValue> = {
     'cast-shadows': { kind: 'int', value: 0 },

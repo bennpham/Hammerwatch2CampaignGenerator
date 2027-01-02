@@ -376,6 +376,16 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | F54 | Two races in sight of each other | They may fight when they meet, but not all over the place as in total war. | ☐ |
 | F55 | The kill and hunt jobs of such an act | There are enough of the act's own race, and the quarry is alive when you find it. | ☐ |
 
+**Open world** (`--open-world`).
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F56 | Arrive in the zone before an act | The hint names a direction and a landmark. No marker, and the minimap is dark but for what you have walked past. | ☐ |
+| F57 | Follow the hint to the cave mouth | It is where the hint said. About when it comes into view, the marker and the whole map appear, once. | ☐ |
+| F58 | Don't look for it: wait 2 minutes (small), 2½ (medium) or 3 (large). **ASSUMED: a link waits that long** (the longest in the official levels is 2 minutes) | "The cave mouth is marked now.", and the marker shows from anywhere. | ☐ |
+| F59 | Go in, come back out, or come back after a death in town | The way is marked at once, with no new search. The next act's zone has its own search. | ☐ |
+| F60 | The land itself. **ASSUMED from a map of it** | Wide, with things to find, not empty and not a corridor. Packs can be walked round, and you can walk round every crag. The frame rate holds in a large one. | ☐ |
+
 **Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
 
 | Row | Check | Expected | Result |

@@ -108,6 +108,22 @@ Solid radius in 16-px tiles (half the collision box, rounded up), measured with 
 - **Chests [VERIFIED]:** `items/misc/chest_<tier>_<quality>.unit` placed as plain units, as stock levels do (54 uses). No stock level places the master uncommon or rare ones; they come from the same prefab family.
 - The main trail is one tile wider than a side trail, and the way-forward marker shows from anywhere (by default a waypoint hides beyond 550 px).
 
+## Open zones
+
+The option `openWorld` (DESIGN.md, Open world). The layout is in `outdoor/open.ts`, the guidance in `addSearch` (`levels/common.ts`). ASSUMED in play (rows F56–F60).
+
+| Size | Tiles | Land, against the guided zone | Packs | Landmarks wanted (fewest) | Crags | Marker after |
+|---|---|---|---|---|---|---|
+| `small` | 84×84 | about 1.4× | ×1.25 | 3 (2) | 3 | 120 s |
+| `medium` | 108×104 | about the same | ×1.75 | 4 (3) | 5 | 150 s |
+| `large` | 136×128 | about the same | ×2.5 | 6 (4) | 7 | 180 s |
+
+- A clear corridor from the arrival to the way down and to every landmark is kept free of props but not painted, so nothing can grow across it. Only a worn patch of trail shows round each.
+- **The minimap [VERIFIED]:** the game uncovers 250 px round every player as they walk (`OverlayModule.as`). The way counts as found within 240 px.
+- **A waypoint added twice shows twice [VERIFIED]** (`WaypointAdd.as` makes a new one every time), so every way to show the marker goes through a `CheckFlag` on the run flag `<id>_act<n>_way`.
+- **Long delays:** a link's delay is in ms. The longest in the official levels is 120,000 (`maze_cursed.lvl`, `ScriptLink` to `ScriptLink`, as ours). No stock level has one of 150 or 180 seconds.
+- No official level places a `WaypointAdd`; ours have worked in play since M1.
+
 ## Open questions (the outdoor probe)
 
 The probe `hw2cg_probe_outdoor` is built by the generator's own code, as the boss probe is. Its rows are O1–O9 in [../VERIFICATION.md](../VERIFICATION.md):

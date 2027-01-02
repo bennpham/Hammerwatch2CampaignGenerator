@@ -13,9 +13,10 @@ import { OUTCROP_H, OUTCROP_W, inOutcrop, outcropAt } from '../outdoor/outcrop'
 import type { Outcrop } from '../outdoor/outcrop'
 import { ValueNoise } from '../outdoor/noise'
 import { carveTrails } from '../outdoor/paths'
+import { BY_THE_WAY, OPEN_SIZES, onStrip, openCrops, openHint, openKinds, openPacks, paintStubs, placeCrags } from '../outdoor/open'
 import { pick, scatterProps } from '../outdoor/scatter'
 import { placeSites } from '../outdoor/sites'
-import type { Site } from '../outdoor/sites'
+import type { Site, Sites } from '../outdoor/sites'
 import type { Tier } from '../catalog/themes'
 import type { ZoneSize } from '../config/parameters'
 import type { ExitTarget } from './caveFloor'
@@ -23,7 +24,7 @@ import { MAX_FRONTS, addFront, spreadFronts } from './war'
 import type { WarSpec } from './war'
 import { MAIN_PACKS_MS, MIX_RADIUS, addMixAreas, mixAreas } from './mixed'
 import type { MixSpec } from './mixed'
-import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, alwaysShown, px } from './common'
+import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, addSearch, px } from './common'
 
 /**
  * A compact outdoor zone (outdoor-levels.md, Our build): raised land rimmed
@@ -42,6 +43,10 @@ import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, al
  * - Bigger sizes (`ZONE_SIZES`) add land, bends and packs, a wider main
  *   trail, a forward marker that shows from anywhere, and sites off side
  *   trails (`outdoor/sites.ts`). `small` is the original zone, draw for draw.
+ *
+ * - An `open` zone (`outdoor/open.ts`) has no trail: wide land, the way down
+ *   somewhere on its far side, and a marker only once it is found or the
+ *   search takes long. Cave to cave only.
  *
  * All randomness comes from `rand`. Bounded: at most `MAX_ATTEMPTS` masks are
  * drawn; a zone whose exit can't be reached from its arrival is thrown away.
@@ -97,6 +102,8 @@ export interface OutdoorZoneSpec {
   density?: number
   /** default `small` */
   size?: ZoneSize
+  /** open land to search instead of a trail; `foundFlag` is set for the run once the way down is known. Only from a cave to a cave */
+  open?: { foundFlag: string }
   /** tier of the sites' chests; default apprentice */
   tier?: Tier
 }
@@ -158,14 +165,17 @@ const PAD = 8
 export function buildOutdoorZone(rand: Rand, spec: OutdoorZoneSpec): OutdoorZone | null {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     const built = tryZone(rand, spec)
-    const { width, height } = ZONE_SIZES[spec.size ?? 'small']
+    const { width, height } = (spec.open !== undefined ? OPEN_SIZES : ZONE_SIZES)[spec.size ?? 'small']
     if (built !== null) return { ...built, attempts: attempt, width, height }
   }
   return null
 }
 
 function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts' | 'width' | 'height'> | null {
-  const size = ZONE_SIZES[spec.size ?? 'small']
+  const open = spec.open === undefined ? null : OPEN_SIZES[spec.size ?? 'small']
+  if (open !== null && (spec.arrival !== 'cave' || spec.exit !== 'cave')) throw new Error('an open zone runs from a cave mouth to a cave mouth')
+  const road = ZONE_SIZES[spec.size ?? 'small']
+  const size = open ?? road
   const big = size.sites[0] > 0
   const W = size.width
   const H = size.height
@@ -174,17 +184,16 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts
   const biome = spec.biome
 
   // --- what the zone's ends need ----------------------------------------------------------
-  const exitCrop: Outcrop | null = spec.exit === 'cave' ? outcropAt(rand, cx, MARGIN + 3) : null
-  const arrivalCrop: Outcrop | null = spec.arrival === 'cave' ? outcropAt(rand, cx, H - MARGIN - CROP_SOUTH - OUTCROP_H) : null
+  const openEnds = open === null ? null : openCrops(rand, W, H, MARGIN, CROP_SOUTH)
+  const exitCrop: Outcrop | null = openEnds !== null ? openEnds.exit : spec.exit === 'cave' ? outcropAt(rand, cx, MARGIN + 3) : null
+  const arrivalCrop: Outcrop | null = openEnds !== null ? openEnds.arrival : spec.arrival === 'cave' ? outcropAt(rand, cx, H - MARGIN - CROP_SOUTH - OUTCROP_H) : null
   const inCrop = (o: Outcrop | null, x: number, y: number) => o !== null && inOutcrop(o, x, y)
   // land round an outcrop: an ellipse, set south of it to leave room before the face
   // (hw2cg_62: a box of land hugging the rock left thin ledges in the sea)
+  const inMargin = (x: number, y: number) => x >= MARGIN && y >= MARGIN && x < W - MARGIN && y < H - MARGIN
   const nearCrop = (o: Outcrop | null, x: number, y: number) =>
     o !== null &&
-    x >= MARGIN &&
-    y >= MARGIN &&
-    x < W - MARGIN &&
-    y < H - MARGIN &&
+    inMargin(x, y) &&
     ((x - (o.x0 + o.x1) / 2) / (OUTCROP_W / 2 + CROP_LAND)) ** 2 + ((y - (o.y0 + o.y1) / 2 - 2) / (OUTCROP_H / 2 + CROP_LAND + 1)) ** 2 <= 1
   const neckCol = (x: number) => Math.abs(x - cx) <= NECK
   const northNeck = spec.exit === 'neck'
@@ -194,7 +203,8 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts
     nearCrop(exitCrop, x, y) ||
     nearCrop(arrivalCrop, x, y) ||
     // a strip joining each outcrop to the middle
-    (neckCol(x) && ((exitCrop !== null && y >= exitCrop.y1 && y <= cy) || (arrivalCrop !== null && y <= arrivalCrop.y0 && y >= cy)))
+    (openEnds !== null && inMargin(x, y) && [openEnds.exit, openEnds.arrival].some((o) => onStrip(o, W, H, x, y))) ||
+    (openEnds === null && neckCol(x) && ((exitCrop !== null && y >= exitCrop.y1 && y <= cy) || (arrivalCrop !== null && y <= arrivalCrop.y0 && y >= cy)))
 
   const mask = buildIsland(rand, W, H, MARGIN, 45, { forced, core: size.core })
   if (mask === null) return null
@@ -226,7 +236,8 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts
     const cropPieces = coastUnits(biome.cliffs, W, H, (x, y) => inCrop(o, x, y))
     const face = cropPieces.filter((p) => p.piece === 's_32')
     if (face.length === 0) return null
-    const door = face.reduce((best, p) => (Math.abs(p.x + 16 - px(cx)) < Math.abs(best.x + 16 - px(cx)) ? p : best))
+    const mid = px(openEnds === null ? cx : (o.x0 + o.x1 + 1) / 2)
+    const door = face.reduce((best, p) => (Math.abs(p.x + 16 - mid) < Math.abs(best.x + 16 - mid) ? p : best))
     door.path = `doodads/cliffs/${biome.cliffs}/_exit_s.unit`
     door.piece = '_exit_s'
     doors.push({ piece: door, crop: o })
@@ -250,35 +261,53 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts
     if (!grid.walkable(t.x, t.y)) return null
     grid.markDisc(t, 2, WorldGrid.RESERVED)
   }
-  // the trail winds through its bends, one to each side in turn
-  const side = rand.nextFloat() < 0.5 ? -1 : 1
-  const stops: Tile[] = [arrival]
-  for (let k = 1; k <= size.bends; k++) {
-    const s = k % 2 === 1 ? side : -side
-    const bend = nearestWalkable(grid, {
-      x: cx + s * rand.iRand(size.swing[0], size.swing[1]),
-      y: Math.round(arrival.y + ((exit.y - arrival.y) * k) / (size.bends + 1))
-    })
-    if (bend === null) return null
-    stops.push(bend)
-  }
-  stops.push(exit)
-  for (let i = 0; i + 1 < stops.length; i++) if (!carveTrails(rand, grid, stops[i], [stops[i + 1]], true)) return null
-
-  // the way forward is the widest trail, so a side trail never passes for it
-  if (big) widenTrail(grid)
-
-  // enemy packs: beside the trail, spread along it
-  const packs = placePacks(rand, grid, arrival, Math.round(spec.packs * size.packs))
-  if (packs === null) return null
-  for (const p of packs) grid.markDisc(p, 2, WorldGrid.RESERVED)
-
   const props: Array<{ path: string; x: number; y: number }> = []
-  if (spec.wreck === true && !placeWreck(rand, grid, arrival, props)) return null
-  const oasis = spec.oasis === true ? placeOasis(rand, grid, props) : null
-  if (spec.oasis === true && oasis === null) return null
-  const sites = big ? placeSites(rand, grid, biome, spec.tier ?? 'apprentice', [arrival, exit], size.sites[0], size.sites[1]) : null
-  if (big && sites === null) return null
+  let packs: Tile[] | null
+  let sites: Sites | null
+  let oasis: Oasis | null = null
+  if (open !== null) {
+    // a clear way through, unpainted: nothing may grow across it
+    if (!carveTrails(rand, grid, arrival, [exit], false)) return null
+    const byTheWay = (t: Tile) => Math.hypot(t.x - exit.x, t.y - exit.y) <= BY_THE_WAY[1]
+    sites = placeSites(rand, grid, biome, spec.tier ?? 'apprentice', [arrival, exit], open.sites[0], open.sites[1], { kinds: openKinds(rand, open.sites[0]), first: byTheWay, paint: false })
+    if (sites === null) return null
+    packs = openPacks(rand, grid, arrival, exit, sites.sites, Math.round(spec.packs * open.packs))
+    if (packs === null) return null
+    for (const p of packs) grid.markDisc(p, 2, WorldGrid.RESERVED)
+    const crags = placeCrags(rand, grid, biome, open.crags)
+    pieces.push(...crags.cliffs)
+    crops.push(...crags.crops)
+    paintStubs(grid, [arrival, exit, ...sites.sites.map((s) => s.entrance)])
+  } else {
+    // the trail winds through its bends, one to each side in turn
+    const side = rand.nextFloat() < 0.5 ? -1 : 1
+    const stops: Tile[] = [arrival]
+    for (let k = 1; k <= road.bends; k++) {
+      const s = k % 2 === 1 ? side : -side
+      const bend = nearestWalkable(grid, {
+        x: cx + s * rand.iRand(road.swing[0], road.swing[1]),
+        y: Math.round(arrival.y + ((exit.y - arrival.y) * k) / (road.bends + 1))
+      })
+      if (bend === null) return null
+      stops.push(bend)
+    }
+    stops.push(exit)
+    for (let i = 0; i + 1 < stops.length; i++) if (!carveTrails(rand, grid, stops[i], [stops[i + 1]], true)) return null
+
+    // the way forward is the widest trail, so a side trail never passes for it
+    if (big) widenTrail(grid)
+
+    // enemy packs: beside the trail, spread along it
+    packs = placePacks(rand, grid, arrival, Math.round(spec.packs * size.packs))
+    if (packs === null) return null
+    for (const p of packs) grid.markDisc(p, 2, WorldGrid.RESERVED)
+
+    if (spec.wreck === true && !placeWreck(rand, grid, arrival, props)) return null
+    oasis = spec.oasis === true ? placeOasis(rand, grid, props) : null
+    if (spec.oasis === true && oasis === null) return null
+    sites = big ? placeSites(rand, grid, biome, spec.tier ?? 'apprentice', [arrival, exit], size.sites[0], size.sites[1]) : null
+    if (big && sites === null) return null
+  }
   if (sites !== null) {
     pieces.push(...sites.cliffs)
     props.push(...sites.props)
@@ -347,11 +376,16 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts
     { label: 'onward' }
   )
 
-  const { entered } = addGuidance(
-    lvl,
-    { title: spec.title, text: spec.text, reveal: { x: px(cx), y: px(cy), radius: px(Math.max(W, H)) }, forward: way, forwardFromAnywhere: big },
-    { x: at.x - 160, y: at.y }
-  )
+  const reveal = { x: px(cx), y: px(cy), radius: px(Math.max(W, H)) }
+  const guideAt = { x: at.x - 160, y: at.y }
+  const { entered } =
+    open === null
+      ? addGuidance(lvl, { title: spec.title, text: spec.text, reveal, forward: way, forwardFromAnywhere: big }, guideAt)
+      : addSearch(
+          lvl,
+          { title: spec.title, text: spec.text, hint: openHint(arrival, exit, sites?.sites ?? []), late: 'The cave mouth is marked now.', after: open.search, reveal, forward: way, foundFlag: spec.open!.foundFlag },
+          guideAt
+        )
 
   let flagY = at.y + 48
   for (const flag of spec.setFlags ?? []) {

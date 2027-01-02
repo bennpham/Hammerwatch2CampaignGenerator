@@ -47,7 +47,6 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 
 - **An advanced tab** in the app for finer control, so the main sheet stays simple. A first use: which enemy groups share an act, and how many packs they get (mixed enemies, rows F53 to F55, draws them itself).
 - **Warring factions** for total war and a devastated town: three or more sides at once, in the fronts and in the raids. Today a front has two races and the kingdom, and a raid has one race.
-- **Open-world zones**: wide land to explore, where you find the dungeon's entrance yourself. Only the outdoor zone would change, since its one tie to the dungeon is the exit to floor 1. It needs a land without the one wide trail, several landmarks with the entrance at one of them, and guidance that still never leaves anyone lost (a hint at first, the marker after a while).
 
 ## M0: discovery and probes (this phase)
 
@@ -102,6 +101,7 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 - [x] The desert start's oasis. **Built 2026-12-15, awaiting play: row Z10.** A pool off the trail, ringed with grass, palms and reeds, fenced past its first row.
 - [x] **Coast zone art** (play note, 2026-12-15, hw2cg_62): "some map art looks weird". **Built 2026-12-15, awaiting play: row Z8.** A rounded outcrop with props on top, in an ellipse of land; the stock coasts' palette (grass edged with `grass_1_sparse`, `stones_river` paths, granite cliffs).
 - [x] **Bigger open-world zones** (user wish, 2026-12-15). **Built 2026-12-23 as an option, awaiting play: rows F1–F3.** `zoneSize` (`--zone-size small|medium|large`, default small). Medium has 3 sites and large 6, each at the end of a side trail: plateaus with stairs, camps, shrines and clearings, with a chest and a pack. The main trail is the wider one, and its marker shows from anywhere.
+- [x] **Open-world zones** (user idea, 2027-01-01). **Built 2027-01-01 as an option (`--open-world`, off), awaiting play: rows F56–F60.** Wide land before each act with no trail: a hint, landmarks, and a marker once the cave mouth is found or the search takes long. See DESIGN.md, Open world. The floors themselves are unchanged; opening those up would be a job of its own.
 
 ## M4: quests and guidance polish
 

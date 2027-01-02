@@ -37,6 +37,7 @@ export const FLAGS: Readonly<Record<keyof CampaignParameters, string>> = {
   actZones: 'act-zones',
   sideQuests: 'side-quests',
   zoneSize: 'zone-size',
+  openWorld: 'open-world',
   town: 'town',
   route: 'route',
   hub: 'hub',

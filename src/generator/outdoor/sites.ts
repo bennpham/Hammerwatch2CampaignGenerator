@@ -76,15 +76,24 @@ export function siteKinds(rand: Rand, count: number): SiteKind[] {
   return Array.from({ length: count }, (_, i) => order[i % order.length])
 }
 
+export interface SiteOptions {
+  /** the kinds, in order; default `siteKinds` */
+  kinds?: readonly SiteKind[]
+  /** where the first site should stand, if it finds room there */
+  first?: (t: Tile) => boolean
+  /** paint the side trails; default true. Unpainted ones are still kept clear */
+  paint?: boolean
+}
+
 /**
  * Places up to `count` sites on free ground and carves each one's side trail
  * from the main trail. Null when fewer than `least` find room.
  */
-export function placeSites(rand: Rand, grid: WorldGrid, biome: BiomeDef, tier: Tier, ends: readonly Tile[], count: number, least: number): Sites | null {
+export function placeSites(rand: Rand, grid: WorldGrid, biome: BiomeDef, tier: Tier, ends: readonly Tile[], count: number, least: number, opts: SiteOptions = {}): Sites | null {
   const out: Sites = { sites: [], cliffs: [], props: [] }
   const off = trailDistance(grid)
   const { width: W, height: H } = grid
-  for (const kind of siteKinds(rand, count)) {
+  for (const kind of opts.kinds ?? siteKinds(rand, count)) {
     const w = kind === 'plateau' ? rand.iRand(5, 8) * 2 : 2 * GROUND + 1
     const h = kind === 'plateau' ? rand.iRand(7, 10) : 2 * GROUND + 1
     const fits: Tile[] = []
@@ -104,11 +113,13 @@ export function placeSites(rand: Rand, grid: WorldGrid, biome: BiomeDef, tier: T
       }
     }
     if (fits.length === 0) continue
-    const at = fits[rand.iRand(0, fits.length)]
+    const wanted = opts.first !== undefined && out.sites.length === 0 ? fits.filter(opts.first) : []
+    const from = wanted.length > 0 ? wanted : fits
+    const at = from[rand.iRand(0, from.length)]
     const site = kind === 'plateau' ? plateau(rand, grid, biome, tier, at, w, h, out) : ground(rand, grid, tier, kind, at, out)
     if (site === null) continue
     const join = towardsTrail(grid, off, site.entrance)
-    if (join === null || !carveTrails(rand, grid, site.entrance, [join], true)) return null
+    if (join === null || !carveTrails(rand, grid, site.entrance, [join], opts.paint ?? true)) return null
     out.sites.push(site)
   }
   return out.sites.length >= least ? out : null

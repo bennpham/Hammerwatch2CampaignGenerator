@@ -48,7 +48,8 @@ describe('asset snapshot', () => {
 describe.skipIf(HW2_ROOT === null)('scanner', () => {
   it('snapshot matches the installed game', () => {
     expect(() => execFileSync(process.execPath, ['scripts/scan-hw2-assets.mjs', '--check'], { stdio: 'pipe' })).not.toThrow()
-  })
+    // 5 s alone, but it reads the whole install while every other file runs beside it
+  }, 120_000)
 })
 
 describe.skipIf(HW2_ROOT === null)('lever gates (the game install)', () => {

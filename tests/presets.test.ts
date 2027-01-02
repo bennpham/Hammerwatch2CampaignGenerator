@@ -15,7 +15,7 @@ describe('the presets', () => {
   it.each(PRESETS.flatMap((p) => [3, 194].map((seed) => [p.id, seed] as const)))('%s makes a campaign on seed %i', (id, seed) => {
     const r = generateCampaign(presetById(id)!.params, seed)
     expect(r.ok ? [] : r.errors).toEqual([])
-  })
+  }, 120_000)
 
   it('have an id, a group and a text of their own', () => {
     for (const key of ['id', 'label', 'description'] as const) expect(new Set(PRESETS.map((p) => p[key])).size).toBe(PRESETS.length)

@@ -98,6 +98,8 @@ export interface CampaignParameters {
   sideQuests: SideQuestDensity
   /** size of every outdoor zone (starts and act zones): bigger ones have side trails to plateaus, camps, shrines and clearings */
   zoneSize: ZoneSize
+  /** open land before each act, where the party looks for the way down itself (outdoor/open.ts); needs `actZones` */
+  openWorld: boolean
   /** what the town looks like: one of the official towns (scenery from the user's own install), `random` (one of them), or our plain `square` */
   town: TownChoice
   /**
@@ -187,6 +189,7 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   actZones: true,
   sideQuests: 'few',
   zoneSize: 'small',
+  openWorld: false,
   town: 'random',
   hub: 'single',
   trainer: false,
@@ -244,7 +247,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('floorsPerAct', p.floorsPerAct)
   intIn('checkpointEvery', p.checkpointEvery)
   intIn('bossesPerArena', p.bossesPerArena)
-  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar', 'mixedEnemies', 'burningTown', 'victorySlides', 'exile'] as const) bool(b)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'openWorld', 'trainer', 'questShops', 'totalWar', 'mixedEnemies', 'burningTown', 'victorySlides', 'exile'] as const) bool(b)
   for (const list of LIST_OPTIONS) {
     const ids = CHOICES[list].map((c) => c.id)
     const got: unknown = p[list]

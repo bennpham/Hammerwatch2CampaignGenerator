@@ -43,6 +43,7 @@ const CHANGED: CampaignParameters = {
   actZones: false,
   sideQuests: 'some',
   zoneSize: 'large',
+  openWorld: true,
   town: 'camp',
   route: 'hw2',
   hub: 'acts',

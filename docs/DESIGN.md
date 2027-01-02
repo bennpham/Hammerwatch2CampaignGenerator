@@ -15,7 +15,7 @@ The archived rogue-like generator treated HW2 like Hammerwatch 1. It chained cav
 
 ## Player-experience pillars
 
-1. **Always know where to go.** One active main quest, tracked. An arrow to the way forward. An announcement when entering an area. A revealed minimap.
+1. **Always know where to go.** One active main quest, tracked. An arrow to the way forward. An announcement when entering an area. A revealed minimap. (The option [open world](#open-world) holds the arrow and the map back for a while, never for good.)
 2. **No backtracking, but no checkpoint rushing.** You never walk back through ground you've cleared to reach town or an earlier act. Checkpoints are spaced out, though (see [Checkpoint spacing](#checkpoint-spacing)): after a death you go back to the last checkpoint, which can be a few floors behind the front.
 3. **No day/night locks.** Nothing is gated by the hour. NPCs are always there.
 4. **Die → back to town.** You respawn at the latest town; the stock gold and time penalties stay.
@@ -153,6 +153,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Enemy races (`races`, `--races`) | all | An act draws from its own tier's; a tier with none of the chosen ones uses all of its own. A race's tier is that of most of its units, so a few tougher boars or wasps may mix in. The dead (`horde`) are expert; only the official route's crypt has them at adept. |
 | Bosses (`bosses`, `--bosses`) | all | Spread over the acts by hit points, weakest first. The final boss is the strongest chosen. With more acts than bosses some come twice. |
 | Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
+| Open world (`openWorld`, `--open-world`) | off | See [Open world](#open-world). Needs the outdoor zones. |
 | Mixed enemies (`mixedEnemies`, `--mixed-enemies`) | off | See [Mixed enemies](#mixed-enemies) |
 | Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
 | Burning town (`burningTown`, `--burning-town`) | off | See [The burning town](#the-burning-town) |
@@ -176,6 +177,14 @@ The game has random rooms for three looks only. For eleven more, from its own du
 - **Nobody gets stuck.** Everything is known before the level ships, so a prop that would cut off a player or a pack is left out. Tests walk the floors with the game's own collision shapes.
 - **Hidden closets** behind a cracked wall, where the look has such a wall.
 - A campaign uses each new look once before any twice.
+
+## Open world
+
+An option (`openWorld`, `--open-world`, off), the user's idea (2027-01-01): explore an open land and find the way down yourself, instead of following a trail. An act stays what it was: outdoor zone, cave mouth, floors, boss. Only the zone before each act changes; the start zones keep their road into town.
+
+- **The land** is about as wide as it is high, with no trail. The arrival and the way down are at two of eight places round it, always on different sides, so the direction differs from act to act.
+- **Landmarks:** camps, shrines, clearings and high rocks with a chest and a pack each, as in the bigger guided zones, in every size. One stands near the way down. Bare crags lie between them, and the packs are spread over the whole land, so the party picks its fights.
+- **Guidance:** on arrival only a hint ("The cave mouth is north-west, near a shrine."), and a minimap that uncovers as you walk. The marker and the whole map come once a player gets near the cave mouth, or by themselves after 2, 2½ or 3 minutes by size. Once found, the way is marked at once on every later visit of the run.
 
 ## Mixed enemies
 

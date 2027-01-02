@@ -189,6 +189,7 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
           ])}
         </div>
         {check('actZones', "Outdoor zones: an outdoor area before each act's floors")}
+        {check('openWorld', 'Open world: wide land with no trail, where you look for the way down yourself', !params.actZones)}
         {chips('themes', 'Act looks')}
         {chips('biomes', 'Outdoor biomes')}
       </section>
