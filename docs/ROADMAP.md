@@ -47,6 +47,8 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 
 - **An advanced tab** in the app for finer control, so the main sheet stays simple. A first use: which enemy groups share an act, and how many packs they get (mixed enemies, rows F53 to F55, draws them itself).
 - **Warring factions** for total war and a devastated town: three or more sides at once, in the fronts and in the raids. Today a front has two races and the kingdom, and a raid has one race.
+- **Outdoor acts**: the floors of an act are open lands too, chained by cave mouths, and only the arena (and maybe a cave here and there) is indoors. After hw2cg_196: the open land "feels good", but it was about 2 of the first 15 minutes, and the rest was tunnels again. The layout and the guidance are there (`outdoor/open.ts`, `addSearch`). To settle: a campaign's floors also carry checkpoints, side quests, loot and the way back up.
+- **Bosses in the open land**: the boss waits out there for you to find, as in the AE generator's worlds (its preset Manhunt: islands with no buttons and no trails, one boss at its site on each). Goes well with outdoor acts. To settle: whether the HW2 bosses fight well on open ground with crags (several lean on their arena's helpers and triggers; the Doombringer and Archibald need their arenas), what keeps the boss at its place, and how its death opens the way on.
 
 ## M0: discovery and probes (this phase)
 
