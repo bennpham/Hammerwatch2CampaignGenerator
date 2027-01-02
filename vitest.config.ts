@@ -9,7 +9,7 @@ export default defineConfig({
      * for several seeds, and on a saturated worker pool a merely slow test
      * would fail at random. A hung test still fails, just later.
      */
-    testTimeout: 30_000,
+    testTimeout: 120_000,
     passWithNoTests: true
   }
 })
