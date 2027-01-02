@@ -55,16 +55,21 @@ h3 {
   margin-top: 16px;
 }
 .columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  columns: 2;
+  column-gap: 16px;
 }
 .columns > .card {
+  margin: 0 0 16px;
+  break-inside: avoid;
+}
+.app > .columns {
   margin-top: 16px;
 }
 .grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  margin-top: 8px;
   gap: 10px 14px;
 }
 .grid label {
@@ -129,7 +134,93 @@ button.primary {
 }
 .chips .check {
   margin-top: 0;
-  text-transform: capitalize;
+}
+.chips + .chips {
+  margin-top: 4px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 14px 0 0;
+}
+legend {
+  padding: 0 0 6px;
+  font-weight: 600;
+}
+button.link {
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  color: var(--accent);
+}
+.card > .check {
+  display: flex;
+}
+input.seed {
+  width: 120px;
+}
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+.chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 92px;
+  padding: 8px 10px;
+  background: #12141a;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.stop:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.stop.town,
+.stop.victory {
+  border-color: var(--accent);
+}
+.stop.zone {
+  border-color: var(--ok);
+}
+.stop.checkpoint {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+.stop.boss {
+  border-color: var(--err);
+}
+.act {
+  flex-basis: 100%;
+  border-left: 2px solid var(--line);
+  padding: 2px 0 2px 14px;
+}
+.act h3 {
+  margin: 0;
+  color: var(--text);
+  text-transform: none;
+}
+.act > .chain {
+  margin: 8px 0;
+}
+.tier {
+  color: var(--accent);
+  font-weight: normal;
 }
 .message {
   white-space: pre-wrap;
@@ -144,27 +235,54 @@ button.primary {
 .message.err {
   border-color: var(--err);
 }
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  text-align: left;
-  padding: 5px 8px;
-  border-bottom: 1px solid var(--line);
-  text-transform: capitalize;
-}
-th {
-  color: var(--muted);
-  font-weight: 600;
-}
 code {
   color: var(--accent);
 }
 @media (max-width: 900px) {
-  .columns,
+  .columns {
+    columns: 1;
+  }
   .grid {
     grid-template-columns: 1fr;
   }
+}
+.presets {
+  width: min(640px, 92vw);
+  max-height: 85vh;
+  padding: 0;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.presets::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+.presets-body {
+  padding: 16px;
+}
+.presets dl {
+  margin: 0;
+}
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.preset dt {
+  font-weight: 600;
+}
+.preset dd {
+  margin: 2px 0 0;
+}
+.preset-group {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.preset-group > summary {
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
 }

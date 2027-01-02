@@ -20,7 +20,7 @@ Source: `A/scripts/WorldScript/Waypoints/WaypointAdd.as`.
 | `Sprite` | `"waypoint"` | **Pitfall:** no sprite named `waypoint` exists in `A/gui/hud.gui`. The only ones are `waypoint-player-icon`, `waypoint-player-dead`, `waypoint-player-circle`, `waypoint-player-ping`. Always pass one of those. The lookup is `hud.m_guiDef.GetSprite(sprite)`, and a null sprite may crash. |
 | `AttachTo` | — | A UnitFeed. When empty, the waypoint sits at the **node's own position**, so place the node on the target. When given, one waypoint per unit follows the unit. |
 | `FadeStart`, `FadeEnd` | 500, 550 | Fade distances. |
-| `FadeNearStart`, `FadeNearEnd` | 250, 200 | Near fade distances. |
+| `FadeNearStart`, `FadeNearEnd` | 250, 200 | Near fade distances. **With the defaults a waypoint is hidden within 200 px of the player and beyond 550 px** (`ScriptWaypoint.ShouldShow`). `FadeNearStart -1` turns the near fade off; a huge `FadeEnd` shows it from anywhere [VERIFIED by code; → Z25]. `alwaysShown()` in `levels/common.ts` sets both. |
 | `ShowDistance`, `ShowDistanceFont` | false, `gui/fonts/hw8.fnt` | Show the distance as text. |
 
 - **Off-screen targets** draw as an arrow at the screen edge (`A/scripts/GUI/HUD/Waypoints/Waypoint.as:60`, 40% of the screen from centre).

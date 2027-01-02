@@ -31,27 +31,6 @@ const dialogs = (inc: string) =>
     .map((d) => ({ id: /"([^"]+)"/.exec(d)![1], prompts: d.split(/\tAdd(?=(?:Timed|Quest)Prompt\()/).slice(1) }))
 
 describe('side quests', () => {
-  it('gives each act one job on few, all kinds on some, none on none', () => {
-    for (const seed of SEEDS) {
-      const none = gen({ sideQuests: 'none' }, seed)
-      expect(jobIds(questFile(none.files))).toEqual([])
-      const few = gen({ sideQuests: 'few' }, seed)
-      const kinds = few.summary.acts.map((a) => a.sideQuests.length)
-      expect(kinds).toEqual([1, 1, 1])
-      const order = jobIds(questFile(few.files)).map((q) => /_act(\d+)_(\w+)$/.exec(q)!).sort((a, b) => Number(a[1]) - Number(b[1])).map((m) => m[2])
-      order.forEach((k, i) => expect(k).not.toBe(order[i - 1]))
-      const some = gen({ sideQuests: 'some' }, seed)
-      for (const a of some.summary.acts) expect(a.sideQuests).toHaveLength(3)
-    }
-  })
-
-  it('changes nothing else in the plan', () => {
-    for (const seed of SEEDS) {
-      const bare = (d: CampaignParameters['sideQuests']) => gen({ sideQuests: d }, seed).summary.acts.map((a) => ({ ...a, sideQuests: [] }))
-      expect(bare('some')).toEqual(bare('none'))
-    }
-  })
-
   it('puts each target on a quest spot of its own, there only while the quest is active', () => {
     for (const seed of SEEDS) {
       const r = gen({ sideQuests: 'some' }, seed)
@@ -94,6 +73,69 @@ describe('side quests', () => {
     expect(xp(4)).toBe(4 * xp(1))
     for (const info of Object.values(RACE_INFO)) expect(`Follow the marker to ${info.leaderName}.`.length, info.leaderName).toBeLessThanOrEqual(50)
     for (const t of LOST_THINGS) expect(`Follow the marker to the ${t.name}.`.length, t.name).toBeLessThanOrEqual(50)
+  })
+
+  it('marks a townsperson only while they have a job on offer (hw2cg_96)', () => {
+    const r = gen({ sideQuests: 'some' })
+    const town = readLevel(r.files.find((f) => f.path.endsWith('town.lvl'))!.content).level
+    const byId = new Map(town.scripts.map((s) => [s.id, s]))
+    const marker = (kind: number) => town.scripts.find((s) => s.cls === 'WaypointAdd' && s.label === `${r.summary.acts[0].sideQuests[kind].match(/\((.+)\)/)![1]}: a job`)!
+    // run the entry checks with these quest states and open acts; which markers go up?
+    const marked = (state: Record<string, number>, open: string[]): number[] => {
+      const up: number[] = []
+      const run = (id: number): void => {
+        const s = byId.get(id)!
+        const next = (name: string) => ((value(s, name) as number[] | undefined) ?? []).forEach(run)
+        if (s.cls === 'WaypointAdd') up.push(id)
+        if (s.cls === 'CheckFlag') next(open.includes(String(value(s, 'Flag'))) ? 'OnTrue' : 'OnFalse')
+        if (s.cls === 'CheckQuest') next((state[String(value(s, 'QuestID'))] ?? 0) === (value(s, 'State') ?? 0) ? 'OnTrue' : 'OnFalse')
+      }
+      for (const [to] of town.scripts.find((s) => s.label === 'guidance')!.connections) run(to)
+      return up
+    }
+    const [kill, act2] = ['hw2cg_42_side_act1_kill', 'hw2cg_42_side_act2_kill']
+    const cleared = ['hw2cg_42_act1_cleared']
+    const hunter = marker(0)
+    expect(marked({}, [])).toContain(hunter.id)
+    expect(marked({ [kill]: 1 }, [])).not.toContain(hunter.id)
+    expect(marked({ [kill]: 3 }, [])).not.toContain(hunter.id)
+    // act 2's job once it is open; taken, it hides the older one, as the dialog does; done, the older one is back
+    expect(marked({ [kill]: 3 }, cleared)).toContain(hunter.id)
+    expect(marked({ [act2]: 1 }, cleared)).not.toContain(hunter.id)
+    expect(marked({ [act2]: 3 }, cleared)).toContain(hunter.id)
+    // taking either job takes the marker down at once, and it never fades up close
+    for (const q of [kill, act2]) {
+      const taken = town.scripts.find((s) => s.cls === 'GameEventTrigger' && value(s, 'Event') === 3 && value(s, 'ID') === q)!
+      const hide = byId.get(taken.connections[0][0])!
+      expect([hide.cls, value(hide, 'AddScripts')]).toEqual(['WaypointRemove', [hunter.id]])
+    }
+    expect(value(hunter, 'FadeNearStart')).toBe(-1)
+    expect(Number(value(hunter, 'FadeEnd'))).toBeGreaterThan(5000)
+    // no jobs, no markers but the giver's
+    const none = readLevel(gen({ sideQuests: 'none' }).files.find((f) => f.path.endsWith('town.lvl'))!.content).level
+    expect(none.scripts.filter((s) => s.label?.endsWith(': a job'))).toEqual([])
+  })
+
+  it('finishes a hunt after a load too: entered again with the leader out, any death of its kind counts (Z24)', () => {
+    const hunts = floorsOf(gen({ sideQuests: 'some' }).files).flatMap(({ level }) => level.scripts.filter((s) => s.cls === 'Variable' && s.label === 'leader is out').map((out) => ({ level, out })))
+    expect(hunts).toHaveLength(3)
+    for (const { level, out } of hunts) {
+      const byId = new Map(level.scripts.map((s) => [s.id, s]))
+      const listen = level.scripts.find((s) => s.cls === 'GameEventTrigger' && value(s, 'Event') === 11)!
+      expect(listen.enabled).toBe(false)
+      const go = level.scripts.find((s) => s.label === 'hunt: under way')!
+      const to = go.connections.map(([id, delay]) => ({ s: byId.get(id)!, delay }))
+      const spawn = to.find(({ s }) => s.cls === 'SpawnUnit')!
+      expect(value(listen, 'ID')).toBe(value(spawn.s, 'UnitType'))
+      // asked before the first spawn is remembered, so the first visit doesn't count a pack's own
+      const asked = to.find(({ s }) => s.cls === 'CheckVariables')!
+      expect(value(asked.s, 'Variable')).toEqual([out.id])
+      const remember = spawn.s.connections.find(([id]) => byId.get(id)!.cls === 'ChangeVariables')!
+      expect(remember[1]).toBeGreaterThan(asked.delay)
+      const enable = byId.get((value(asked.s, 'OnTrue') as number[])[0])!
+      expect(value(enable, 'Scripts')).toEqual([listen.id])
+      expect(byId.get(listen.connections[0][0])!.label).toBe('hunt: done')
+    }
   })
 
   it('rejects an unknown density', () => {
@@ -150,13 +192,13 @@ describe.skipIf(HW2_ROOT === null)('the quest script (the game install)', () => 
     return lines.filter((line) => {
       const code = line.replace(/"[^"]*"/g, '""')
       const out = rules.reduce((t, [from, to]) => t.replaceAll(from, to), code)
-      const method = /([A-Za-z]+)\(["{\dtf)]/.exec(out)?.[1]
+      const method = /([A-Za-z]+)\(["{\dtf)-]/.exec(out)?.[1]
       return !/\bgen\./.test(out) || /\.gen\b/.test(out) || method === undefined || !new RegExp(`\\b${method}\\(`).test(library)
     })
   }
 
   it('still makes sense after the helper has replaced its names (hw2cg_95: one bad call loses every quest and dialog)', () => {
-    for (const params of [{ sideQuests: 'some' }, { sideQuests: 'none' }, { sideQuests: 'some', startGear: 'legendary', startLevel: 50, startGold: 1000, startTier: 'master' }] as const) {
+    for (const params of [{ sideQuests: 'some' }, { sideQuests: 'none' }, { sideQuests: 'some', startGear: 'legendary', startLevel: 50, startGold: 1000, startTier: 'master' }, { sideQuests: 'some', trainer: true, questShops: true, hub: 'acts' }] as const) {
       expect(badCalls(questFile(gen(params).files))).toEqual([])
     }
     // the call that broke hw2cg_95

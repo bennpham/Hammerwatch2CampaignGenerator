@@ -1,6 +1,6 @@
 import { P } from '../hw2/model'
 import type { Hw2Level, Hw2Script } from '../hw2/model'
-import { FLAG_RUN, ICON_GENERIC, QUEST_ACTIVE, TOGGLE_ENABLE, WAYPOINT_NPC } from './common'
+import { CHANGE_SET, COMPARE_EQUAL, EVENT_ACTOR_DESTROYED, FLAG_RUN, ICON_GENERIC, QUEST_ACTIVE, TOGGLE_ENABLE, WAYPOINT_NPC } from './common'
 import type { Point } from './common'
 
 /**
@@ -28,6 +28,8 @@ export interface FloorSideQuest {
 const SPAWN_DELAY = 900
 /** after the level's own announcement */
 const TELL_DELAY = 5000
+/** after the check that asks whether the leader was out before this entry */
+const SEEN_DELAY = 500
 
 export function addFloorSideQuest(lvl: Hw2Level, q: FloorSideQuest, entered: Hw2Script): void {
   const { x, y } = q.at
@@ -50,6 +52,17 @@ export function addFloorSideQuest(lvl: Hw2Level, q: FloorSideQuest, entered: Hw2
     lvl.addScript('EnemyPlacement', x, y, [P.int('Spread', 24), P.str('Type', 'few')], { label: 'guards' })
     const dead = lvl.addScript('UnitDestroyedTrigger', x + 32, y + 48, [P.sources('#Units', [[spawn.id, 'LastSpawned']])], { triggerTimes: 1, label: `${q.target} dead` })
     lvl.link(dead, done)
+    // That trigger hangs on the spawned unit itself. Nothing in the scripts saves the link (SpawnUnit
+    // has no Save), so after Continue it may be deaf (Z24). A saved Variable remembers that the leader
+    // is already out: entering again then, by Continue or on foot, also listens for ANY death of its
+    // kind. Not on the first visit, when a pack of the race could hold another one of them.
+    const out = lvl.addScript('Variable', x + 64, y + 80, [P.int('Value', 0)], { label: 'leader is out' })
+    const setOut = lvl.addScript('ChangeVariables', x + 96, y + 80, [P.int('Function', CHANGE_SET), P.int('Value', 1), P.ids('Variables', [out.id])])
+    lvl.link(spawn, setOut, SEEN_DELAY)
+    const anyDeath = lvl.addScript('GameEventTrigger', x + 32, y + 112, [P.int('Event', EVENT_ACTOR_DESTROYED), P.str('ID', q.unit)], { enabled: false, triggerTimes: 1, label: `${q.target} dead, after a load` })
+    lvl.link(anyDeath, done)
+    const listen = lvl.addScript('ToggleScripts', x + 64, y + 112, [P.int('State', TOGGLE_ENABLE), P.ids('Scripts', [anyDeath.id])])
+    lvl.link(go, lvl.addScript('CheckVariables', x + 96, y + 112, [P.int('Function', COMPARE_EQUAL), P.int('Value', 1), P.ids('Variable', [out.id]), P.ids('OnTrue', [listen.id])], { label: 'entered again?' }))
     return
   }
   const sensor = lvl.addCircleSensor(x, y, 24)

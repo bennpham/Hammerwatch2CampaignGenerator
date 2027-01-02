@@ -6,7 +6,7 @@ There are about 217 node classes under `A/scripts/WorldScript/`, and class names
 
 | Enum | Values |
 |---|---|
-| `GameEventTrigger.Event` | PlayerKilledActor 0, PlayerCollectedItem 1, PlayerLostItem 2, QuestStarted 3, QuestFinished 4, FlagSet 5, FlagDeleted 6, QuestMissionsCompleted 7, WeatherChanged 8, **LevelEntered 9**, **PlayerCreatedCharacter 10**, ActorDestroyed 11. Optional `ID` filter. |
+| `GameEventTrigger.Event` | PlayerKilledActor 0, PlayerCollectedItem 1, PlayerLostItem 2, QuestStarted 3, QuestFinished 4, FlagSet 5, FlagDeleted 6, QuestMissionsCompleted 7, WeatherChanged 8, **LevelEntered 9**, **PlayerCreatedCharacter 10**, ActorDestroyed 11. Optional `ID` filter: a flag, a quest id, or for 0 and 11 a unit path (stock: Archibald's arena counts his soldiers with 11). |
 | `SetFlag.State` (`FlagBank.as`) | Off 0 (clears), Level 1, **Run 2** (persists in the save), Town 3, TownAll 4, HostTown 5. Level flags are dropped on Continue (`BaseGameMode.as:1434`). |
 | `UseTrigger.Icon` | None 0, Generic 1, Cross 2, Key 3, Shop 4, Speech 5, Exit 6, Question, Revive, Light, Lockpick, Button |
 | `AreaTrigger.Event` / `.Filter` | OnEnter 1, OnExit. Filter is a bitmask, PlayerActor = 2 (the default). |
@@ -37,7 +37,7 @@ There are about 217 node classes under `A/scripts/WorldScript/`, and class names
 | `UseTrigger` | `Areas`, `Icon=1`, `IconDisabled`, `OnlyHost`, `Priority`; source `User` |
 | `UseIfHasItemTrigger` | — (also TS's custom `UseIfHasEquippedItemTrigger`) |
 | `GlobalEventTrigger` | `EventName` (`GlobalEventTriggerRanged` adds `Size`) |
-| `UnitDestroyedTrigger` | `Units` (feed); source `Instigator` |
+| `UnitDestroyedTrigger` | `Units` (feed); source `Instigator`. Registers a callback on the units in the feed. Neither it nor `SpawnUnit` has a `Save`, so whether a link to a spawned unit survives Continue is unknown (→ Z24). `Variable` does save its value [VERIFIED by code]. |
 | `UnitDamagedTrigger`, `UnitPickedUpTrigger`, `UnitEventTrigger`, `ActorHealthTrigger` | — |
 | `TimerTrigger` | `Frequency=1000` ms |
 | `GameTimeTrigger`, `GameTimerTrigger`, `GameTimedScriptLink`, `WorldTimeDelayedEvent` | Clock-based. **Not used by the generator.** |
@@ -59,7 +59,7 @@ There are about 217 node classes under `A/scripts/WorldScript/`, and class names
 | `SpawnUnit` (base `SpawnUnitBase`) | `UnitType`, `UnitProperties`, `SceneName`, `Layer`, `JitterX/Y`, `Delay`, `AggroEnemy`, `NoLootEnemy`, `NoExperienceEnemy`; sources `LastSpawned`, `AllSpawned` |
 | `SpawnUnitFadein`, `SpawnUnitWithEffect`, `SpawnUnitAsLoot`, `SpawnDropUnit` | — |
 | `SpawnPrefab{Prefab, Jitter, Delay}`, `PrefabPicker` / `PickedPrefab`, `SpawnPrefabAsLoot` | — |
-| `PlaceEnemies{Race, Radius}`, `PlaceEnemiesByType`, `EnemyPlacement{Type}` | The random-cave enemy system. Not every race is hostile: `kingdom` units are on the `player` team (allies). IN-GAME 2026-12-19, hw2cg_70 |
+| `PlaceEnemies{Race, Radius}`, `PlaceEnemiesByType`, `EnemyPlacement{Type}` | The random-cave enemy system. Not every race is hostile: `kingdom` units are on the `player` team (allies). IN-GAME 2026-12-19, hw2cg_70. It skips a spot that can't execute (disabled, or out of trigger times), and doesn't mark the ones it filled: a second one in reach fills them again [VERIFIED, `PlaceEnemies.as`]. `hideout.lvl` mixes races with one per area, `beetle` and `pirate` [VERIFIED] |
 | `DamageUnits` | `Units`, `Damage=1000`, `FireDamage`, `IceDamage`, `LightningDamage`, `PoisonDamage`, `PureDamage`, `Buff`, `CanKill=true`, `TrueStrike` |
 | `DestroyUnits`, `DestroyUnitsRange`, `HideUnit*`, `MoveUnitTo`, `SetUnitScene{State}`, `ToggleCollision`, `ToggleImmortality`, `HealUnits`, `FreezeActors` | `ToggleImmortality` does nothing on players: `Actor.SetImmortal` is empty, only `CompositeActorBehavior` (enemies) implements it [VERIFIED; IN-GAME B5]. For a player, `DamageUnits{Damage 0, Buff path:name}` applies a buff with no damage (`DamageUnits.as`). |
 

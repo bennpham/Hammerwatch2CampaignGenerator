@@ -9,6 +9,8 @@ const api: RendererApi = {
   exportFolder: () => ipcRenderer.invoke('campaign:export-folder'),
   exportZip: () => ipcRenderer.invoke('campaign:export-zip'),
   pickHammerwatchPath: () => ipcRenderer.invoke('settings:pick-path'),
+  loadParameters: () => ipcRenderer.invoke('params:load'),
+  saveParameters: (params: CampaignParameters, seed?: number) => ipcRenderer.invoke('params:save', params, seed),
   saveSettings: (settings: AppSettings) => ipcRenderer.invoke('settings:save', settings)
 }
 

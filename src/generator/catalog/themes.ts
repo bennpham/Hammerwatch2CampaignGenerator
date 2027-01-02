@@ -1,3 +1,5 @@
+import { FLOOR_LOOKS, FLOOR_LOOK_IDS } from './floorLooks'
+import type { FloorLook } from './floorLooks'
 import { HW2_ENEMY_RACES } from './hw2Assets.generated'
 import { roomsWithExits } from './randomCave'
 import type { RoomSize } from './randomCave'
@@ -9,28 +11,36 @@ import type { RoomSize } from './randomCave'
  * Only the theme/room pairings the stock campaign uses are listed
  * (levels-and-linking.md): `theme_cave_light` with cave_light rooms,
  * `theme_cave_dark` with dark or light rooms, `theme_prison` with prison rooms.
- * The arena tileset and wall set give the act's boss arena the same look.
+ * Boss arenas have looks of their own, one per boss (`arenas.ts`).
  */
 
 export const TIERS = ['apprentice', 'adept', 'expert', 'master'] as const
 export type Tier = (typeof TIERS)[number]
 
-export interface FloorTheme {
+/** What an act looks like: its floors, and the music and light of its boss arena. */
+export interface ActTheme {
   id: string
   label: string
-  themeEvent: string
-  roomSets: string[]
   region: string
   environment: string
-  arenaTileset: string
-  arenaWalls: string
+  /** act names that fit an announcement title (≤ 30 characters) */
+  actNames: readonly string[]
+}
+
+/** A look the game has random rooms for. */
+export interface FloorTheme extends ActTheme {
+  themeEvent: string
+  roomSets: string[]
   /**
    * events the levers of this theme's pieces fire to open their gates (see
    * `openLeverGates` in caveFloor.ts); empty when the theme has no lever gates
    */
   gateEvents: readonly string[]
-  /** act names that fit an announcement title (≤ 30 characters) */
-  actNames: string[]
+}
+
+/** A look whose floors we build ourselves (`floorLooks.ts`, `levels/builtFloor.ts`). */
+export interface BuiltTheme extends ActTheme {
+  look: FloorLook
 }
 
 export const FLOOR_THEMES: readonly FloorTheme[] = [
@@ -41,8 +51,6 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     roomSets: ['cave_light'],
     region: 'level_mysterious',
     environment: 'effects/env/grotto.env',
-    arenaTileset: 'tilesets/cave_light.tileset',
-    arenaWalls: 'cave_light',
     gateEvents: [],
     actNames: ['The Glimmering Caves', 'The Amber Hollows', 'The Sunken Grotto', 'The Echoing Deep']
   },
@@ -53,8 +61,6 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     roomSets: ['cave_dark', 'cave_light'],
     region: 'level_mysterious',
     environment: 'effects/env/grotto.env',
-    arenaTileset: 'tilesets/cave_dark.tileset',
-    arenaWalls: 'cave_dark',
     gateEvents: [],
     actNames: ['The Gloomdeep', 'The Shadow Warrens', 'The Black Hollows', 'The Lightless Depths']
   },
@@ -65,12 +71,22 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
     roomSets: ['prison'],
     region: 'prison2',
     environment: 'effects/env/grotto.env',
-    arenaTileset: 'tilesets/prison_dirt.tileset',
-    arenaWalls: 'prison',
     gateEvents: ['on', 'left'],
     actNames: ['The Old Oubliette', 'The Sunken Gaol', 'The Forgotten Cells', 'The Iron Warrens']
   }
 ]
+
+/** Not in the draw unless the `themes` option names them, so old seeds keep their floors. VERIFICATION F38 has which were played. */
+export const BUILT_THEMES: readonly BuiltTheme[] = FLOOR_LOOK_IDS.map((id) => {
+  const look: FloorLook = FLOOR_LOOKS[id]
+  return { id, label: look.label, region: look.region, environment: look.environment, actNames: look.actNames, look }
+})
+
+/** What an act may look like under the `themes` option: the looks it names, or the three stock ones. */
+export function actThemes(option: readonly string[]): ReadonlyArray<FloorTheme | BuiltTheme> {
+  const named = [...FLOOR_THEMES, ...BUILT_THEMES].filter((t) => option.includes(t.id))
+  return named.length > 0 ? named : FLOOR_THEMES
+}
 
 export function floorTheme(id: string): FloorTheme | undefined {
   return FLOOR_THEMES.find((t) => t.id === id)
@@ -104,8 +120,8 @@ export function sizeForPosition(pos: number, count: number, available: RoomSize[
 export const ALLIED_RACES: readonly string[] = ['kingdom']
 
 /**
- * Enemy races per tier, from the scanned schemes (a race's tier is the lowest tier
- * among its units). Every race has `few/several/pack/lots` schemes, which is
+ * Enemy races per tier, from the scanned schemes (a race's tier is that of
+ * most of its units). Every race has `few/several/pack/lots` schemes, which is
  * what the random rooms' `EnemyPlacement` nodes ask for.
  */
 export function racesForTier(tier: Tier): string[] {

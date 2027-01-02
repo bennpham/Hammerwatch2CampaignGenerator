@@ -15,6 +15,21 @@ These are the campaigns studied for structure. HW2 ones are the basis for mechan
 - Boat pilots (time-gated) and travel agencies (`tweak/travel.sval`).
 - 261 `AllPlayersLevelExit`, 169 `Teleport`.
 
+**Dungeons and bosses** [VERIFIED in the level files: each `_boss_*.lvl`, the exit that leads out of it, and the race its dungeon's floors place]:
+
+| Dungeon | Enemies | Boss | Region tier |
+|---|---|---|---|
+| `hammer_island/hideout*` | pirate, beetle | Sinkage | apprentice |
+| `fallowfields/thievestower` | thief | Barrington | none set |
+| `fallowfields/crypt` | horde | Dace Arden | expert |
+| `fallowfields/ruins/maze_cursed` | horde | Malgar | none set |
+| `hammer_island/spidercave` | spider | Shock Widow | expert |
+| `blackbarrow/hollows` | troll, shambler | none | none set |
+| `blackbarrow/spire` | archon | Judge Supreme (after floor 4), then Doombringer (after floor 5) | master |
+| `fallowfields/superbia` | empire, further down rotten | Archibald (off floor 1), Blight (below floor 6) | none set |
+
+The official order isn't strict: the king's talk in `quests_main.inc` has a version for every combination of Doombringer and Blight dead or alive, before and after Archibald. Our route through them: DESIGN.md, The official route.
+
 **Progression:** 50 levels. Tiers bought from three trainers (level 5/15/30 + gold). Quests from `world.mas` (main, self, pilots, stores, tiers).
 
 | Borrow | Avoid |

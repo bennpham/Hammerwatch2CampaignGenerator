@@ -13,8 +13,12 @@
 			<vec2 name="pos">0 0</vec2>
 			<array name="datasets">
 				<dict>
-					<string name="tileset">tilesets/cave_light.tileset</string>
-					<bytes name="data-rle">9707f808f909f909f909f909f909f909f909f909</bytes>
+					<string name="tileset">tilesets/superbia_tower_32_a.tileset</string>
+					<bytes name="data-rle">9505f606f707f808f909f909f909f909f909f909</bytes>
+				</dict>
+				<dict>
+					<string name="tileset">tilesets/corrupted_16.tileset</string>
+					<bytes name="data-rle">82828282df02e303e404fc01ea06ff03eb0bec08ff03ec07fd02e903fb01e801fa01e802e304e402e202e202e303e303f9</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -22,8 +26,12 @@
 			<vec2 name="pos">512 0</vec2>
 			<array name="datasets">
 				<dict>
-					<string name="tileset">tilesets/cave_light.tileset</string>
-					<bytes name="data-rle">a00bfb0cfc0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd</bytes>
+					<string name="tileset">tilesets/superbia_tower_32_a.tileset</string>
+					<bytes name="data-rle">a009f90afa0bfb0cfc0dfd0dfd0dfd0dfd0dfd0dfd</bytes>
+				</dict>
+				<dict>
+					<string name="tileset">tilesets/corrupted_16.tileset</string>
+					<bytes name="data-rle">82828282f606fe05ed0ef011f112f212f212f212f207fd09f307fd09f206fd09ef0edf05e505e505e404e202f8</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -31,8 +39,12 @@
 			<vec2 name="pos">0 512</vec2>
 			<array name="datasets">
 				<dict>
-					<string name="tileset">tilesets/cave_light.tileset</string>
-					<bytes name="data-rle">f909f909f909f909f909f909f909f909f909f909f909f909f909f808f707f0</bytes>
+					<string name="tileset">tilesets/superbia_tower_32_a.tileset</string>
+					<bytes name="data-rle">f909f909f909f909f909f909f909f909f909f909f909f808f707f606f505f0</bytes>
+				</dict>
+				<dict>
+					<string name="tileset">tilesets/corrupted_16.tileset</string>
+					<bytes name="data-rle">f009e909e907e706e606e606e506e204e303e303e202e902f806f002f806f002f806e504eb01fa03eb03fb03eb02fa03e404ed01fa06e707e701fe04ea02e102e101bf05e40682fd</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -40,8 +52,16 @@
 			<vec2 name="pos">512 512</vec2>
 			<array name="datasets">
 				<dict>
-					<string name="tileset">tilesets/cave_light.tileset</string>
-					<bytes name="data-rle">0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0cfc0beb</bytes>
+					<string name="tileset">tilesets/superbia_tower_32_a.tileset</string>
+					<bytes name="data-rle">0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0dfd0cfc0bfb0afa09e9</bytes>
+				</dict>
+				<dict>
+					<string name="tileset">tilesets/marble_1.tileset</string>
+					<bytes name="data-rle">9004f404f404f404f404f404f404d4</bytes>
+				</dict>
+				<dict>
+					<string name="tileset">tilesets/corrupted_16.tileset</string>
+					<bytes name="data-rle">b005e506e606e606e603fc01e802fc02e801fb02e202e101f801fb09ef02fc09e908e808f802e606e606e606e606e605e504e504e504e504f003f703ef03f70282af</bytes>
 				</dict>
 			</array>
 		</dict>
@@ -50,7 +70,7 @@
 		<array name=":Physics_Circle">
 			<array>
 				<vec2>320 384</vec2>
-				<int>125</int>
+				<int>259</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -62,7 +82,7 @@
 			</array>
 			<array>
 				<vec2>192 608</vec2>
-				<int>134</int>
+				<int>268</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -74,7 +94,7 @@
 			</array>
 			<array>
 				<vec2>448 608</vec2>
-				<int>140</int>
+				<int>274</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -88,7 +108,7 @@
 		<array name=":Physics_Rectangle">
 			<array>
 				<vec2>320 480</vec2>
-				<int>115</int>
+				<int>249</int>
 				<dict>
 					<bool name="active">t</bool>
 					<bool name="jam-through">t</bool>
@@ -99,283 +119,960 @@
 				</dict>
 			</array>
 		</array>
+		<array name="doodads/generic/containers/urn_big.unit">
+			<vec2>116 592</vec2>
+			<int>235</int>
+			<vec2>586 563</vec2>
+			<int>236</int>
+			<vec2>560 586</vec2>
+			<int>237</int>
+			<vec2>501 584</vec2>
+			<int>238</int>
+			<vec2>354 26</vec2>
+			<int>239</int>
+			<vec2>622 361</vec2>
+			<int>240</int>
+			<vec2>488 35</vec2>
+			<int>241</int>
+			<vec2>534 68</vec2>
+			<int>242</int>
+		</array>
+		<array name="doodads/generic/skeleton.unit">
+			<array>
+				<vec2>533 501</vec2>
+				<int>229</int>
+				<dict>
+					<string name="start">bones</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>579 486</vec2>
+				<int>230</int>
+				<dict>
+					<string name="start">bones</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>40 455</vec2>
+				<int>231</int>
+				<dict>
+					<string name="start">bones</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>144 25</vec2>
+				<int>232</int>
+				<dict>
+					<string name="start">bones</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>533 542</vec2>
+				<int>233</int>
+				<dict>
+					<string name="start">bones</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>296 326</vec2>
+				<int>234</int>
+				<dict>
+					<string name="start">bones</string>
+				</dict>
+			</array>
+		</array>
 		<array name="doodads/generic/statue_angel.unit">
 			<vec2>448 592</vec2>
-			<int>139</int>
+			<int>273</int>
 		</array>
 		<array name="doodads/generic/statue_armor.unit">
+			<array>
+				<vec2>240 40</vec2>
+				<int>157</int>
+				<dict>
+					<string name="start">s</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>400 40</vec2>
+				<int>158</int>
+				<dict>
+					<string name="start">s</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>174 560</vec2>
+				<int>159</int>
+				<dict>
+					<string name="start">e</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>466 560</vec2>
+				<int>160</int>
+				<dict>
+					<string name="start">w</string>
+				</dict>
+			</array>
 			<vec2>192 592</vec2>
-			<int>133</int>
+			<int>267</int>
 		</array>
-		<array name="doodads/walls/cave_light/crn_ne.unit">
-			<vec2>560 -16</vec2>
-			<int>17</int>
-			<vec2>576 0</vec2>
-			<int>21</int>
-			<vec2>592 16</vec2>
-			<int>25</int>
-			<vec2>608 32</vec2>
-			<int>29</int>
-			<vec2>624 48</vec2>
-			<int>33</int>
-			<vec2>640 64</vec2>
-			<int>37</int>
-			<vec2>0 624</vec2>
-			<int>73</int>
-			<vec2>16 640</vec2>
-			<int>77</int>
-			<vec2>32 656</vec2>
-			<int>81</int>
-			<vec2>48 672</vec2>
-			<int>85</int>
-			<vec2>64 688</vec2>
-			<int>89</int>
+		<array name="doodads/lamps/brazier.unit">
+			<array>
+				<vec2>64 168</vec2>
+				<int>153</int>
+				<dict>
+					<string name="start">on</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>576 168</vec2>
+				<int>154</int>
+				<dict>
+					<string name="start">on</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>64 400</vec2>
+				<int>155</int>
+				<dict>
+					<string name="start">on</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>576 400</vec2>
+				<int>156</int>
+				<dict>
+					<string name="start">on</string>
+				</dict>
+			</array>
 		</array>
-		<array name="doodads/walls/cave_light/crn_nw.unit">
-			<vec2>64 -16</vec2>
-			<int>1</int>
-			<vec2>48 0</vec2>
-			<int>18</int>
-			<vec2>32 16</vec2>
-			<int>22</int>
-			<vec2>16 32</vec2>
-			<int>26</int>
-			<vec2>0 48</vec2>
-			<int>30</int>
-			<vec2>-16 64</vec2>
-			<int>34</int>
-			<vec2>624 624</vec2>
-			<int>74</int>
-			<vec2>608 640</vec2>
-			<int>78</int>
-			<vec2>592 656</vec2>
-			<int>82</int>
-			<vec2>576 672</vec2>
-			<int>86</int>
-			<vec2>560 688</vec2>
-			<int>90</int>
+		<array name="doodads/lamps/brazier_big.unit">
+			<array>
+				<vec2>192 64</vec2>
+				<int>151</int>
+				<dict>
+					<string name="start">on</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>448 64</vec2>
+				<int>152</int>
+				<dict>
+					<string name="start">on</string>
+				</dict>
+			</array>
 		</array>
-		<array name="doodads/walls/cave_light/crn_se.unit">
-			<vec2>64 0</vec2>
-			<int>19</int>
-			<vec2>48 16</vec2>
-			<int>23</int>
-			<vec2>32 32</vec2>
-			<int>27</int>
-			<vec2>16 48</vec2>
-			<int>31</int>
-			<vec2>0 64</vec2>
-			<int>35</int>
-			<vec2>640 624</vec2>
-			<int>75</int>
-			<vec2>624 640</vec2>
-			<int>79</int>
-			<vec2>608 656</vec2>
-			<int>83</int>
-			<vec2>592 672</vec2>
-			<int>87</int>
-			<vec2>576 688</vec2>
-			<int>91</int>
-			<vec2>560 704</vec2>
-			<int>108</int>
+		<array name="doodads/superbia/_deco_corrupt_floor.unit">
+			<array>
+				<vec2>144 160</vec2>
+				<int>142</int>
+				<dict>
+					<string name="start">4</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>432 320</vec2>
+				<int>143</int>
+				<dict>
+					<string name="start">2</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>416 128</vec2>
+				<int>144</int>
+				<dict>
+					<string name="start">1</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>176 384</vec2>
+				<int>145</int>
+				<dict>
+					<string name="start">5</string>
+				</dict>
+			</array>
+			<array>
+				<vec2>336 528</vec2>
+				<int>146</int>
+				<dict>
+					<string name="start">3</string>
+				</dict>
+			</array>
 		</array>
-		<array name="doodads/walls/cave_light/crn_sw.unit">
-			<vec2>560 0</vec2>
-			<int>20</int>
-			<vec2>576 16</vec2>
-			<int>24</int>
-			<vec2>592 32</vec2>
-			<int>28</int>
-			<vec2>608 48</vec2>
-			<int>32</int>
-			<vec2>624 64</vec2>
-			<int>36</int>
-			<vec2>-16 624</vec2>
-			<int>72</int>
-			<vec2>0 640</vec2>
-			<int>76</int>
-			<vec2>16 656</vec2>
-			<int>80</int>
-			<vec2>32 672</vec2>
-			<int>84</int>
-			<vec2>48 688</vec2>
-			<int>88</int>
-			<vec2>64 704</vec2>
-			<int>92</int>
+		<array name="doodads/superbia/floor_design.unit">
+			<vec2>320 280</vec2>
+			<int>141</int>
 		</array>
-		<array name="doodads/walls/cave_light/h_32.unit">
-			<vec2>80 -16</vec2>
-			<int>2</int>
-			<vec2>112 -16</vec2>
-			<int>3</int>
-			<vec2>144 -16</vec2>
-			<int>4</int>
-			<vec2>176 -16</vec2>
-			<int>5</int>
-			<vec2>208 -16</vec2>
-			<int>6</int>
-			<vec2>240 -16</vec2>
-			<int>7</int>
-			<vec2>272 -16</vec2>
-			<int>8</int>
-			<vec2>304 -16</vec2>
-			<int>9</int>
-			<vec2>336 -16</vec2>
-			<int>10</int>
-			<vec2>368 -16</vec2>
-			<int>11</int>
-			<vec2>400 -16</vec2>
-			<int>12</int>
-			<vec2>432 -16</vec2>
-			<int>13</int>
-			<vec2>464 -16</vec2>
-			<int>14</int>
+		<array name="doodads/terrain/castle_debris.unit">
+			<vec2>261 25</vec2>
+			<int>207</int>
+			<vec2>265 172</vec2>
+			<int>208</int>
+			<vec2>607 257</vec2>
+			<int>209</int>
+			<vec2>164 95</vec2>
+			<int>210</int>
+			<vec2>413 645</vec2>
+			<int>211</int>
+			<vec2>329 61</vec2>
+			<int>212</int>
+			<vec2>21 270</vec2>
+			<int>213</int>
+			<vec2>510 271</vec2>
+			<int>214</int>
+			<vec2>516 355</vec2>
+			<int>215</int>
+			<vec2>500 374</vec2>
+			<int>216</int>
+			<vec2>439 346</vec2>
+			<int>217</int>
+			<vec2>510 126</vec2>
+			<int>218</int>
+			<vec2>150 424</vec2>
+			<int>219</int>
+			<vec2>65 126</vec2>
+			<int>220</int>
+			<vec2>291 375</vec2>
+			<int>221</int>
+			<vec2>442 348</vec2>
+			<int>222</int>
+			<vec2>208 108</vec2>
+			<int>223</int>
+			<vec2>141 635</vec2>
+			<int>224</int>
+			<vec2>368 124</vec2>
+			<int>225</int>
+			<vec2>598 552</vec2>
+			<int>226</int>
+			<vec2>176 31</vec2>
+			<int>227</int>
+			<vec2>525 578</vec2>
+			<int>228</int>
+		</array>
+		<array name="doodads/terrain/corrupted_patch.unit">
+			<vec2>80 192</vec2>
+			<int>147</int>
+			<vec2>560 192</vec2>
+			<int>148</int>
+			<vec2>80 432</vec2>
+			<int>149</int>
+			<vec2>560 432</vec2>
+			<int>150</int>
+		</array>
+		<array name="doodads/terrain/glass_debris.unit">
+			<vec2>128 209</vec2>
+			<int>161</int>
+			<vec2>497 36</vec2>
+			<int>162</int>
+			<vec2>460 243</vec2>
+			<int>163</int>
+			<vec2>196 442</vec2>
+			<int>164</int>
+			<vec2>514 334</vec2>
+			<int>165</int>
+			<vec2>460 571</vec2>
+			<int>166</int>
+			<vec2>235 29</vec2>
+			<int>167</int>
+			<vec2>376 82</vec2>
+			<int>168</int>
+			<vec2>497 58</vec2>
+			<int>169</int>
+			<vec2>115 599</vec2>
+			<int>170</int>
+			<vec2>254 18</vec2>
+			<int>171</int>
+			<vec2>261 625</vec2>
+			<int>172</int>
+			<vec2>280 48</vec2>
+			<int>173</int>
+			<vec2>240 559</vec2>
+			<int>174</int>
+			<vec2>414 361</vec2>
+			<int>175</int>
+			<vec2>394 640</vec2>
+			<int>176</int>
+			<vec2>307 30</vec2>
+			<int>177</int>
+			<vec2>347 625</vec2>
+			<int>178</int>
+			<vec2>248 159</vec2>
+			<int>179</int>
+			<vec2>343 520</vec2>
+			<int>180</int>
+			<vec2>31 312</vec2>
+			<int>181</int>
+			<vec2>242 495</vec2>
+			<int>182</int>
+			<vec2>112 153</vec2>
+			<int>183</int>
+			<vec2>392 424</vec2>
+			<int>184</int>
+			<vec2>385 488</vec2>
+			<int>185</int>
+			<vec2>266 54</vec2>
+			<int>186</int>
+			<vec2>64 536</vec2>
+			<int>187</int>
+			<vec2>151 396</vec2>
+			<int>188</int>
+			<vec2>279 657</vec2>
+			<int>189</int>
+			<vec2>258 210</vec2>
+			<int>190</int>
+			<vec2>47 324</vec2>
+			<int>191</int>
+			<vec2>183 650</vec2>
+			<int>192</int>
+			<vec2>484 453</vec2>
+			<int>193</int>
+			<vec2>191 581</vec2>
+			<int>194</int>
+			<vec2>240 458</vec2>
+			<int>195</int>
+			<vec2>452 58</vec2>
+			<int>196</int>
+			<vec2>299 456</vec2>
+			<int>197</int>
+			<vec2>121 257</vec2>
+			<int>198</int>
+			<vec2>414 629</vec2>
+			<int>199</int>
+			<vec2>270 445</vec2>
+			<int>200</int>
+			<vec2>137 358</vec2>
+			<int>201</int>
+			<vec2>228 120</vec2>
+			<int>202</int>
+			<vec2>363 546</vec2>
+			<int>203</int>
+			<vec2>435 416</vec2>
+			<int>204</int>
+			<vec2>605 431</vec2>
+			<int>205</int>
+			<vec2>614 242</vec2>
+			<int>206</int>
+		</array>
+		<array name="doodads/walls/throne_room/crn_ne.unit">
 			<vec2>496 -16</vec2>
-			<int>15</int>
-			<vec2>528 -16</vec2>
-			<int>16</int>
-			<vec2>80 704</vec2>
-			<int>93</int>
-			<vec2>112 704</vec2>
-			<int>94</int>
-			<vec2>144 704</vec2>
-			<int>95</int>
-			<vec2>176 704</vec2>
-			<int>96</int>
-			<vec2>208 704</vec2>
-			<int>97</int>
-			<vec2>240 704</vec2>
-			<int>98</int>
-			<vec2>272 704</vec2>
-			<int>99</int>
-			<vec2>304 704</vec2>
-			<int>100</int>
-			<vec2>336 704</vec2>
-			<int>101</int>
-			<vec2>368 704</vec2>
-			<int>102</int>
-			<vec2>400 704</vec2>
-			<int>103</int>
-			<vec2>432 704</vec2>
-			<int>104</int>
-			<vec2>464 704</vec2>
-			<int>105</int>
-			<vec2>496 704</vec2>
-			<int>106</int>
-			<vec2>528 704</vec2>
-			<int>107</int>
-		</array>
-		<array name="doodads/walls/cave_light/v_32.unit">
-			<vec2>-16 64</vec2>
-			<int>38</int>
-			<vec2>-16 96</vec2>
-			<int>39</int>
-			<vec2>-16 128</vec2>
-			<int>40</int>
-			<vec2>-16 160</vec2>
+			<int>13</int>
+			<vec2>512 0</vec2>
+			<int>17</int>
+			<vec2>528 16</vec2>
+			<int>21</int>
+			<vec2>544 32</vec2>
+			<int>25</int>
+			<vec2>560 48</vec2>
+			<int>29</int>
+			<vec2>576 64</vec2>
+			<int>33</int>
+			<vec2>592 80</vec2>
+			<int>37</int>
+			<vec2>608 96</vec2>
 			<int>41</int>
-			<vec2>-16 192</vec2>
-			<int>42</int>
-			<vec2>-16 224</vec2>
-			<int>43</int>
-			<vec2>-16 256</vec2>
-			<int>44</int>
-			<vec2>-16 288</vec2>
+			<vec2>624 112</vec2>
 			<int>45</int>
-			<vec2>-16 320</vec2>
-			<int>46</int>
-			<vec2>-16 352</vec2>
-			<int>47</int>
-			<vec2>-16 384</vec2>
-			<int>48</int>
-			<vec2>-16 416</vec2>
-			<int>49</int>
-			<vec2>-16 448</vec2>
-			<int>50</int>
-			<vec2>-16 480</vec2>
-			<int>51</int>
-			<vec2>-16 512</vec2>
-			<int>52</int>
-			<vec2>-16 544</vec2>
-			<int>53</int>
-			<vec2>-16 576</vec2>
-			<int>54</int>
-			<vec2>640 64</vec2>
-			<int>55</int>
-			<vec2>640 96</vec2>
-			<int>56</int>
 			<vec2>640 128</vec2>
+			<int>49</int>
+			<vec2>144 512</vec2>
+			<int>77</int>
+			<vec2>496 512</vec2>
+			<int>79</int>
+			<vec2>0 560</vec2>
+			<int>85</int>
+			<vec2>16 576</vec2>
+			<int>89</int>
+			<vec2>32 592</vec2>
+			<int>93</int>
+			<vec2>144 592</vec2>
+			<int>95</int>
+			<vec2>496 592</vec2>
+			<int>97</int>
+			<vec2>48 608</vec2>
+			<int>101</int>
+			<vec2>64 624</vec2>
+			<int>109</int>
+			<vec2>80 640</vec2>
+			<int>113</int>
+			<vec2>96 656</vec2>
+			<int>117</int>
+			<vec2>112 672</vec2>
+			<int>121</int>
+			<vec2>128 688</vec2>
+			<int>125</int>
+		</array>
+		<array name="doodads/walls/throne_room/crn_nw.unit">
+			<vec2>128 -16</vec2>
+			<int>1</int>
+			<vec2>112 0</vec2>
+			<int>14</int>
+			<vec2>96 16</vec2>
+			<int>18</int>
+			<vec2>80 32</vec2>
+			<int>22</int>
+			<vec2>64 48</vec2>
+			<int>26</int>
+			<vec2>48 64</vec2>
+			<int>30</int>
+			<vec2>32 80</vec2>
+			<int>34</int>
+			<vec2>16 96</vec2>
+			<int>38</int>
+			<vec2>0 112</vec2>
+			<int>42</int>
+			<vec2>-16 128</vec2>
+			<int>46</int>
+			<vec2>128 512</vec2>
+			<int>76</int>
+			<vec2>480 512</vec2>
+			<int>78</int>
+			<vec2>624 560</vec2>
+			<int>86</int>
+			<vec2>608 576</vec2>
+			<int>90</int>
+			<vec2>128 592</vec2>
+			<int>94</int>
+			<vec2>480 592</vec2>
+			<int>96</int>
+			<vec2>592 592</vec2>
+			<int>98</int>
+			<vec2>576 608</vec2>
+			<int>106</int>
+			<vec2>560 624</vec2>
+			<int>110</int>
+			<vec2>544 640</vec2>
+			<int>114</int>
+			<vec2>528 656</vec2>
+			<int>118</int>
+			<vec2>512 672</vec2>
+			<int>122</int>
+			<vec2>496 688</vec2>
+			<int>126</int>
+		</array>
+		<array name="doodads/walls/throne_room/crn_se.unit">
+			<vec2>128 0</vec2>
+			<int>15</int>
+			<vec2>112 16</vec2>
+			<int>19</int>
+			<vec2>96 32</vec2>
+			<int>23</int>
+			<vec2>80 48</vec2>
+			<int>27</int>
+			<vec2>64 64</vec2>
+			<int>31</int>
+			<vec2>48 80</vec2>
+			<int>35</int>
+			<vec2>32 96</vec2>
+			<int>39</int>
+			<vec2>16 112</vec2>
+			<int>43</int>
+			<vec2>0 128</vec2>
+			<int>47</int>
+			<vec2>144 528</vec2>
+			<int>81</int>
+			<vec2>496 528</vec2>
+			<int>83</int>
+			<vec2>640 560</vec2>
+			<int>87</int>
+			<vec2>624 576</vec2>
+			<int>91</int>
+			<vec2>608 592</vec2>
+			<int>99</int>
+			<vec2>144 608</vec2>
+			<int>103</int>
+			<vec2>496 608</vec2>
+			<int>105</int>
+			<vec2>592 608</vec2>
+			<int>107</int>
+			<vec2>576 624</vec2>
+			<int>111</int>
+			<vec2>560 640</vec2>
+			<int>115</int>
+			<vec2>544 656</vec2>
+			<int>119</int>
+			<vec2>528 672</vec2>
+			<int>123</int>
+			<vec2>512 688</vec2>
+			<int>127</int>
+			<vec2>496 704</vec2>
+			<int>140</int>
+		</array>
+		<array name="doodads/walls/throne_room/crn_sw.unit">
+			<vec2>496 0</vec2>
+			<int>16</int>
+			<vec2>512 16</vec2>
+			<int>20</int>
+			<vec2>528 32</vec2>
+			<int>24</int>
+			<vec2>544 48</vec2>
+			<int>28</int>
+			<vec2>560 64</vec2>
+			<int>32</int>
+			<vec2>576 80</vec2>
+			<int>36</int>
+			<vec2>592 96</vec2>
+			<int>40</int>
+			<vec2>608 112</vec2>
+			<int>44</int>
+			<vec2>624 128</vec2>
+			<int>48</int>
+			<vec2>128 528</vec2>
+			<int>80</int>
+			<vec2>480 528</vec2>
+			<int>82</int>
+			<vec2>-16 560</vec2>
+			<int>84</int>
+			<vec2>0 576</vec2>
+			<int>88</int>
+			<vec2>16 592</vec2>
+			<int>92</int>
+			<vec2>32 608</vec2>
+			<int>100</int>
+			<vec2>128 608</vec2>
+			<int>102</int>
+			<vec2>480 608</vec2>
+			<int>104</int>
+			<vec2>48 624</vec2>
+			<int>108</int>
+			<vec2>64 640</vec2>
+			<int>112</int>
+			<vec2>80 656</vec2>
+			<int>116</int>
+			<vec2>96 672</vec2>
+			<int>120</int>
+			<vec2>112 688</vec2>
+			<int>124</int>
+			<vec2>128 704</vec2>
+			<int>128</int>
+		</array>
+		<array name="doodads/walls/throne_room/h_32.unit">
+			<vec2>144 -16</vec2>
+			<int>2</int>
+			<vec2>176 -16</vec2>
+			<int>3</int>
+			<vec2>208 -16</vec2>
+			<int>4</int>
+			<vec2>240 -16</vec2>
+			<int>5</int>
+			<vec2>272 -16</vec2>
+			<int>6</int>
+			<vec2>304 -16</vec2>
+			<int>7</int>
+			<vec2>336 -16</vec2>
+			<int>8</int>
+			<vec2>368 -16</vec2>
+			<int>9</int>
+			<vec2>400 -16</vec2>
+			<int>10</int>
+			<vec2>432 -16</vec2>
+			<int>11</int>
+			<vec2>464 -16</vec2>
+			<int>12</int>
+			<vec2>144 704</vec2>
+			<int>129</int>
+			<vec2>176 704</vec2>
+			<int>130</int>
+			<vec2>208 704</vec2>
+			<int>131</int>
+			<vec2>240 704</vec2>
+			<int>132</int>
+			<vec2>272 704</vec2>
+			<int>133</int>
+			<vec2>304 704</vec2>
+			<int>134</int>
+			<vec2>336 704</vec2>
+			<int>135</int>
+			<vec2>368 704</vec2>
+			<int>136</int>
+			<vec2>400 704</vec2>
+			<int>137</int>
+			<vec2>432 704</vec2>
+			<int>138</int>
+			<vec2>464 704</vec2>
+			<int>139</int>
+		</array>
+		<array name="doodads/walls/throne_room/v_32.unit">
+			<vec2>-16 128</vec2>
+			<int>50</int>
+			<vec2>-16 160</vec2>
+			<int>51</int>
+			<vec2>-16 192</vec2>
+			<int>52</int>
+			<vec2>-16 224</vec2>
+			<int>53</int>
+			<vec2>-16 256</vec2>
+			<int>54</int>
+			<vec2>-16 288</vec2>
+			<int>55</int>
+			<vec2>-16 320</vec2>
+			<int>56</int>
+			<vec2>-16 352</vec2>
 			<int>57</int>
-			<vec2>640 160</vec2>
+			<vec2>-16 384</vec2>
 			<int>58</int>
-			<vec2>640 192</vec2>
+			<vec2>-16 416</vec2>
 			<int>59</int>
-			<vec2>640 224</vec2>
+			<vec2>-16 448</vec2>
 			<int>60</int>
-			<vec2>640 256</vec2>
+			<vec2>-16 480</vec2>
 			<int>61</int>
-			<vec2>640 288</vec2>
+			<vec2>-16 512</vec2>
 			<int>62</int>
-			<vec2>640 320</vec2>
+			<vec2>640 128</vec2>
 			<int>63</int>
-			<vec2>640 352</vec2>
+			<vec2>640 160</vec2>
 			<int>64</int>
-			<vec2>640 384</vec2>
+			<vec2>640 192</vec2>
 			<int>65</int>
-			<vec2>640 416</vec2>
+			<vec2>640 224</vec2>
 			<int>66</int>
-			<vec2>640 448</vec2>
+			<vec2>640 256</vec2>
 			<int>67</int>
-			<vec2>640 480</vec2>
+			<vec2>640 288</vec2>
 			<int>68</int>
-			<vec2>640 512</vec2>
+			<vec2>640 320</vec2>
 			<int>69</int>
-			<vec2>640 544</vec2>
+			<vec2>640 352</vec2>
 			<int>70</int>
-			<vec2>640 576</vec2>
+			<vec2>640 384</vec2>
 			<int>71</int>
+			<vec2>640 416</vec2>
+			<int>72</int>
+			<vec2>640 448</vec2>
+			<int>73</int>
+			<vec2>640 480</vec2>
+			<int>74</int>
+			<vec2>640 512</vec2>
+			<int>75</int>
 		</array>
 		<array name="effects/lights/light_L.png">
 			<array>
-				<vec2>128 128</vec2>
-				<int>143</int>
+				<vec2>96 72</vec2>
+				<int>277</int>
 				<dict>
 					<int name="cast-shadows">0</int>
-					<float name="size">260</float>
-					<vec4 name="color">0.6 0.35 0.25 0</vec4>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
 					<bool name="overlay">f</bool>
 					<float name="overbright">1</float>
 				</dict>
 			</array>
 			<array>
-				<vec2>512 128</vec2>
-				<int>144</int>
+				<vec2>208 72</vec2>
+				<int>278</int>
 				<dict>
 					<int name="cast-shadows">0</int>
-					<float name="size">260</float>
-					<vec4 name="color">0.6 0.35 0.25 0</vec4>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
 					<bool name="overlay">f</bool>
 					<float name="overbright">1</float>
 				</dict>
 			</array>
 			<array>
-				<vec2>128 576</vec2>
-				<int>145</int>
+				<vec2>320 72</vec2>
+				<int>279</int>
 				<dict>
 					<int name="cast-shadows">0</int>
-					<float name="size">260</float>
-					<vec4 name="color">0.6 0.35 0.25 0</vec4>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
 					<bool name="overlay">f</bool>
 					<float name="overbright">1</float>
 				</dict>
 			</array>
 			<array>
-				<vec2>512 576</vec2>
-				<int>146</int>
+				<vec2>432 72</vec2>
+				<int>280</int>
 				<dict>
 					<int name="cast-shadows">0</int>
-					<float name="size">260</float>
-					<vec4 name="color">0.6 0.35 0.25 0</vec4>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>544 72</vec2>
+				<int>281</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>96 184</vec2>
+				<int>282</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>208 184</vec2>
+				<int>283</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>320 184</vec2>
+				<int>284</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>432 184</vec2>
+				<int>285</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>544 184</vec2>
+				<int>286</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>96 296</vec2>
+				<int>287</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>208 296</vec2>
+				<int>288</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>320 296</vec2>
+				<int>289</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>432 296</vec2>
+				<int>290</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>544 296</vec2>
+				<int>291</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>96 408</vec2>
+				<int>292</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>208 408</vec2>
+				<int>293</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>320 408</vec2>
+				<int>294</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>432 408</vec2>
+				<int>295</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>544 408</vec2>
+				<int>296</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>96 520</vec2>
+				<int>297</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>208 520</vec2>
+				<int>298</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>320 520</vec2>
+				<int>299</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>432 520</vec2>
+				<int>300</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>544 520</vec2>
+				<int>301</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>96 632</vec2>
+				<int>302</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>208 632</vec2>
+				<int>303</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>320 632</vec2>
+				<int>304</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>432 632</vec2>
+				<int>305</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
+					<bool name="overlay">f</bool>
+					<float name="overbright">1</float>
+				</dict>
+			</array>
+			<array>
+				<vec2>544 632</vec2>
+				<int>306</int>
+				<dict>
+					<int name="cast-shadows">0</int>
+					<float name="size">320</float>
+					<vec4 name="color">0.62 0.56 0.46 0</vec4>
 					<bool name="overlay">f</bool>
 					<float name="overbright">1</float>
 				</dict>
@@ -385,7 +1082,7 @@
 	<array name="scripts">
 		<array>
 			<string>LevelStart</string>
-			<int>109</int>
+			<int>243</int>
 			<vec3>320 624 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -394,7 +1091,7 @@
 		</array>
 		<array>
 			<string>LevelStart</string>
-			<int>110</int>
+			<int>244</int>
 			<vec3>320 624 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -406,7 +1103,7 @@
 		</array>
 		<array>
 			<string>GameEventTrigger</string>
-			<int>111</int>
+			<int>245</int>
 			<vec3>160 624 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -416,17 +1113,17 @@
 				<int name="Event">9</int>
 			</dict>
 			<array>
-				<int>112</int>
+				<int>246</int>
 				<int>500</int>
-				<int>113</int>
+				<int>247</int>
 				<int>0</int>
-				<int>114</int>
+				<int>248</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>112</int>
+			<int>246</int>
 			<vec3>192 624 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -438,7 +1135,7 @@
 		</array>
 		<array>
 			<string>ExploreMinimap</string>
-			<int>113</int>
+			<int>247</int>
 			<vec3>320 352 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -450,7 +1147,7 @@
 		</array>
 		<array>
 			<string>WaypointAdd</string>
-			<int>114</int>
+			<int>248</int>
 			<vec3>320 416 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -463,7 +1160,7 @@
 		</array>
 		<array>
 			<string>AreaTrigger</string>
-			<int>116</int>
+			<int>250</int>
 			<vec3>480 480 0</vec3>
 			<bool>t</bool>
 			<int>1</int>
@@ -472,25 +1169,25 @@
 			<dict>
 				<int name="Event">1</int>
 				<array name="Areas">
-					<int>115</int>
+					<int>249</int>
 				</array>
 			</dict>
 			<array>
-				<int>117</int>
+				<int>251</int>
 				<int>0</int>
-				<int>118</int>
+				<int>252</int>
 				<int>0</int>
-				<int>119</int>
+				<int>253</int>
 				<int>1000</int>
-				<int>119</int>
+				<int>253</int>
 				<int>3000</int>
-				<int>120</int>
+				<int>254</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>SpawnUnit</string>
-			<int>117</int>
+			<int>251</int>
 			<vec3>320 208 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -502,7 +1199,7 @@
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>118</int>
+			<int>252</int>
 			<vec3>352 208 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -514,7 +1211,7 @@
 		</array>
 		<array>
 			<string>GlobalEventRanged</string>
-			<int>119</int>
+			<int>253</int>
 			<vec3>320 224 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -528,20 +1225,20 @@
 		</array>
 		<array>
 			<string>WaypointRemove</string>
-			<int>120</int>
+			<int>254</int>
 			<vec3>512 480 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
 			<dict>
 				<array name="AddScripts">
-					<int>114</int>
+					<int>248</int>
 				</array>
 			</dict>
 		</array>
 		<array>
 			<string>UnitDestroyedTrigger</string>
-			<int>121</int>
+			<int>255</int>
 			<vec3>384 208 0</vec3>
 			<bool>t</bool>
 			<int>1</int>
@@ -549,41 +1246,41 @@
 			<string>boss dead</string>
 			<dict>
 				<array name="#Units">
-					<int>117</int>
+					<int>251</int>
 					<string>LastSpawned</string>
 				</array>
 			</dict>
 			<array>
-				<int>122</int>
+				<int>256</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>ScriptLink</string>
-			<int>122</int>
+			<int>256</int>
 			<vec3>384 240 0</vec3>
 			<bool>t</bool>
 			<int>1</int>
 			<bool>f</bool>
 			<string>won</string>
 			<array>
-				<int>123</int>
+				<int>257</int>
 				<int>0</int>
-				<int>124</int>
+				<int>258</int>
 				<int>0</int>
-				<int>127</int>
+				<int>261</int>
 				<int>1500</int>
-				<int>128</int>
+				<int>262</int>
 				<int>1500</int>
-				<int>129</int>
+				<int>263</int>
 				<int>2000</int>
-				<int>130</int>
+				<int>264</int>
 				<int>1500</int>
 			</array>
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>123</int>
+			<int>257</int>
 			<vec3>416 208 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -595,7 +1292,7 @@
 		</array>
 		<array>
 			<string>SetFlag</string>
-			<int>124</int>
+			<int>258</int>
 			<vec3>480 208 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -608,7 +1305,7 @@
 		</array>
 		<array>
 			<string>AllPlayersLevelExit</string>
-			<int>126</int>
+			<int>260</int>
 			<vec3>368 432 0</vec3>
 			<bool>f</bool>
 			<int>-1</int>
@@ -616,7 +1313,7 @@
 			<string>To town</string>
 			<dict>
 				<array name="Areas">
-					<int>125</int>
+					<int>259</int>
 				</array>
 				<string name="Level">levels/hw2cg_probe_bosses/blight.lvl</string>
 				<string name="StartID">from_floor</string>
@@ -625,7 +1322,7 @@
 		</array>
 		<array>
 			<string>SpawnUnit</string>
-			<int>127</int>
+			<int>261</int>
 			<vec3>320 384 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -638,7 +1335,7 @@
 		</array>
 		<array>
 			<string>ToggleScripts</string>
-			<int>128</int>
+			<int>262</int>
 			<vec3>416 432 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -646,13 +1343,13 @@
 			<dict>
 				<int name="State">1</int>
 				<array name="Scripts">
-					<int>126</int>
+					<int>260</int>
 				</array>
 			</dict>
 		</array>
 		<array>
 			<string>ShowFloatingText</string>
-			<int>129</int>
+			<int>263</int>
 			<vec3>320 360 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -664,7 +1361,7 @@
 		</array>
 		<array>
 			<string>WaypointAdd</string>
-			<int>130</int>
+			<int>264</int>
 			<vec3>320 384 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -677,7 +1374,7 @@
 		</array>
 		<array>
 			<string>GameEventTrigger</string>
-			<int>131</int>
+			<int>265</int>
 			<vec3>128 672 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -687,13 +1384,13 @@
 				<int name="Event">10</int>
 			</dict>
 			<array>
-				<int>132</int>
+				<int>266</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>GiveExperience</string>
-			<int>132</int>
+			<int>266</int>
 			<vec3>160 672 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -704,7 +1401,7 @@
 		</array>
 		<array>
 			<string>UseTrigger</string>
-			<int>135</int>
+			<int>269</int>
 			<vec3>224 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -712,29 +1409,29 @@
 			<string>test kit: invulnerable</string>
 			<dict>
 				<array name="Areas">
-					<int>134</int>
+					<int>268</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
 			<array>
-				<int>136</int>
+				<int>270</int>
 				<int>0</int>
-				<int>137</int>
+				<int>271</int>
 				<int>0</int>
-				<int>138</int>
+				<int>272</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>DamageUnits</string>
-			<int>136</int>
+			<int>270</int>
 			<vec3>256 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
 			<dict>
 				<array name="#Units">
-					<int>135</int>
+					<int>269</int>
 					<string>User</string>
 				</array>
 				<int name="Damage">0</int>
@@ -744,7 +1441,7 @@
 		</array>
 		<array>
 			<string>PotionRefill</string>
-			<int>137</int>
+			<int>271</int>
 			<vec3>288 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -752,14 +1449,14 @@
 			<dict>
 				<int name="State">1</int>
 				<array name="#PlayerTarget">
-					<int>135</int>
+					<int>269</int>
 					<string>User</string>
 				</array>
 			</dict>
 		</array>
 		<array>
 			<string>AnnounceText</string>
-			<int>138</int>
+			<int>272</int>
 			<vec3>320 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -771,7 +1468,7 @@
 		</array>
 		<array>
 			<string>UseTrigger</string>
-			<int>141</int>
+			<int>275</int>
 			<vec3>480 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
@@ -779,25 +1476,25 @@
 			<string>debug: kill the boss</string>
 			<dict>
 				<array name="Areas">
-					<int>140</int>
+					<int>274</int>
 				</array>
 				<int name="Icon">1</int>
 			</dict>
 			<array>
-				<int>142</int>
+				<int>276</int>
 				<int>0</int>
 			</array>
 		</array>
 		<array>
 			<string>DamageUnits</string>
-			<int>142</int>
+			<int>276</int>
 			<vec3>512 640 0</vec3>
 			<bool>t</bool>
 			<int>-1</int>
 			<bool>f</bool>
 			<dict>
 				<array name="#Units">
-					<int>117</int>
+					<int>251</int>
 					<string>AllSpawned</string>
 				</array>
 				<int name="Damage">1000000</int>

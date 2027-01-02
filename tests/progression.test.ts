@@ -3,7 +3,7 @@ import { DEFAULT_PARAMETERS, ENDGAME_START, generateCampaign } from '../src/gene
 import type { CampaignParameters, GeneratedFile } from '../src/generator'
 import { readLevel } from '../src/generator/hw2/levelReader'
 import type { Hw2Level, Hw2Script } from '../src/generator/hw2/model'
-import { floatLiteral, XP_SCALE_LINE, xpScalePatch, xpToReachLevel } from '../src/generator/hw2/progression'
+import { enemyScalePatches, floatLiteral, ENEMY_AMOUNT_LINE, ENEMY_CAP_LINE, ENEMY_HP_LINE, XP_SCALE_LINE, xpScalePatch, xpToReachLevel } from '../src/generator/hw2/progression'
 import { applyInstallPatches, newestUnpackedAssets } from '../src/main/packer'
 import { HW2_ROOT, assetFile } from './hw2Install'
 
@@ -36,7 +36,7 @@ const KIT = 'hw2cg_42_start_kit'
 describe('progression options', () => {
   it('emit nothing at the defaults: no patch, no kit quest, no kit trigger, stock quest XP', () => {
     const r = gen()
-    expect(r.patches).toEqual([])
+    expect(r.patches.filter((p) => p.kind !== 'town')).toEqual([])
     expect(r.files.some((f) => f.path.startsWith('scripts/'))).toBe(false)
     const inc = file(r.files, 'tweak/quests/hw2cg_42.inc')
     expect(inc).not.toContain(KIT)
@@ -50,7 +50,7 @@ describe('progression options', () => {
 
   it('XP ×N: an install-time Player.as patch, never a shipped game file, and quest XP scaled by N', () => {
     const r = gen({ xpMultiplier: 2.5 })
-    expect(r.patches).toEqual([
+    expect(r.patches.filter((p) => p.kind !== 'town')).toEqual([
       { file: 'scripts/Data/Player.as', find: 'const float XPScale = 1.0f;', replace: 'const float XPScale = 2.5f;', note: expect.any(String) }
     ])
     // invariant 8: the generator hands back the edit, not the file
@@ -110,7 +110,7 @@ describe('progression options', () => {
       expect(trigger.connections).toEqual([[reset.id, 0]])
       expect(reset.connections).toEqual([[finish.id, 100]])
     }
-    expect(r.summary.progression.startKit).toEqual({ level: 15, tier: 'expert', gold: 5000, gear: 'none' })
+    expect(r.summary.progression.startKit).toEqual({ level: 15, tier: 'expert', gold: 5000, gear: 'none', hidden: false })
     expect(file(r.files, 'info.xml')).toContain('New characters start with level 15, expert, 5000 gold.')
   })
 
@@ -181,6 +181,10 @@ describe('progression options', () => {
       { xpMultiplier: 21 },
       { xpMultiplier: 1.234 },
       { xpMultiplier: Number.NaN },
+      { enemyHealth: 0.4 },
+      { enemyHealth: 5.5 },
+      { enemyCount: 0.5 },
+      { enemyCount: 3.5 },
       { startLevel: 0 },
       { startLevel: 51 },
       { startLevel: 2.5 },
@@ -215,6 +219,26 @@ describe('install-time patches', () => {
     expect(r).toEqual({ ok: true, files: [{ path: 'scripts/Data/Player.as', content: 'a\nconst float XPScale = 1.1f;\nconst float XPScale = 2.0f;\nb\n' }] })
   })
 
+  it('scale the enemies, with every patch of one file in one file', () => {
+    expect(enemyScalePatches(1, 1)).toEqual([])
+    const { read, list } = fakeInstall({
+      'G/unpacked_assets_137/scripts/Data/Misc.as': `${ENEMY_CAP_LINE}\n${ENEMY_HP_LINE}\n`,
+      'G/unpacked_assets_137/scripts/WorldScript/Actors/PlaceEnemies.as': `${ENEMY_AMOUNT_LINE}\n`
+    })
+    expect(applyInstallPatches('G', enemyScalePatches(2, 1.5), read, list)).toEqual({
+      ok: true,
+      files: [
+        { path: 'scripts/Data/Misc.as', content: 'const float EnemyPlacementAmountMaxMul = 2.0f;\nconst float EnemyHPMul = 2.0f;\n' },
+        { path: 'scripts/WorldScript/Actors/PlaceEnemies.as', content: 'int num = int(Modifiers::lerp(scheme.m_amount, randf()) * 1.5f + 0.5f);\n' }
+      ]
+    })
+    // the campaign's own files are the same: only the patches differ
+    const plain = gen({}, 5)
+    const scaled = gen({ enemyHealth: 2, enemyCount: 1.5 }, 5)
+    expect(scaled.files.filter((f, i) => f.content !== plain.files[i].content).map((f) => f.path)).toEqual(['info.xml'])
+    expect(scaled.patches.filter((p) => p.kind !== 'town').map((p) => p.file)).toEqual(['scripts/Data/Misc.as', 'scripts/Data/Misc.as', 'scripts/WorldScript/Actors/PlaceEnemies.as'])
+  })
+
   it('refuse rather than ship a silent ×1: no install, no file, or a changed line', () => {
     expect(applyInstallPatches('G', [], () => null, () => []).ok).toBe(true)
     expect(applyInstallPatches('', [patch]).ok).toBe(false)
@@ -228,5 +252,10 @@ describe('install-time patches', () => {
 describe.skipIf(HW2_ROOT === null)('the user install', () => {
   it('has the XPScale line exactly once in Player.as', () => {
     expect(assetFile('scripts/Data/Player.as').split(XP_SCALE_LINE)).toHaveLength(2)
+  })
+
+  it('has each enemy scaling line exactly once', () => {
+    for (const line of [ENEMY_HP_LINE, ENEMY_CAP_LINE]) expect(assetFile('scripts/Data/Misc.as').split(line), line).toHaveLength(2)
+    expect(assetFile('scripts/WorldScript/Actors/PlaceEnemies.as').split(ENEMY_AMOUNT_LINE)).toHaveLength(2)
   })
 })

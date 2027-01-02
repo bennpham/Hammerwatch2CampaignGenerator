@@ -54,6 +54,19 @@ xpMul *= modifiers.ExpMul(this, killed);
 
 Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-10000); AddRewardTierUpgrade("master");`.
 
+### Respec
+
+The game has two, one for skill points and one for attribute points [VERIFIED in the files; ASSUMED in play]:
+
+| What | Official source | Price | How |
+|---|---|---|---|
+| Skills | the three tier trainers, as a second offer | 1,500 (Daralon), 10,000 (Roman), 30,000 (Caroline) gold | `AddRewardRefundPickedSkills()` in `A/tweak/quests/quests_tiers.inc` |
+| Attributes | the item `attribute_respec`, a potion you drink; sold by the potion shops `madeleine_shop`, `madeleine_shop2` and `robe_shop` (1 to 3 in stock), and in one dig site in Blackbarrow | 10,000 gold before the shop's own modifier | its use effect `RefundPickedStats` (`A/tweak/items/items_consumables_special.sval`) |
+
+- A quest or dialog can refund attributes as well: `AddRewardRefundPickedStats()` (`QuestDialogGeneration.inc:1347`). No stock quest uses it, so it needs a VERIFICATION row before we build on it.
+- Ours: the `--trainer` option sells the skill refund at the official prices (row F13). The town's Armory uses weapon and armor shops, which don't stock the potion.
+- Players on the Steam forum describe the same two: the trainer's price going from 1,500 to 10,000, and the 10,000 gold potion.
+
 **Start state:**
 - `CreateCharacter()` (`PlayerRecord.as:186`) sets level 1, gold 0, tier apprentice.
 - Starting items come from the class `starting-items` field (`A/players/classes.inc`), defined as loot tables in `A/players/starting_items.sval`.
@@ -85,6 +98,12 @@ Each step is `AddConditional("<s>lvl</s><s>ge</s><i>30</i>"); AddRewardGold(-100
   - With persistence off, every save starts at level 1 and the generator's start options apply.
 
 ## Levers for the generator options
+
+### Tougher or more enemies
+
+- **The game scales by players already:** `GetMaxHp` (`CompositeActorBehavior.as:323`) = base × (1 + `g_mpEnemyHealthScale` × the unit's `mp-scale-fact`) × `Tweak::EnemyHealthMul`. The scale is 0 alone, 0.78 for two, 1.66 for three and 2.45 for four players (`BaseGameMode.as:1866`) [VERIFIED by code]. Numbers and damage don't change with players.
+- `EnemyHealthMul` is the difficulty (0.66 / 1 / 1.25 / 1.5) × `EnemyHPMul` (`scripts/Data/Misc.as`): `enemyHealth` patches that one. ASSUMED → **F36**.
+- A pack's size is rolled in `PlaceEnemies.as` from the scheme's `amount`. `EnemyPlacementAmountMaxMul` only moves the limits per kind of enemy, so `enemyCount` patches both. ASSUMED → **F37**.
 
 ### "XP rate ×N" (ranked)
 

@@ -20,7 +20,9 @@ import type { SideQuestDensity } from './config/parameters'
 import { scaledQuestXp } from './hw2/progression'
 import { flagConditional, npcTextures, questConditional } from './hw2/textFiles'
 import type { QuestScript } from './hw2/textFiles'
+import { questShopFile, questShopName, questShopOffers } from './townServices'
 import type { FloorSideQuest } from './levels/sideQuests'
+import { MIX_SHARE } from './levels/mixed'
 
 /**
  * Side quests and the townsfolk who give them (DESIGN.md, Quests).
@@ -80,9 +82,10 @@ const LINES_PER_STAGE = 4
 const TEXT_WEIGHT = 1000
 const REWARD_SLOTS = ['main', 'head', 'chest', 'hands', 'feet', 'accessory'] as const
 
-/** Kills asked for: what an act's zone and floors hold even without fresh floors (4–6 enemies a pack). */
-export function killCount(floors: number, zone: boolean): number {
-  return Math.min(40, 8 * floors + (zone ? 10 : 0))
+/** Kills asked for: what an act's zone and floors hold even without fresh floors (4–6 enemies a pack). Fewer where a third of the packs are of other races. */
+export function killCount(floors: number, zone: boolean, mixed = false): number {
+  const all = Math.min(40, 8 * floors + (zone ? 10 : 0))
+  return mixed ? Math.ceil((all * (MIX_SHARE - 1)) / MIX_SHARE) : all
 }
 
 function shuffled<T>(rand: Rand, xs: readonly T[]): T[] {
@@ -127,7 +130,7 @@ export function planTownsfolk(seed: number, plan: SideQuestInput, density: SideQ
     // one target per spot: an act with a single spot has no find
     const spots = shuffled(
       rand,
-      a.floors.flatMap((f, floor) => roomQuestSpots(f.room).map((s) => ({ floor, ...s })))
+      a.floors.flatMap((f, floor) => (f.ground.kind === 'room' ? roomQuestSpots(f.ground.room) : f.ground.layout.quests).map((s) => ({ floor, ...s })))
     )
     for (const kind of kinds) {
       const info = RACE_INFO[a.race]
@@ -135,7 +138,7 @@ export function planTownsfolk(seed: number, plan: SideQuestInput, density: SideQ
       const thing = things[(a.number - 1) % things.length]
       const place = kind === 'kill' ? null : takeSpot(spots)
       if (kind !== 'kill' && place === null) continue
-      const count = kind === 'kill' ? killCount(a.floors.length, a.zone !== null) : 0
+      const count = kind === 'kill' ? killCount(a.floors.length, a.zone !== null, a.mixed.length > 0) : 0
       const values = { ...base, act: a.name, plural: info.plural, count: String(count), leader: info.leaderName, thing: thing.name }
       const say = (pool: readonly string[]) => fillLine(pool[rand.nextInt(pool.length)], values)
       quests.push({
@@ -196,7 +199,7 @@ export function floorSideQuests(folk: readonly Townsperson[], act: ActPlan, i: n
 }
 
 /** The side quests and the townsfolk's dialogs, into the campaign's quest script. */
-export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f: Townsperson) => string, k: (key: string, text: string) => string, xpMultiplier: number): void {
+export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f: Townsperson) => string, k: (key: string, text: string) => string, xpMultiplier: number, shops = false): void {
   for (const f of plan.folk) {
     for (const job of f.quests) {
       const a = plan.acts[job.act - 1]
@@ -204,7 +207,7 @@ export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f:
       const title = sideQuestTitle(plan, job)
       const todo = job.kind === 'kill' ? `Kill ${job.count} ${RACE_INFO[a.race].plural}` : job.kind === 'hunt' ? `Find and slay ${job.target}` : `Find ${job.target}`
       q.comment(`Side quest, act ${job.act}, ${job.kind}: optional, pays where it is done (no hand-in).`)
-      q.call('CreateQuest', job.questId, k(`${at}.name`, title), k(`${at}.detail`, `${capital(todo)} in ${a.name}. A job for ${f.name} of ${plan.townName}.`))
+      q.call('CreateQuest', job.questId, k(`${at}.name`, title), k(`${at}.detail`, `${capital(todo)} in ${a.name}. A job for ${f.name} of ${plan.townName}.${shops ? ` Once it is done, ${f.name} sells to you: ${questShopName(job.kind).toLowerCase()}.` : ''}`))
       q.call('SetObjectiveDescription', k(`${at}.objective`, `${todo} in ${a.name}`))
       // a kill mission without a quest-log text shows its own "n / N" there (KillEnemy.as GetDescription)
       // `AddMissionKillEnemyUnits` can't be used: GenerationHelper.inc's textual %replace of `…Unit` hits it too,
@@ -220,17 +223,35 @@ export function writeTownsfolk(q: QuestScript, plan: CampaignPlan, dialogId: (f:
   }
 
   for (const f of plan.folk) {
-    q.comment(`${f.name}: jobs first, the newest open act's on top; then chatter, one line rolled per talk.`)
+    q.comment(`${f.name}: jobs first, the newest open act's on top; then ${shops ? 'the shop, then ' : ''}chatter, one line rolled per talk.`)
     q.call('CreateDialog', dialogId(f), k(`npc.${f.key}.name`, f.name))
     for (const job of [...f.quests].reverse()) {
       const at = `side.act${job.act}.${job.kind}`
       q.call('AddQuestPrompt', job.questId)
-      q.call('AddConditional', questConditional('not finished', job.questId))
+      // with a shop, a job that is under way steps aside for it (hw2cg_194: each new act's job hid the shop until the end)
+      q.call('AddConditional', questConditional(shops ? 'not active' : 'not finished', job.questId))
       if (job.act > 1) q.call('AddConditional', flagConditional(openedFlag(plan, plan.acts[job.act - 1])))
       q.call('SetText', k(`${at}.offer`, job.offer))
       q.call('SetActiveText', k(`${at}.active`, job.active))
       // never shown (nothing is handed in), but the prompt requires one
       q.call('SetFinishedText', k(`${at}.done`, f.chatter.thanks[0]))
+    }
+    if (shops) {
+      for (const offer of questShopOffers(plan, f.quests)) {
+        q.call('AddShopPrompt', `${questShopFile(plan.id)}:${offer.shop.id}`)
+        q.call('AddConditional', questConditional('finished', offer.questId))
+        if (offer.needs !== null) q.call('AddConditional', flagConditional(openedFlag(plan, offer.needs)))
+        q.call('SetText', k(`npc.${f.key}.shop`, `${f.chatter.thanks[0]} Now, see what I kept back for you.`))
+        q.call('SetShopDescription', k(`npc.${f.key}.shop.name`, questShopName(f.kind)))
+      }
+      // no shop yet: remind them of the job ('active' also holds for a finished quest)
+      for (const job of [...f.quests].reverse()) {
+        q.call('AddTimedPrompt', '')
+        q.call('AddConditional', questConditional('active', job.questId))
+        q.call('AddConditional', questConditional('not finished', job.questId))
+        q.call('SetIcon', 'talk')
+        q.call('SetText', k(`side.act${job.act}.${job.kind}.active`, job.active))
+      }
     }
     const chat = (stage: string, lines: readonly string[], conditions: readonly string[]): void => {
       q.call('AddTimedPrompt', '')

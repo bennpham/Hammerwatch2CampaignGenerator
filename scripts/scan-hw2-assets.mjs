@@ -109,8 +109,9 @@ for (const race of sorted(Object.keys(races))) {
     const t = unitTier(u)
     if (t) tiers[t] = (tiers[t] ?? 0) + 1
   }
-  // the race's tier is the lowest tier among its units (elites ride along)
-  const tier = TIERS.find((t) => tiers[t]) ?? null
+  // the race's tier is that of most of its units, the lower one on a tie: the horde is expert, but for its guard
+  const most = Math.max(0, ...Object.values(tiers))
+  const tier = TIERS.find((t) => tiers[t] === most) ?? null
   raceOut[race] = { tier, types: SCHEME_TYPES.filter((t) => r.types.has(t)), units: sorted(r.units) }
 }
 
@@ -130,7 +131,37 @@ function questSpots(text) {
   const clear = all.filter((p) => treasure.every((t) => Math.hypot(t.x - p.x, t.y - p.y) >= TREASURE_CLEARANCE))
   return clear.length > 0 ? clear : all
 }
+// Where packs can stand: the room's own `EnemyPlacement`s, and its pieces that may bring some. The
+// pieces are drawn at run time, so for those it is the piece's place and how far from it any of its packs can be.
+const PLACEMENT = /<string>EnemyPlacement<\/string>\s*<int>\d+<\/int>\s*<vec3>(-?[\d.]+) (-?[\d.]+) /g
+const PIECE = /<string>([\w/]+\.pfb)<\/string>\s*<vec3>(-?[\d.]+) (-?[\d.]+) /g
+const SPAWNED = /<string>SpawnPrefab<\/string>\s*<int>\d+<\/int>\s*<vec3>(-?[\d.]+) (-?[\d.]+) [^<]*<\/vec3>(?:(?!<vec3>)[\s\S])*?<string name="Prefab">([^<]+)</g
+// one of several variants, which the picking node puts at its own place: the origin
+const PICKED = /<string>PickedPrefab<\/string>(?:(?!<\/dict>)[\s\S])*?<string name="Prefab">([^<]+)</g
+const reaches = new Map()
+/** the furthest any pack of a prefab can be from its origin; -1 when it has none */
+function packReach(rel) {
+  if (reaches.has(rel)) return reaches.get(rel)
+  reaches.set(rel, -1)
+  let far = -1
+  if (exists(rel)) {
+    const text = read(rel)
+    for (const m of text.matchAll(PLACEMENT)) far = Math.max(far, Math.hypot(m[1], m[2]))
+    for (const [x, y, sub] of [...[...text.matchAll(PIECE)].map((m) => [m[2], m[3], m[1]]), ...[...text.matchAll(SPAWNED)].map((m) => [m[1], m[2], m[3]]), ...[...text.matchAll(PICKED)].map((m) => [0, 0, m[1]])]) {
+      const r = packReach(sub)
+      if (r >= 0) far = Math.max(far, Math.hypot(x, y) + r)
+    }
+  }
+  reaches.set(rel, far)
+  return far
+}
+function roomPackSpots(text) {
+  const own = [...text.matchAll(PLACEMENT)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), reach: 0 }))
+  const pieces = [...text.matchAll(PIECE)].map((m) => ({ x: Number(m[2]), y: Number(m[3]), reach: Math.ceil(packReach(m[1])) })).filter((p) => p.reach >= 0)
+  return [...own, ...pieces]
+}
 const randomRooms = {}
+const roomPacks = {}
 const roomQuestSpots = {}
 const roomExits = {}
 for (const theme of fs.readdirSync(path.join(assets, 'levels', '_random')).sort()) {
@@ -141,6 +172,7 @@ for (const theme of fs.readdirSync(path.join(assets, 'levels', '_random')).sort(
     ;(randomRooms[theme] ??= {})[size] = { caller, rooms: rooms.length, list: sorted(rooms) }
     for (const room of rooms) {
       roomQuestSpots[room] = questSpots(read(room))
+      roomPacks[room] = roomPackSpots(read(room))
       roomExits[room] = [...read(room).matchAll(SECOND_EXIT)].map((m) => ({ dir: m[1], x: Number(m[2]), y: Number(m[3]) }))
     }
   }
@@ -226,13 +258,15 @@ const body =
   `export const HW2_TILESET_SIZES: Readonly<Record<string, number>> = ${obj(tilesets)}\n\n` +
   `export const HW2_ENVIRONMENTS: readonly string[] = ${list(sorted(envs))}\n\n` +
   `export const HW2_PREFABS: readonly string[] = ${list(sorted(prefabs))}\n\n` +
-  '/** Enemy races from actors/enemies.sval: scheme types present, unit paths, lowest unit tier. */\n' +
+  '/** Enemy races from actors/enemies.sval: scheme types present, unit paths, the tier of most units. */\n' +
   `export const HW2_ENEMY_RACES: Readonly<Record<string, { tier: string | null; types: string[]; units: string[] }>> = ${obj(raceOut)}\n\n` +
   '/** Random-cave room callers per theme and size, with how many rooms each picks from. */\n' +
   `export const HW2_RANDOM_ROOMS: Readonly<Record<string, Record<string, { caller: string; rooms: number; list: string[] }>>> = ${obj(randomRooms)}\n\n` +
   '/** Per random room: its hidden deeper exits (`___randomcave_second_exit_<dir>.pfb` origins, room-relative). */\n' +
   `export const HW2_ROOM_EXITS: Readonly<Record<string, Array<{ dir: string; x: number; y: number }>>> = ${obj(roomExits)}\n\n` +
   '/** Per random room: its quest spots (`prefabs/loot/quest.pfb` origins, room-relative), clear of its treasure where it can be. */\n' +
+  '/** Per room: where packs can stand, and how far round that point (0: exactly there). */\n' +
+  `export const HW2_ROOM_PACKS: Readonly<Record<string, Array<{ x: number; y: number; reach: number }>>> = ${obj(roomPacks)}\n\n` +
   `export const HW2_ROOM_QUEST_SPOTS: Readonly<Record<string, Array<{ x: number; y: number }>>> = ${obj(roomQuestSpots)}\n\n` +
   '/** Inside a second exit, relative to its origin: the `show_secondary_exit` link and the door (its LevelStart). */\n' +
   `export const HW2_SECOND_EXIT_OFFSETS: Readonly<Record<string, { reveal: [number, number]; door: [number, number] }>> = ${obj(secondExitOffsets)}\n\n` +

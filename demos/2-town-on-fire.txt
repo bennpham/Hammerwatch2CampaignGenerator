@@ -1,0 +1,23 @@
+# Total war: the town burns, raiders climb out of the hole, three bosses per arena, soldiers on your side.
+# Everybody is level 50, but exiled with nothing: the epic gear and the gold are hidden in the burning town.
+seed = 636
+name = Town on Fire
+acts = 4
+floorsPerAct = 2
+checkpointEvery = 2
+start = escape
+town = scalem
+totalWar = true
+burningTown = true
+sideQuests = some
+questShops = true
+trainer = true
+lootAmount = high
+startLevel = 50
+startTier = master
+startGold = 100000
+startGear = epic
+exile = true
+enemyHealth = 1.5
+bosses = dace, malgar, judge, blight, archibald, doombringer
+victorySlides = true

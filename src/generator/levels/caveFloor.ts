@@ -1,11 +1,15 @@
 import { Hw2Level, P } from '../hw2/model'
 import type { Hw2Script } from '../hw2/model'
-import { RANDOM_CAVE_EXIT_SETUP, secondExitSpots } from '../catalog/randomCave'
+import { RANDOM_CAVE_EXIT_SETUP, roomPackSpots, roomQuestSpots, secondExitSpots } from '../catalog/randomCave'
 import type { RoomSize, SecondExit } from '../catalog/randomCave'
 import type { FloorTheme, Tier } from '../catalog/themes'
 import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance } from './common'
-import type { Guidance } from './common'
+import type { Guidance, Point } from './common'
 import { addFloorSideQuest } from './sideQuests'
+import { MAX_FLOOR_FRONTS, addFront, spreadFronts } from './war'
+import type { WarSpec } from './war'
+import { MAIN_PACKS_MS, MIX_RADIUS, addMixAreas, mixAreas } from './mixed'
+import type { MixArea, MixSpec, PackSpot } from './mixed'
 import type { FloorSideQuest } from './sideQuests'
 
 /**
@@ -59,11 +63,15 @@ export interface CaveFloorSpec {
   finishQuests?: readonly string[]
   /** hunts and finds with their target on this floor */
   sideQuests?: readonly FloorSideQuest[]
+  /** total war: fronts on the room's free quest spots */
+  war?: WarSpec
+  /** mixed enemies: other races among the packs */
+  mix?: MixSpec
   announce: { title: string; text: string }
 }
 
 /** Stock caps per size on how many reward / secret spots fire (`MinMaxRandomCount`). */
-const LOOT_CAPS: Record<RoomSize, { rewards: number; secrets: number }> = {
+export const LOOT_CAPS: Record<RoomSize, { rewards: number; secrets: number }> = {
   small: { rewards: 1, secrets: 1 },
   medium: { rewards: 3, secrets: 2 },
   large: { rewards: 5, secrets: 3 }
@@ -82,8 +90,7 @@ const GATES_DELAY = 700
 export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
   const lvl = new Hw2Level(spec.theme.environment)
   lvl.gameMode = { cls: 'DungeonGameMode', defaultRegion: spec.theme.region }
-  const on = (event: string, x: number, y: number): Hw2Script =>
-    lvl.addScript('GlobalEventTrigger', x, y, [P.str('EventName', event)], { label: event })
+  const on = onEvent(lvl)
 
   // --- startup chain (level_setup.pfb fires these events in order) ---------
   // the room ships wall torches; stock random caves remove them (lit by the env)
@@ -95,18 +102,74 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
 
   const theme = lvl.addScript('GlobalEvent', 384, -512, [P.str('EventName', spec.theme.themeEvent)], { label: spec.theme.themeEvent })
   lvl.link(on('start_theme', 384, -608), theme)
-  const tier = lvl.addScript('GlobalEvent', -128, -512, [P.str('EventName', `tier_${spec.tier}`)], { label: `tier_${spec.tier}` })
-  lvl.link(on('start_variation', -128, -608), tier)
-  const place = lvl.addScript('PlaceEnemies', -384, -512, [P.int('Radius', 9999), P.str('Race', spec.race)])
-  lvl.link(on('start_enemies', -384, -608), place)
+  const areas = floorMixAreas(
+    spec,
+    roomPackSpots(spec.room).map((s) => ({ x: s.x, y: s.y, radius: Math.max(s.reach + 16, MIX_RADIUS) }))
+  )
+  const enemies = addTierAndEnemies(lvl, spec.tier, spec.race, areas.length > 0)
 
   // --- the room ---------------------------------------------------------------
   const sizeLink = lvl.addScript('ScriptLink', 0, 176, [], { executeOnStart: true, label: spec.size })
   const spawnRoom = lvl.addScript('SpawnPrefab', 0, 0, [P.str('Prefab', spec.room)], { label: spec.size })
   lvl.link(sizeLink, spawnRoom)
 
-  // --- loot & secrets: enabled once the room exists, fired on start_items / start_option
-  const caps = LOOT_CAPS[spec.size]
+  // --- loot & secrets: enabled once the room exists
+  addLoot(lvl, spec.size, spec.lootChance, spawnRoom)
+
+  openLeverGates(lvl, spec.theme, autostart)
+
+  // --- main exits (arrival point): enable all four, point them back up -------
+  if (spec.up !== null) addMainExits(lvl, spec.up, on)
+  if (spec.start !== undefined) {
+    // randomcave_exit_setup.pfb's own LevelStart (random-instance) is at its origin, which is ours
+    lvl.addScript('LevelStart', 0, 0, [], { label: 'new game' })
+    addFirstQuestStart(lvl, spec.start.firstQuest, { x: -480, y: 96 })
+  }
+
+  // --- the deeper exit: reveal the chosen one, point every one down ------------
+  addDeeperExit(lvl, spec)
+
+  // --- guidance and progress flags ---------------------------------------------
+  const spots = secondExitSpots(spec.exit)
+  const fronts = addFloorGoals(lvl, spec, {
+    reveal: { x: 0, y: 0, radius: REVEAL_MINIMAP },
+    forward: { x: spots.door[0], y: spots.door[1] },
+    spots: roomQuestSpots(spec.room)
+  })
+  addMixAreas(lvl, enemies, 0, areas, fronts)
+
+  lvl.prefabs.push({ path: LEVEL_SETUP, x: 0, y: -544 }, { path: RANDOM_CAVE_EXIT_SETUP, x: 0, y: 0 })
+  return lvl
+}
+
+/** Fires the events below in order; its nodes reach triggers within 12 px, so those have fixed places. */
+export const LEVEL_SETUP = 'prefabs/system/level_setup.pfb'
+
+/** Adds a listener for an event of `level_setup.pfb`. */
+export function onEvent(lvl: Hw2Level): (event: string, x: number, y: number) => Hw2Script {
+  return (event, x, y) => lvl.addScript('GlobalEventTrigger', x, y, [P.str('EventName', event)], { label: event })
+}
+
+/** Where a floor's other races stand: away from a hunt's quarry. */
+export function floorMixAreas(spec: Pick<CaveFloorSpec, 'mix' | 'sideQuests'>, spots: readonly PackSpot[]): MixArea[] {
+  return spec.mix === undefined ? [] : mixAreas(spec.mix, spots, (spec.sideQuests ?? []).filter((q) => q.kind === 'hunt').map((q) => q.at))
+}
+
+/** The floor's tier (loot tables listen for it) and its race in every `EnemyPlacement`, or (`mixed`) in those the other races leave. Returns what starts the enemies. */
+export function addTierAndEnemies(lvl: Hw2Level, tierId: Tier, race: string, mixed = false): Hw2Script {
+  const on = onEvent(lvl)
+  const tier = lvl.addScript('GlobalEvent', -128, -512, [P.str('EventName', `tier_${tierId}`)], { label: `tier_${tierId}` })
+  lvl.link(on('start_variation', -128, -608), tier)
+  const place = lvl.addScript('PlaceEnemies', -384, -512, [P.int('Radius', 9999), P.str('Race', race)])
+  const start = on('start_enemies', -384, -608)
+  lvl.link(start, place, mixed ? MAIN_PACKS_MS : 0)
+  return start
+}
+
+/** Some of the floor's reward and secret spots, as many as the stock caps for its size allow, on start_items / start_option. */
+export function addLoot(lvl: Hw2Level, size: RoomSize, chance: number, room: Hw2Script): void {
+  const on = onEvent(lvl)
+  const caps = LOOT_CAPS[size]
   const rewardSpots = lvl.addScript(
     'QueryWorldScriptsRange',
     -544,
@@ -131,42 +194,25 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
     P.int('MaxNumToExecute', caps.secrets),
     P.target('#ToExecute', secretSpots.id, 'Query')
   ])
-  const rewardChance = lvl.addScript('RandomChance', -512, -608, [P.float('ChanceToExecute', spec.lootChance), P.ids('OnTrue', [rewardCount.id])], {
+  const rewardChance = lvl.addScript('RandomChance', -512, -608, [P.float('ChanceToExecute', chance), P.ids('OnTrue', [rewardCount.id])], {
     enabled: false
   })
-  const secretChance = lvl.addScript('RandomChance', 256, -608, [P.float('ChanceToExecute', spec.lootChance), P.ids('OnTrue', [secretCount.id])], {
+  const secretChance = lvl.addScript('RandomChance', 256, -608, [P.float('ChanceToExecute', chance), P.ids('OnTrue', [secretCount.id])], {
     enabled: false
   })
-  const enableLoot = lvl.addScript('ToggleScripts', 176, 0, [P.ids('Scripts', [rewardChance.id, secretChance.id])], { label: spec.size[0] })
-  lvl.link(spawnRoom, enableLoot)
+  const enableLoot = lvl.addScript('ToggleScripts', 176, 0, [P.ids('Scripts', [rewardChance.id, secretChance.id])], { label: size[0] })
+  lvl.link(room, enableLoot)
   lvl.link(on('start_items', -640, -608), rewardChance)
   lvl.link(on('start_option', 128, -608), secretChance)
+}
 
-  openLeverGates(lvl, spec.theme, autostart)
-
-  // --- main exits (arrival point): enable all four, point them back up -------
-  if (spec.up !== null) addMainExits(lvl, spec.up, on)
-  if (spec.start !== undefined) {
-    // randomcave_exit_setup.pfb's own LevelStart (random-instance) is at its origin, which is ours
-    lvl.addScript('LevelStart', 0, 0, [], { label: 'new game' })
-    addFirstQuestStart(lvl, spec.start.firstQuest, { x: -480, y: 96 })
-  }
-
-  // --- the deeper exit: reveal the chosen one, point every one down ------------
-  addDeeperExit(lvl, spec)
-
-  // --- guidance and progress flags ---------------------------------------------
-  const spots = secondExitSpots(spec.exit)
-  const { entered } = addGuidance(
-    lvl,
-    {
-      title: spec.announce.title,
-      text: spec.announce.text,
-      reveal: { x: 0, y: 0, radius: REVEAL_MINIMAP },
-      forward: { x: spots.door[0], y: spots.door[1] }
-    },
-    { x: -304, y: 96 }
-  )
+/** What a party is to do on a floor: the announcement and the way on, progress flags, side-quest targets, fronts. Returns the packs that total war fills a second time. */
+export function addFloorGoals(
+  lvl: Hw2Level,
+  spec: Pick<CaveFloorSpec, 'announce' | 'setFlags' | 'finishQuests' | 'sideQuests' | 'war'>,
+  at: { reveal: Guidance['reveal']; forward: Point; spots: readonly Point[] }
+): Hw2Script[] {
+  const { entered } = addGuidance(lvl, { title: spec.announce.title, text: spec.announce.text, reveal: at.reveal, forward: at.forward }, { x: -304, y: 96 })
   let y = 144
   for (const flag of spec.setFlags) {
     const set = lvl.addScript('SetFlag', -272, y, [P.str('Flag', flag), P.int('State', FLAG_RUN)], { label: flag })
@@ -179,9 +225,16 @@ export function buildCaveFloor(spec: CaveFloorSpec): Hw2Level {
   }
 
   for (const q of spec.sideQuests ?? []) addFloorSideQuest(lvl, q, entered)
-
-  lvl.prefabs.push({ path: 'prefabs/system/level_setup.pfb', x: 0, y: -544 }, { path: RANDOM_CAVE_EXIT_SETUP, x: 0, y: 0 })
-  return lvl
+  const fronts: Hw2Script[] = []
+  if (spec.war !== undefined) {
+    const taken = (spec.sideQuests ?? []).map((q) => q.at)
+    const free = at.spots.filter((s) => !taken.some((t) => t.x === s.x && t.y === s.y))
+    for (const pack of spreadFronts(free, MAX_FLOOR_FRONTS)) {
+      fronts.push(lvl.addScript('EnemyPlacement', pack.x, pack.y, [P.int('Spread', 24), P.str('Type', 'few')], { label: 'front: pack' }))
+      addFront(lvl, pack, spec.war)
+    }
+  }
+  return fronts
 }
 
 /**
