@@ -24,6 +24,20 @@ export function atWar(a: string, b: string): boolean {
   return RACE_TEAM[a] !== RACE_TEAM[b] && !(dead(a) && dead(b))
 }
 
+/**
+ * Mixed enemies: who shares a place with whom, always within one tier. Where the official levels mix
+ * (pirates and beetles in the hideout, wolves and beetles in their cave, thieves and maggots in the sewers, the
+ * dead and spiders in the maze, trolls with shamblers and wolves in the hollows), as they do.
+ */
+export const RACE_COMPANY: Readonly<Record<string, readonly string[]>> = {
+  beetle: ['pirate', 'wolf_grey'], pirate: ['beetle', 'wolf_grey'], wolf_grey: ['beetle', 'pirate'],
+  beetle_black: ['maggot', 'wolf_black', 'thief'], beetle_frost: ['wolf_black', 'boar'], boar: ['wasp', 'wolf_black'], maggot: ['thief', 'beetle_black', 'wasp'],
+  thief: ['maggot', 'wasp', 'boar', 'wolf_black'], wasp: ['boar', 'maggot', 'thief'], wolf_black: ['boar', 'beetle_black', 'beetle_frost', 'thief'],
+  corsair: ['empire_guard', 'wasp_expert'], empire_guard: ['corsair', 'wolf_demon'], horde: ['spider', 'wolf_demon'], shambler: ['troll', 'spider', 'wasp_expert'],
+  spider: ['horde', 'shambler', 'troll'], troll: ['shambler', 'wolf_demon', 'spider'], wasp_expert: ['shambler', 'wolf_demon', 'corsair'], wolf_demon: ['troll', 'horde', 'wasp_expert'],
+  archon: ['rotten', 'empire'], empire: ['archon', 'rotten'], rotten: ['archon', 'empire']
+}
+
 export const RACE_INFO: Readonly<Record<string, RaceInfo>> = {
   archon: { plural: 'archons', leader: 'actors/undead/archons/archon_advocate.unit', leaderName: 'the archon advocate' },
   beetle: { plural: 'green beetles', leader: 'actors/beasts/beetles/beetle_green_massive.unit', leaderName: 'the great green beetle' },

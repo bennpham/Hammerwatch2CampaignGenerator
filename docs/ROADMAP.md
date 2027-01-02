@@ -43,6 +43,12 @@ Everything that was left was built in one run on 2026-12-23 (branch `finish-road
 - A side-quest turn-in: the user is fine with being paid on the spot.
 - A changing light in the outdoor zones: each biome keeps its fixed one, which the art was picked for.
 
+## Ideas for later (user, 2027-01-01)
+
+- **An advanced tab** in the app for finer control, so the main sheet stays simple. A first use: which enemy groups share an act, and how many packs they get (mixed enemies, rows F53 to F55, draws them itself).
+- **Warring factions** for total war and a devastated town: three or more sides at once, in the fronts and in the raids. Today a front has two races and the kingdom, and a raid has one race.
+- **Open-world zones**: wide land to explore, where you find the dungeon's entrance yourself. Only the outdoor zone would change, since its one tie to the dungeon is the exit to floor 1. It needs a land without the one wide trail, several landmarks with the entrance at one of them, and guidance that still never leaves anyone lost (a hint at first, the marker after a while).
+
 ## M0: discovery and probes (this phase)
 
 - [x] Discovery docs ([discovery/](discovery/README.md)), design ([DESIGN.md](DESIGN.md)), references, reuse plan

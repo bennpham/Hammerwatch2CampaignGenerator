@@ -33,6 +33,7 @@ import { buildTown, FROM_ACT, FROM_START, SQUARE_TOWN, TOWN_RETURN_START, townSp
 import type { TownSpec } from './levels/town'
 import { ARENA_HELP, FRONT_ALLIES } from './levels/war'
 import type { WarSpec } from './levels/war'
+import type { MixSpec } from './levels/mixed'
 import { RAID_ALLIES } from './levels/siege'
 import type { Raid } from './levels/siege'
 import { fireUnit, renderFireFiles } from './hw2/fireFiles'
@@ -70,6 +71,8 @@ export interface CampaignSummary {
     companions: string[]
     /** total war: the race that drops into the act's packs, or null */
     invaders: string | null
+    /** mixed enemies: the other races among its packs */
+    mixed: string[]
     /** the outdoor zone's biome, or null */
     zone: string | null
     /** hub model B: the name of the act's own town, or null */
@@ -144,6 +147,7 @@ export function generateCampaign(params: CampaignParameters, seed?: number): Gen
         boss: a.boss.name,
         companions: a.companions.map((b) => b.name),
         invaders: a.invaders,
+        mixed: a.mixed,
         zone: a.zone?.biome ?? null,
         town: a.town?.name ?? null,
         sideQuests: plan.folk.flatMap((f) => f.quests.filter((q) => q.act === a.number).map((q) => `${sideQuestTitle(plan, q)} (${f.name})`)),
@@ -188,6 +192,9 @@ interface BuiltFiles {
 }
 
 const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
+/** the other races of an act on one of its levels (0: the zone, then the floors); undefined without any */
+const mixOf = (plan: CampaignPlan, a: ActPlan, level: number): MixSpec | undefined => (a.mixed.length === 0 ? undefined : { races: a.mixed, seed: (plan.seed ^ Math.imul(64 * a.number + level, 0x5bd1e995)) >>> 1 })
+
 /** what a level of `tier` needs to be a battlefield; undefined when there is no total war */
 const warOf = (invaders: string | null, tier: Tier): WarSpec | undefined => (invaders === null ? undefined : { invaders, allies: FRONT_ALLIES[tier] })
 const actLabel = (a: ActPlan): string => `Act ${a.number}: ${a.name}`
@@ -497,6 +504,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
           race: a.race,
           tier: a.tier,
           war: warOf(a.invaders, a.tier),
+          mix: mixOf(plan, a, 0),
           packs: 4,
           packType: 'several'
         })
@@ -518,6 +526,7 @@ function buildFiles(plan: CampaignPlan, params: CampaignParameters): BuiltFiles 
         finishQuests: a.number === 1 && i === 0 && a.zone === null ? [plan.quests.town] : [],
         sideQuests: floorSideQuests(plan.folk, a, i),
         war: warOf(a.invaders, a.tier),
+        mix: mixOf(plan, a, f.index),
         announce: { title: a.name, text: f.checkpoint !== null ? `${where} Checkpoint!` : lastOfAct ? `${where} The lair is below.` : where }
       }
       const g = f.ground

@@ -24,6 +24,7 @@ export function ActChain({ summary }: { summary: CampaignSummary }): React.JSX.E
           </h3>
           <p className="muted small">
             {words(a.theme)} · {words(a.race)}
+            {a.mixed.length > 0 && ` with ${a.mixed.map(words).join(' and ')}`}
             {a.invaders !== null && ` against ${words(a.invaders)}`}
           </p>
           <ol className="chain">

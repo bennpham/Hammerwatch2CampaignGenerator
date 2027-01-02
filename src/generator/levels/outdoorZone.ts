@@ -21,6 +21,8 @@ import type { ZoneSize } from '../config/parameters'
 import type { ExitTarget } from './caveFloor'
 import { MAX_FRONTS, addFront, spreadFronts } from './war'
 import type { WarSpec } from './war'
+import { MAIN_PACKS_MS, MIX_RADIUS, addMixAreas, mixAreas } from './mixed'
+import type { MixSpec } from './mixed'
 import { FLAG_RUN, addFinishQuest, addFirstQuestStart, addGuidance, addLight, alwaysShown, px } from './common'
 
 /**
@@ -89,6 +91,8 @@ export interface OutdoorZoneSpec {
   packType?: string
   /** total war: packs become fronts */
   war?: WarSpec
+  /** mixed enemies: other races among the packs */
+  mix?: MixSpec
   /** scatter density, 0–100 */
   density?: number
   /** default `small` */
@@ -361,16 +365,20 @@ function tryZone(rand: Rand, spec: OutdoorZoneSpec): Omit<OutdoorZone, 'attempts
   if (spec.firstQuest !== undefined) addFirstQuestStart(lvl, spec.firstQuest, { x: at.x - 224, y: at.y + 96 })
 
   // enemies: `_autostart` comes from level_setup.pfb, which we don't place, so start them here (as the start road does)
-  for (const p of packs) lvl.addScript('EnemyPlacement', px(p.x) + 8, px(p.y) + 8, [P.int('Spread', 24), P.str('Type', spec.packType ?? 'few')], { label: 'pack' })
+  const placed = packs.map((p) => lvl.addScript('EnemyPlacement', px(p.x) + 8, px(p.y) + 8, [P.int('Spread', 24), P.str('Type', spec.packType ?? 'few')], { label: 'pack' }))
   // a spot that two packs share is crowded enough
   const single = packs.filter((p) => packs.filter((q) => q.x === p.x && q.y === p.y).length === 1)
-  if (spec.war !== undefined) for (const p of spreadFronts(single, MAX_FRONTS)) addFront(lvl, { x: px(p.x) + 8, y: px(p.y) + 8 }, spec.war)
+  const fronts = spec.war !== undefined ? spreadFronts(single, MAX_FRONTS) : []
+  for (const p of fronts) addFront(lvl, { x: px(p.x) + 8, y: px(p.y) + 8 }, spec.war!)
   for (const s of sites?.sites ?? []) {
     lvl.addScript('EnemyPlacement', px(s.pack.x) + 8, px(s.pack.y) + 8, [P.int('Spread', 24), P.str('Type', s.kind === 'camp' ? 'several' : 'few')], { label: `pack: ${s.kind}` })
   }
   const place = lvl.addScript('PlaceEnemies', px(cx), px(cy), [P.int('Radius', 9999), P.str('Race', spec.race)])
   const onStart = lvl.addScript('ScriptLink', px(cx) + 32, px(cy), [], { executeOnStart: true, triggerTimes: 1, label: 'place enemies' })
-  lvl.link(onStart, place, 500)
+  const spots = [...packs, ...(sites?.sites ?? []).map((s) => s.pack)].map((p) => ({ x: px(p.x) + 8, y: px(p.y) + 8, radius: MIX_RADIUS }))
+  const areas = spec.mix === undefined ? [] : mixAreas(spec.mix, spots, [])
+  lvl.link(onStart, place, areas.length > 0 ? 500 + MAIN_PACKS_MS : 500)
+  addMixAreas(lvl, onStart, 500, areas, fronts.map((p) => placed[packs.indexOf(p)]))
 
   // a dark biome lights its way
   if (biome.env.includes('night')) {

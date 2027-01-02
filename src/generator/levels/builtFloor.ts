@@ -7,7 +7,8 @@ import { START_FROM_ABOVE, START_FROM_BELOW } from '../catalog/randomCave'
 import { Hw2Level, P, TILE } from '../hw2/model'
 import { TileLayers } from '../hw2/tiles'
 import { placeWalls } from '../hw2/walls'
-import { LEVEL_SETUP, addFloorGoals, addLoot, addTierAndEnemies } from './caveFloor'
+import { LEVEL_SETUP, addFloorGoals, addLoot, addTierAndEnemies, floorMixAreas } from './caveFloor'
+import { MIX_RADIUS, addMixAreas } from './mixed'
 import type { CaveFloorSpec, ExitTarget } from './caveFloor'
 import { addLight, px } from './common'
 import type { FloorLayout, LayoutRoom } from './floorLayout'
@@ -56,7 +57,8 @@ export function buildFloor(spec: BuiltFloorSpec): Hw2Level {
   lvl.gameMode = { cls: 'DungeonGameMode', defaultRegion: look.region }
 
   // --- the start chain, as on the random floors ----------------------------------------------
-  addTierAndEnemies(lvl, spec.tier, spec.race)
+  const areas = floorMixAreas(spec, layout.packs.map((p) => ({ x: p.x, y: p.y, radius: MIX_RADIUS })))
+  const enemies = addTierAndEnemies(lvl, spec.tier, spec.race, areas.length > 0)
   const ready = lvl.addScript('ScriptLink', 0, 176, [], { executeOnStart: true, label: layout.size })
   addLoot(lvl, layout.size, spec.lootChance, ready)
 
@@ -86,11 +88,12 @@ export function buildFloor(spec: BuiltFloorSpec): Hw2Level {
   if (spec.up !== null) addDoor(lvl, south, spec.up, 'up')
   addDoor(lvl, north, spec.down, 'down')
 
-  addFloorGoals(lvl, spec, {
+  const fronts = addFloorGoals(lvl, spec, {
     reveal: { x: px(layout.width / 2), y: px(layout.height / 2), radius: px(Math.max(layout.width, layout.height)) },
     forward: { x: north.x + 32, y: north.y + 8 },
     spots: layout.quests
   })
+  addMixAreas(lvl, enemies, 0, areas, fronts)
   lvl.prefabs.push({ path: LEVEL_SETUP, x: 0, y: -544 })
   return lvl
 }

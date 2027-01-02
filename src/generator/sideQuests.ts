@@ -22,6 +22,7 @@ import { flagConditional, npcTextures, questConditional } from './hw2/textFiles'
 import type { QuestScript } from './hw2/textFiles'
 import { questShopFile, questShopName, questShopOffers } from './townServices'
 import type { FloorSideQuest } from './levels/sideQuests'
+import { MIX_SHARE } from './levels/mixed'
 
 /**
  * Side quests and the townsfolk who give them (DESIGN.md, Quests).
@@ -81,9 +82,10 @@ const LINES_PER_STAGE = 4
 const TEXT_WEIGHT = 1000
 const REWARD_SLOTS = ['main', 'head', 'chest', 'hands', 'feet', 'accessory'] as const
 
-/** Kills asked for: what an act's zone and floors hold even without fresh floors (4–6 enemies a pack). */
-export function killCount(floors: number, zone: boolean): number {
-  return Math.min(40, 8 * floors + (zone ? 10 : 0))
+/** Kills asked for: what an act's zone and floors hold even without fresh floors (4–6 enemies a pack). Fewer where a third of the packs are of other races. */
+export function killCount(floors: number, zone: boolean, mixed = false): number {
+  const all = Math.min(40, 8 * floors + (zone ? 10 : 0))
+  return mixed ? Math.ceil((all * (MIX_SHARE - 1)) / MIX_SHARE) : all
 }
 
 function shuffled<T>(rand: Rand, xs: readonly T[]): T[] {
@@ -136,7 +138,7 @@ export function planTownsfolk(seed: number, plan: SideQuestInput, density: SideQ
       const thing = things[(a.number - 1) % things.length]
       const place = kind === 'kill' ? null : takeSpot(spots)
       if (kind !== 'kill' && place === null) continue
-      const count = kind === 'kill' ? killCount(a.floors.length, a.zone !== null) : 0
+      const count = kind === 'kill' ? killCount(a.floors.length, a.zone !== null, a.mixed.length > 0) : 0
       const values = { ...base, act: a.name, plural: info.plural, count: String(count), leader: info.leaderName, thing: thing.name }
       const say = (pool: readonly string[]) => fillLine(pool[rand.nextInt(pool.length)], values)
       quests.push({

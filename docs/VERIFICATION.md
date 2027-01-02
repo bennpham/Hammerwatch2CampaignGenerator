@@ -368,6 +368,14 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 
 - hw2cg_901 (2027-01-01, alone): act 1 played through, Sinkage and all three jobs included, and act 2's jobs taken. The game log shows no script exception and every quest moved on. The run stopped when the PC crashed; the user says that was hardware, not the game. Continued the same day through act 4 (Barrington, Dace and Malgar beaten) into the town of act 5, with every quest moving on and no script exception. Stopped there because the laptop got hot.
 
+**Mixed enemies** (`--mixed-enemies`; on in Lords of the Sands, hw2cg_354).
+
+| Row | Check | Expected | Result |
+|---|---|---|---|
+| F53 | Look at the packs of an act, outdoors and on its floors. **ASSUMED: a pack spot that is switched off is skipped** (by code it is; `crypt_1.lvl` switches nodes off with a range query the same way, but none of its pack spots) | Most packs are of the act's own race, some of one or two others. No spot holds two races on top of each other, and no floor is much fuller than before. | ☐ |
+| F54 | Two races in sight of each other | They may fight when they meet, but not all over the place as in total war. | ☐ |
+| F55 | The kill and hunt jobs of such an act | There are enough of the act's own race, and the quarry is alive when you find it. | ☐ |
+
 **Boss arena looks** (`catalog/arenas.ts`). In every campaign made since 2026-12-24.
 
 | Row | Check | Expected | Result |

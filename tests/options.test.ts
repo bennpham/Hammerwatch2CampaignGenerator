@@ -50,6 +50,7 @@ const CHANGED: CampaignParameters = {
   questShops: true,
   bossesPerArena: 2,
   totalWar: true,
+  mixedEnemies: true,
   burningTown: true,
   victorySlides: true
 }

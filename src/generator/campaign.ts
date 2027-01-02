@@ -3,7 +3,7 @@ import { hw2AssetExists } from './catalog/assets'
 import { STOCK_TOWN_IDS } from './catalog/stockTowns'
 import type { StockTownId } from './catalog/stockTowns'
 import { BOSSES, COMPANIONS } from './catalog/bosses'
-import { atWar } from './catalog/enemies'
+import { RACE_COMPANY, atWar } from './catalog/enemies'
 import { allowed } from './config/choices'
 import type { BossDef } from './catalog/bosses'
 import { START_FROM_ABOVE, START_FROM_BELOW, roomExits } from './catalog/randomCave'
@@ -124,6 +124,8 @@ export interface ActPlan {
   companions: BossDef[]
   /** total war: the race that drops into this act's packs, or null */
   invaders: string | null
+  /** mixed enemies: the other races among its packs; empty without the option */
+  mixed: string[]
   floors: FloorPlan[]
   arena: string
   /** Run flag set on the act's first floor */
@@ -330,6 +332,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       boss: ladder[a - 1],
       companions: [],
       invaders: null,
+      mixed: [],
       floors,
       arena: `${dir}/act${a}_boss.lvl`,
       reachedFlag: `${id}_act${a}_reached`,
@@ -359,6 +362,15 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
       const biome = act.story?.biome ?? drawn
       act.zone = { path: `${dir}/act${act.number}_outside.lvl`, biome }
       prev = biome
+    }
+  }
+  if (params.mixedEnemies) {
+    const own = new Rand((seed ^ 0x71374491) >>> 1)
+    for (const act of acts) {
+      // a race the official route sends above its tier brings nobody that strong along
+      const company = RACE_COMPANY[act.race].filter((r) => racesForTier(act.tier).includes(r))
+      const free = [...allowed(company, params.races)]
+      for (let n = 1 + own.nextInt(2); n > 0 && free.length > 0; n--) act.mixed.push(free.splice(own.nextInt(free.length), 1)[0])
     }
   }
   const zoneSeed = rand.nextInt(2 ** 31 - 1)

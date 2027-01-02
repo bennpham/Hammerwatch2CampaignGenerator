@@ -153,6 +153,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Enemy races (`races`, `--races`) | all | An act draws from its own tier's; a tier with none of the chosen ones uses all of its own. A race's tier is that of most of its units, so a few tougher boars or wasps may mix in. The dead (`horde`) are expert; only the official route's crypt has them at adept. |
 | Bosses (`bosses`, `--bosses`) | all | Spread over the acts by hit points, weakest first. The final boss is the strongest chosen. With more acts than bosses some come twice. |
 | Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
+| Mixed enemies (`mixedEnemies`, `--mixed-enemies`) | off | See [Mixed enemies](#mixed-enemies) |
 | Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
 | Burning town (`burningTown`, `--burning-town`) | off | See [The burning town](#the-burning-town) |
 | Story screens, at the start and the end (`victorySlides`, `--victory-slides`) | off | on / off |
@@ -175,6 +176,15 @@ The game has random rooms for three looks only. For eleven more, from its own du
 - **Nobody gets stuck.** Everything is known before the level ships, so a prop that would cut off a player or a pack is left out. Tests walk the floors with the game's own collision shapes.
 - **Hidden closets** behind a cracked wall, where the look has such a wall.
 - A campaign uses each new look once before any twice.
+
+## Mixed enemies
+
+An option (`mixedEnemies`, `--mixed-enemies`, off; on in the preset Lords of the Sands), the user's idea (2027-01-01), after the official hideout with its pirates and beetles. By default a party fights one group per act.
+
+- About a third of the packs in an act's outdoor zone and on its floors are of one or two other races, always of the act's own tier and ones that go together (`RACE_COMPANY` in `catalog/enemies.ts`). The road before town, raids and arenas keep one race.
+- `races` narrows the company as it narrows the act's own race: where none of the chosen ones fits, any that fits may come.
+- Races are mixed by area, never within a pack (`levels/mixed.ts`). Different races fight when they meet, which now and then they will. None stands near a hunt's quarry, or strangers could finish the job.
+- Kill jobs count the act's own race only, and ask for a third less.
 
 ## Total war
 

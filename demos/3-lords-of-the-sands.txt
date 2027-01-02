@@ -19,5 +19,6 @@ startTier = adept
 startGold = 3000
 startGear = uncommon
 races = thief
+mixedEnemies = true
 bosses = barrington, shock_widow, dace, malgar, blight
 victorySlides = true

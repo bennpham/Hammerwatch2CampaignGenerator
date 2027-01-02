@@ -66,7 +66,7 @@ export const PRESETS: readonly Preset[] = [
   preset('hw2', 'hw2-story', 'HW2 Story', "The official campaign's nine dungeons and bosses in order, with no overworld and no walking back. 9 acts of 3 floors at the game's normal XP: slow leveling, tough at first. Around 7 hours.", { ...HW2_STORY, xpMultiplier: 1 }),
   preset('hw2', 'hw2-story-boosted', 'HW2 Story, Boosted', 'The same story with faster leveling (XP ×4) and fewer floors: 9 acts of 2. Around 5 hours.', { ...HW2_STORY, floorsPerAct: 2, xpMultiplier: 4 }),
   preset('hw2', 'hw2-story-short', 'HW2 Story, Short', 'The same story at its shortest: 9 acts of 1 floor, small zones, XP ×6. Every boss, in around 3 hours.', { ...HW2_STORY, floorsPerAct: 1, zoneSize: 'small', xpMultiplier: 6 }),
-  preset('midgame', 'lords-of-the-sands', 'Lords of the Sands', 'Big open zones, a new town for every act, and two bosses per arena. 3 acts of 2 floors, starting at level 8, adept, against the thieves of the desert.', {
+  preset('midgame', 'lords-of-the-sands', 'Lords of the Sands', 'Big open zones, a new town for every act, and two bosses per arena. 3 acts of 2 floors, starting at level 8, adept, against the thieves of the desert and what else lives there.', {
     acts: 3,
     floorsPerAct: 2,
     checkpointEvery: 2,
@@ -86,6 +86,7 @@ export const PRESETS: readonly Preset[] = [
     startGear: 'uncommon',
     // only the adept tier is narrowed: a tier with no race on the list draws from all of its own
     races: ['thief'],
+    mixedEnemies: true,
     bosses: ['barrington', 'shock_widow', 'dace', 'malgar', 'blight'],
     victorySlides: true
   }),

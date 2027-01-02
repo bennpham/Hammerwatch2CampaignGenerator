@@ -116,6 +116,8 @@ export interface CampaignParameters {
    * party's side, and every arena holds at least three bosses, who also fight each other
    */
   totalWar: boolean
+  /** mixed enemies (levels/mixed.ts): one or two other races of its tier among each act's packs */
+  mixedEnemies: boolean
   /** the war reaches the town (levels/siege.ts): burning houses under a fixed dusk, and a raid out of the hole per act */
   burningTown: boolean
   /** a few story slides before the victory window (hw2/victoryPopup.ts) */
@@ -191,6 +193,7 @@ export const DEFAULT_PARAMETERS: CampaignParameters = {
   questShops: false,
   bossesPerArena: 1,
   totalWar: false,
+  mixedEnemies: false,
   burningTown: false,
   victorySlides: false
 }
@@ -241,7 +244,7 @@ export function validateParameters(p: CampaignParameters): ValidationResult {
   intIn('floorsPerAct', p.floorsPerAct)
   intIn('checkpointEvery', p.checkpointEvery)
   intIn('bossesPerArena', p.bossesPerArena)
-  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar', 'burningTown', 'victorySlides', 'exile'] as const) bool(b)
+  for (const b of ['persistentCharacters', 'checkpointBeforeBoss', 'freshFloors', 'debugTools', 'tierUps', 'actZones', 'trainer', 'questShops', 'totalWar', 'mixedEnemies', 'burningTown', 'victorySlides', 'exile'] as const) bool(b)
   for (const list of LIST_OPTIONS) {
     const ids = CHOICES[list].map((c) => c.id)
     const got: unknown = p[list]
