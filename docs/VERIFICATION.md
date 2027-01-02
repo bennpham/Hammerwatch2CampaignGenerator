@@ -290,6 +290,8 @@ Each of the first five is `npm run gen -- --seed N <options> --debug --endgame -
 | F14 | A townsperson after their job is done. **ASSUMED: a shop file of our own with the game's loot tables loads** | Talking to them opens a shop: the hunter sells weapons and healing, the warden armor and keys, the peddler trinkets and potions, of the newest open act's tier. A new job of theirs is offered first; once it is taken, the shop is there again. So every vendor with one job done sells before the next boss. | ⚠️ 2026-12-31, hw2cg_194: the shops open, but did so only after the last boss. Changed the same day, play again |
 | F15 | Main path untouched | The campaign can be finished without ever talking to the trainer or doing a job; the Armory sells from the start. | ☐ |
 
+- hw2cg_352, Lords of the Sands (2027-01-01, a rogue alone): ✗ the skeletons of act 1 are overwhelming at level 8. "I'd honestly expect to find thieves in the desert"; the level 8 start is fine. Cause: we gave a race the lowest tier of its units, and the horde's guard is its only adept one; all others are expert (350 to 600 health, against 200 to 320 for most thieves). Fixed 2027-01-01: the horde is expert, and the preset's adept enemies are thieves. The official route is left as it was. **To play: hw2cg_354**, thieves on the road and in act 1, a fair fight at level 8. ☐
+
 **Several bosses per arena.** `--bosses-per-arena 3`, best with an overpowered start.
 
 | Row | Check | Expected | Result |

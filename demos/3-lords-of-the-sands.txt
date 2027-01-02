@@ -1,5 +1,5 @@
 # Big open zones, a new town for every act, two bosses per arena. Starts at adept.
-seed = 352
+seed = 354
 name = Lords of the Sands
 acts = 3
 floorsPerAct = 2
@@ -18,5 +18,6 @@ startLevel = 8
 startTier = adept
 startGold = 3000
 startGear = uncommon
+races = thief
 bosses = barrington, shock_widow, dace, malgar, blight
 victorySlides = true

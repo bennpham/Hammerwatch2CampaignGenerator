@@ -186,6 +186,22 @@ function pick<T>(rand: Rand, xs: readonly T[]): T {
   return xs[rand.nextInt(xs.length)]
 }
 
+/**
+ * One race of a tier. The dead counted as adept until 2027-01-01 (they are expert: a party at level 8 was
+ * overwhelmed, hw2cg_352), and taking them off one list and onto another would have redrawn nearly every
+ * seed. So `rand` still draws from the lists as they were, and `own`, a seed of its own, puts right only
+ * that: no dead at adept, and at expert as often as any other race there.
+ */
+function drawRace(rand: Rand, own: Rand, tier: Tier, option: readonly string[], fits: (race: string) => boolean = () => true): string {
+  const now = allowed(racesForTier(tier).filter(fits), option)
+  const before = racesForTier(tier).filter((r) => r !== LATE_RACE)
+  if (tier === 'adept') before.push(LATE_RACE)
+  const drawn = pick(rand, allowed(before.sort().filter(fits), option))
+  if (!now.includes(drawn)) return pick(own, now)
+  return now.includes(LATE_RACE) && own.nextInt(now.length) === 0 ? LATE_RACE : drawn
+}
+const LATE_RACE = 'horde'
+
 /** The act's tier: the acts spread over apprentice → master, the first act at `startTier`. */
 export function tierForAct(act: number, acts: number, startTier: Tier = 'apprentice'): Tier {
   const from = TIERS.indexOf(startTier)
@@ -247,9 +263,9 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   const drawnBody = pick(rand, bodies)
   const giverBody = route !== null ? ROUTE_GIVER.body : drawnBody
   const firstTier = firstActTierOf(params)
-  const racesAt = (tier: Tier): readonly string[] => allowed(racesForTier(tier), params.races)
+  const ownRaces = new Rand((seed ^ 0x3c6ef372) >>> 1)
   const roadTier = startTierOf(params)
-  const roadRace = pick(rand, racesAt(roadTier))
+  const roadRace = drawRace(rand, ownRaces, roadTier, params.races)
   const ladder = route !== null ? route.map((s) => BOSSES.find((b) => b.id === s.boss)!) : bossLadder(params.acts, params.bosses)
   const looks = actThemes(params.themes)
 
@@ -271,7 +287,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
     usedNames.add(name)
     // a stronger start is never sent back to weaker tiers
     const tier = stage !== null ? TIERS[Math.max(TIERS.indexOf(stage.tier), TIERS.indexOf(firstTier))] : tierForAct(a, params.acts, firstTier)
-    const drawnRace = pick(rand, racesAt(tier))
+    const drawnRace = drawRace(rand, ownRaces, tier, params.races)
     const race = stage?.race ?? drawnRace
 
     const sizes: RoomSize[] = 'look' in theme ? ['small', 'medium', 'large'] : themeSizes(theme)
@@ -362,7 +378,7 @@ export function planCampaign(params: CampaignParameters, seed: number): Campaign
   if (bosses > 1) for (const act of acts) act.companions = drawCompanions(rand, act.boss, bosses - 1, params.bosses)
   let roadInvaders: string | null = null
   if (params.totalWar) {
-    const rival = (race: string, tier: Tier): string => pick(rand, allowed(racesForTier(tier).filter((r) => atWar(r, race)), params.races))
+    const rival = (race: string, tier: Tier): string => drawRace(rand, ownRaces, tier, params.races, (r) => atWar(r, race))
     roadInvaders = rival(roadRace, roadTier)
     for (const act of acts) act.invaders = rival(act.race, act.tier)
   }

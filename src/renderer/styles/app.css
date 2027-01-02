@@ -135,6 +135,9 @@ button.primary {
 .chips .check {
   margin-top: 0;
 }
+.chips + .chips {
+  margin-top: 4px;
+}
 fieldset {
   border: 0;
   padding: 0;

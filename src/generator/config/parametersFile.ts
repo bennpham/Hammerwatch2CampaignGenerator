@@ -21,7 +21,7 @@ const NOTES: Readonly<Record<keyof CampaignParameters, string>> = {
   checkpointEvery: 'a waystone checkpoint every N floors, 1 to 6',
   checkpointBeforeBoss: 'the floor before each boss is always a checkpoint',
   freshFloors: 'going down brings enemies and loot back',
-  themes: `act looks: classic (cave_light, cave_dark, prison), new (the ones below, not played yet), every, or a list
+  themes: `act looks: classic (cave_light, cave_dark, prison), new (the ones below), every, or a list
 #   ${CHOICES.themes.filter((c) => c.extra).map((c) => c.id).join(', ')}`,
   biomes: 'outdoor zones: all, or some of coast, highlands, woods, desert, snow',
   races: 'enemy races: all, or a list; a tier with none of them uses all of its own',

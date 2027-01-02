@@ -109,8 +109,9 @@ for (const race of sorted(Object.keys(races))) {
     const t = unitTier(u)
     if (t) tiers[t] = (tiers[t] ?? 0) + 1
   }
-  // the race's tier is the lowest tier among its units (elites ride along)
-  const tier = TIERS.find((t) => tiers[t]) ?? null
+  // the race's tier is that of most of its units, the lower one on a tie: the horde is expert, but for its guard
+  const most = Math.max(0, ...Object.values(tiers))
+  const tier = TIERS.find((t) => tiers[t] === most) ?? null
   raceOut[race] = { tier, types: SCHEME_TYPES.filter((t) => r.types.has(t)), units: sorted(r.units) }
 }
 
@@ -226,7 +227,7 @@ const body =
   `export const HW2_TILESET_SIZES: Readonly<Record<string, number>> = ${obj(tilesets)}\n\n` +
   `export const HW2_ENVIRONMENTS: readonly string[] = ${list(sorted(envs))}\n\n` +
   `export const HW2_PREFABS: readonly string[] = ${list(sorted(prefabs))}\n\n` +
-  '/** Enemy races from actors/enemies.sval: scheme types present, unit paths, lowest unit tier. */\n' +
+  '/** Enemy races from actors/enemies.sval: scheme types present, unit paths, the tier of most units. */\n' +
   `export const HW2_ENEMY_RACES: Readonly<Record<string, { tier: string | null; types: string[]; units: string[] }>> = ${obj(raceOut)}\n\n` +
   '/** Random-cave room callers per theme and size, with how many rooms each picks from. */\n' +
   `export const HW2_RANDOM_ROOMS: Readonly<Record<string, Record<string, { caller: string; rooms: number; list: string[] }>>> = ${obj(randomRooms)}\n\n` +

@@ -13,7 +13,7 @@ INSTALL (the host, once)
 
 THE FRIENDS
 Everybody needs the same build. Send them your packed files from
-Hammerwatch 2\scenarios\ (hw2cg_194.hsc, hw2cg_636.hsc, hw2cg_352.hsc)
+Hammerwatch 2\scenarios\ (hw2cg_194.hsc, hw2cg_636.hsc, hw2cg_354.hsc)
 to put in the same folder of theirs.
 
 THE CAMPAIGNS (8 players at most, up to 3 side quests per act)
@@ -30,10 +30,10 @@ Town on Fire #636: total war, for maxed characters.
   From then on every enemy is of the last tier, health x1.5 throughout. Three
   bosses per arena, kingdom soldiers on your side. Archibald's legion at the end.
 
-Lords of the Sands #352: big open zones.
+Lords of the Sands #354: big open zones.
   3 acts, 6 floors, XP x8. Start at level 8, adept, with uncommon gear and
-  3,000 gold. Desert start, Aventurine, then a new town for each act. Two
-  bosses per arena, Blight at the end.
+  3,000 gold. Thieves on the desert road and in act 1. Aventurine, then a
+  new town for each act. Two bosses per arena, Blight at the end.
 
 BEFORE THE EVENING (alone)
 INSTALL-with-boss-kill-statue.cmd installs the same campaigns with a statue in

@@ -6,7 +6,7 @@ import { BIOMES, BIOME_IDS } from '../outdoor/biomes'
 export interface Choice {
   id: string
   label: string
-  /** only used when the list names it: new, and not played yet */
+  /** only used when the list names it */
   extra?: true
 }
 

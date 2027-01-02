@@ -26,7 +26,9 @@ describe('the official route', () => {
     expect(HW2_ROUTE.map((s) => s.boss).sort()).toEqual(BOSSES.map((b) => b.id).sort())
     for (const s of HW2_ROUTE) {
       expect(BUILT_THEMES.some((t) => t.id === s.look), s.look).toBe(true)
-      expect(TIERS.slice(0, TIERS.indexOf(s.tier) + 1).some((t) => racesForTier(t).includes(s.race)), `${s.race} at ${s.tier}`).toBe(true)
+      // the crypt's dead are a tier above it, and the user wants it left as it was played (2027-01-01)
+      const upTo = TIERS.indexOf(s.tier) + (s.boss === 'dace' ? 2 : 1)
+      expect(TIERS.slice(0, upTo).some((t) => racesForTier(t).includes(s.race)), `${s.race} at ${s.tier}`).toBe(true)
       expect(HW2_ENEMY_RACES[s.race].types).toContain('few')
       expect(s.name.length, s.name).toBeLessThanOrEqual(30)
       expect(s.found.length, s.found).toBeLessThanOrEqual(50)
@@ -73,8 +75,12 @@ describe('the official route', () => {
     expect([...inScript.matchAll(/SetText\("[^"]*giver\.act(\d)\.brief"/g)].map((m) => Number(m[1]))).toEqual([9, 8, 7, 6, 5, 4, 3, 2])
   })
 
-  it('works with every option that touches the acts, and its presets with their own group', () => {
-    for (const params of [{ acts: 1 }, { acts: 4, hub: 'acts' }, { actZones: false }, { acts: 5, totalWar: true }, { bossesPerArena: 2, sideQuests: 'some' }] as Array<Partial<CampaignParameters>>) gen(params, 7)
+  // one test each: together they take half a minute on a busy PC
+  it.each([{ acts: 1 }, { acts: 4, hub: 'acts' }, { actZones: false }, { acts: 5, totalWar: true }, { bossesPerArena: 2, sideQuests: 'some' }] as Array<Partial<CampaignParameters>>)('works with every option that touches the acts: %j', (params) => {
+    gen(params, 7)
+  })
+
+  it('has presets in a group of their own', () => {
     const mine = PRESETS.filter((p) => p.group === 'hw2')
     expect(mine.map((p) => [p.params.route, p.params.acts, p.params.floorsPerAct, p.params.xpMultiplier])).toEqual([['hw2', 9, 3, 1], ['hw2', 9, 2, 4], ['hw2', 9, 1, 6]])
   })

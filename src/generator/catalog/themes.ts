@@ -76,7 +76,7 @@ export const FLOOR_THEMES: readonly FloorTheme[] = [
   }
 ]
 
-/** Not in the draw unless the `themes` option names them: nobody has played them yet. */
+/** Not in the draw unless the `themes` option names them, so old seeds keep their floors. VERIFICATION F38 has which were played. */
 export const BUILT_THEMES: readonly BuiltTheme[] = FLOOR_LOOK_IDS.map((id) => {
   const look: FloorLook = FLOOR_LOOKS[id]
   return { id, label: look.label, region: look.region, environment: look.environment, actNames: look.actNames, look }
@@ -120,8 +120,8 @@ export function sizeForPosition(pos: number, count: number, available: RoomSize[
 export const ALLIED_RACES: readonly string[] = ['kingdom']
 
 /**
- * Enemy races per tier, from the scanned schemes (a race's tier is the lowest tier
- * among its units). Every race has `few/several/pack/lots` schemes, which is
+ * Enemy races per tier, from the scanned schemes (a race's tier is that of
+ * most of its units). Every race has `few/several/pack/lots` schemes, which is
  * what the random rooms' `EnemyPlacement` nodes ask for.
  */
 export function racesForTier(tier: Tier): string[] {

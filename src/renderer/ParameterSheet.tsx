@@ -91,12 +91,7 @@ export function ParameterSheet({ init, params, onChange }: SheetProps): React.JS
           )}
         </legend>
         {ticks(usual)}
-        {extra.length > 0 && (
-          <>
-            <p className="muted small">New: floors the generator builds itself, a new layout every time. Nobody has played them yet.</p>
-            {ticks(extra)}
-          </>
-        )}
+        {extra.length > 0 && ticks(extra)}
       </fieldset>
     )
   }

@@ -96,6 +96,16 @@ describe('enemy races', () => {
     }
   })
 
+  it.skipIf(HW2_ROOT === null)('puts each race at the tier of most of its units: the dead are expert, boars and wasps adept (hw2cg_352)', () => {
+    for (const [race, def] of Object.entries(HW2_ENEMY_RACES)) {
+      const tiers = def.units.map((u) => /<string name="tier">(\w+)</.exec(assetFile(u))?.[1]).filter((t) => t !== undefined)
+      const at = (tier: string) => tiers.filter((t) => t === tier).length
+      for (const tier of TIERS) expect(at(def.tier!), `${race}: ${tier}`).toBeGreaterThanOrEqual(at(tier))
+    }
+    expect(racesForTier('expert')).toContain('horde')
+    for (const r of ['boar', 'wasp', 'thief']) expect(racesForTier('adept')).toContain(r)
+  })
+
   it.skipIf(HW2_ROOT === null)('the Hookshot is a stock quest item with the hook skill, which the flooded prison pieces need', () => {
     const items = assetFile('tweak/items/items_quest.sval')
     const at = items.indexOf(`<string name="id">${HOOKSHOT_ITEM}</string>`)

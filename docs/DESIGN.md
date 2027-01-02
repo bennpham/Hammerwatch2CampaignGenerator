@@ -150,7 +150,7 @@ User feedback (2026-11-26), after Grim Dawn: there you often go through 3–5 fl
 | Outdoor zone per act (`actZones`, `--no-act-zones`) | on | on / off |
 | Outdoor biomes (`biomes`, `--biomes`) | all | Any of them, comma-separated. Drawn per act without immediate repeats. |
 | Act looks (`themes`, `--theme`) | classic | classic (light cave, dark cave, prison: the game's random rooms) / new (eleven looks we build ourselves) / every / a list. See [Floors of our own](#floors-of-our-own) |
-| Enemy races (`races`, `--races`) | all | An act draws from its own tier's; a tier with none of the chosen ones uses all of its own. |
+| Enemy races (`races`, `--races`) | all | An act draws from its own tier's; a tier with none of the chosen ones uses all of its own. A race's tier is that of most of its units, so a few tougher boars or wasps may mix in. The dead (`horde`) are expert; only the official route's crypt has them at adept. |
 | Bosses (`bosses`, `--bosses`) | all | Spread over the acts by hit points, weakest first. The final boss is the strongest chosen. With more acts than bosses some come twice. |
 | Bosses per arena (`bossesPerArena`, `--bosses-per-arena`) | 1 | 1–4. The act's boss plus others from the nearest rungs of the ladder, all on its side; the arena is won when all are dead. For strong starts. Never the Doombringer or Archibald as an extra: their fights need the arena to themselves. |
 | Total war (`totalWar`, `--total-war`) | off | See [Total war](#total-war) |
